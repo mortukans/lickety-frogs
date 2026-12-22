@@ -65,11 +65,17 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         scene.isCalm = UIAccessibility.isReduceMotionEnabled
         switch session.mode {
         case .journey:
-            guard levels.indices.contains(session.level - 1) else { return }
-            let level = levels[session.level - 1]
+            var number = session.level
+            #if DEBUG
+            // Screenshots before the shell can open a level directly: `-boardLevel 52`.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-boardLevel"), i + 1 < args.count, let n = Int(args[i + 1]) { number = n }
+            #endif
+            guard levels.indices.contains(number - 1) else { return }
+            let level = levels[number - 1]
             self.level = level
             world = max(1, min(6, level.world))
-            title = PlayText.t("common.level", n: session.level)
+            title = PlayText.t("common.level", n: number)
             if let tag = level.hard {
                 title += " · " + PlayText.t(tag == .superHard ? "play.super" : "play.hard")
             }
