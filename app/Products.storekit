@@ -8,13 +8,13 @@
       "internalID": "AC5F8061-7E01-5B67-87B9-09F9C9712AC5",
       "localizations": [
         {
-          "description": "1,000 coins",
-          "displayName": "Pouch of Coins",
+          "description": "1,200 coins",
+          "displayName": "Pocket of coins",
           "locale": "en_US"
         }
       ],
       "productID": "lv.licketyfrogs.app.coins.small",
-      "referenceName": "Pouch of Coins",
+      "referenceName": "Pocket of coins",
       "type": "Consumable"
     },
     {
@@ -23,13 +23,13 @@
       "internalID": "E54924CC-4497-5E41-AB54-C7216560C0DE",
       "localizations": [
         {
-          "description": "3,000 coins",
-          "displayName": "Bag of Coins",
+          "description": "3,600 coins",
+          "displayName": "Sack of coins",
           "locale": "en_US"
         }
       ],
       "productID": "lv.licketyfrogs.app.coins.medium",
-      "referenceName": "Bag of Coins",
+      "referenceName": "Sack of coins",
       "type": "Consumable"
     },
     {
@@ -38,13 +38,13 @@
       "internalID": "EE09A346-9EEA-5ECF-92AB-6A285FEFD8B0",
       "localizations": [
         {
-          "description": "8,000 coins",
-          "displayName": "Chest of Coins",
+          "description": "9,000 coins",
+          "displayName": "Chest of coins",
           "locale": "en_US"
         }
       ],
       "productID": "lv.licketyfrogs.app.coins.large",
-      "referenceName": "Chest of Coins",
+      "referenceName": "Chest of coins",
       "type": "Consumable"
     },
     {
@@ -53,8 +53,8 @@
       "internalID": "248AD6DD-3654-555C-971B-B8597834B340",
       "localizations": [
         {
-          "description": "No banners, no ads between levels",
-          "displayName": "Remove Ads Forever",
+          "description": "No forced ads, ever. Ads you choose to watch stay.",
+          "displayName": "Remove ads forever",
           "locale": "en_US"
         }
       ],
@@ -103,7 +103,7 @@
           "codeOffers": [],
           "displayPrice": "3.99",
           "familyShareable": false,
-          "groupNumber": 1,
+          "groupNumber": 2,
           "internalID": "C2E75FA6-84AF-54D7-A5FC-7BFF76BF0EFF",
           "introductoryOffer": null,
           "localizations": [
