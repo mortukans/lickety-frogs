@@ -20,8 +20,12 @@ final class PlayFieldShotsTests: XCTestCase {
             if play.exists {
                 play.tap()
             } else {
-                let level1 = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Level'")).firstMatch
-                if level1.waitForExistence(timeout: 6) { level1.tap() }
+                // Kit shell: the "Level 1" button on home. Tap it by coordinate (the glossy style hides the button trait).
+                let level1 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Level'")).firstMatch
+                if level1.waitForExistence(timeout: 8) {
+                    Thread.sleep(forTimeInterval: 0.8)
+                    level1.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                }
             }
             _ = board.waitForExistence(timeout: 8)
         }
