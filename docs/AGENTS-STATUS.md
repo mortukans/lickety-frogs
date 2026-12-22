@@ -6,10 +6,10 @@
 **Update 2026-12-22 ~21:00:** merged to main at 1d8fcae (fast-forward) after green run https://github.com/mortukans/lickety-frogs/actions/runs/51153559173 (70 tests, 30 MoneyTests, 0 failures; Release build ✅). Config.plist now has the real AdMob units with ForceTestAds=true. Open: screens wiring of MoneyFlow, `ad.none`/`ad.early` strings, GADApplicationIdentifier (core), AD-10 debug switch.
 
 ## qa (agent/qa) — 2026-12-22
-- Done: `app/UITests/` 36-screen tour (`ScreenCatalog.swift`, names from docs/LAUNCH-ARGS.md), M2 levels 1/52/110/201/300,
-  level 1 played by `lane.N` taps, journey Home → tabs → level 1 → win → Next → pause → Leave → Home, layout check
-  (ids cut off / in home bar → `<name>_layout.txt`). Compiled and ran on CI run 51133798790 (all 3 sizes, 45 PNGs each);
-  failures there are expected, main still had the template shell without `screen.*` ids.
-- In progress: run 51150218896 (one-line fix + renamed shots `l1_*`), then fast-forward main.
-- Next: once screens/play are on main, review each green main run side by side with handoff/06_SCREENS, log Q-### in docs/QA.md.
-  Merge play's `PlayFieldShotsTests.swift` (agent/play) with `PlayTests` after it lands, to avoid running level 1 twice.
+- Done: `app/UITests/` on main (59711f1): 36-screen tour (`ScreenCatalog.swift`, names from docs/LAUNCH-ARGS.md),
+  M2 levels 1/52/110/201/300 (`m2_level_*.png`), level 1 played by `lane.N` taps (`l1_*.png`), journey Home → 5 tabs →
+  level 1 → win → Next → pause → Leave → Home (`journey_*.png`), layout check (`<name>_layout.txt`). Dry run on CI
+  51133798790: compiles, runs on 3 sizes.
+- Waiting: main run 51174733973 (queued); a review round needs screens + play merged to main.
+- Next: review each green main run against handoff/06_SCREENS, log Q-### in docs/QA.md; merge play's
+  `PlayFieldShotsTests.swift` with `PlayTests` when it lands (both play level 1; play's uses `play1_*`, qa's `l1_*`).

@@ -24,7 +24,11 @@ and `button.* tab.* lane.* pad.* booster.* toggle.* link.*` must not reach into 
 Problems are written next to the PNG as `<name>_layout.txt` in `ci-output`.
 
 ## Rounds
-- R0 (2026-12-22): tests written, waiting for the screens/play work on main. No app screens to review yet.
+- R0 (2026-12-22): tests on main (59711f1). Dry run on CI 51133798790 (template shell, before screens/play): all 5 UI tests
+  compile and run on SE, 17 Pro, 17 Pro Max, 45 PNGs per device, ~15 min per device when every screen id is missing
+  (8 s waits); expect ~6-7 min per device once the screens exist. No review of real screens yet: screens (agent/screens)
+  and play (agent/play) are not on main, and the macOS runner queue stalled (runs 51150218896, 51153596458 cancelled
+  before starting). Main run with the tests: 51174733973 (queued).
 
 ## Issues
 `Q-### | prio | screen | what is wrong | owner | status`
