@@ -2,6 +2,21 @@ import SpriteKit
 import SwiftUI
 import UIKit
 
+/// What the board knows at the end of a level, for the end-of-level flow (gold candies, fail share, pads).
+/// PlaySession only carries stars and score; screens read this when the report arrives.
+struct PlayOutcome {
+    var level: Int
+    var mode: GameMode
+    var stars: Int
+    var stats: PlayStats
+    var share: Double = 1
+    var candiesLeft: Int = 0
+
+    var goldCandies: Int { return stats.gold }
+
+    @MainActor static var last: PlayOutcome?
+}
+
 /// Cards the board shows over the field. The scene is paused while one is open.
 enum PlayCard: Equatable {
     case twist(String)
@@ -102,12 +117,22 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             if !isNoIntro { card = .twist(intro) }
             return
         }
-        for booster in FrogBooster.allCases where booster.opensAtLevel == level.id && !seen.contains("b_" + booster.rawValue) {
-            markSeen("b_" + booster.rawValue)
-            services.economy.addBooster(booster.rawValue, count: 2)
-            if !isNoIntro { card = .newBooster(booster) }
-            break
-        }
+        // The "new booster" card and its 2 free pieces: MoneyFlow.grantUnlockPiecesIfDue (money), shown by
+        // `showNewBooster` when screens pass it in. Not granted here, so nothing is paid twice.
+        _ = services
+    }
+
+    /// Screens call this after `money.grantUnlockPiecesIfDue(level:)` returned a booster.
+    func showNewBooster(_ booster: FrogBooster) {
+        if !isNoIntro { card = .newBooster(booster) }
+    }
+
+    func price(_ booster: FrogBooster) -> Int {
+        return services?.config.values.game.boosterPrices[booster.rawValue] ?? booster.price
+    }
+
+    func opensAt(_ booster: FrogBooster) -> Int {
+        return services?.config.values.game.boosterOpensAtLevel[booster.rawValue] ?? booster.opensAtLevel
     }
 
     func closeCard() {
@@ -120,12 +145,12 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     func isLocked(_ booster: FrogBooster) -> Bool {
         guard session.mode == .journey, let services = services else { return false }
         let reached = services.save.data.highestLevelFinished + 1
-        return reached < booster.opensAtLevel && session.level < booster.opensAtLevel
+        return reached < opensAt(booster) && session.level < opensAt(booster)
     }
 
     var showsBoosters: Bool {
-        return session.mode != .journey || session.level >= FrogBooster.hint.opensAtLevel
-            || (services?.save.data.highestLevelFinished ?? 0) + 1 >= FrogBooster.hint.opensAtLevel
+        return session.mode != .journey || session.level >= opensAt(.hint)
+            || (services?.save.data.highestLevelFinished ?? 0) + 1 >= opensAt(.hint)
     }
 
     func count(_ booster: FrogBooster) -> Int {
@@ -140,7 +165,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         services.audio.play(.button, volume: 0.55)
         haptics.fire(.light)
         if isLocked(booster) {
-            show("common.locked", n: booster.opensAtLevel)
+            show("common.locked", n: opensAt(booster))
             return
         }
         if count(booster) <= 0 {
@@ -212,7 +237,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 
     func buyWithCoins(_ booster: FrogBooster) {
         guard let services = services else { return }
-        if services.economy.spendCoins(booster.price, item: booster.rawValue) {
+        if services.economy.spendCoins(price(booster), item: booster.rawValue) {
             services.economy.addBooster(booster.rawValue, count: 1)
             services.audio.play(.coin, volume: 0.7)
             card = nil
@@ -268,11 +293,14 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 
     func sceneDidWin(_ stats: PlayStats) {
         let stars = stats.revives > 0 ? 1 : (stats.boosters > 0 ? 2 : 3)
-        if stats.gold > 0 { services?.economy.addCoins(stats.gold * 5, source: "gold_candy") }
+        // Gold coins are paid by MoneyFlow.levelEnded(.journeyWon(goldCandies:)); screens read PlayOutcome.last.
+        PlayOutcome.last = PlayOutcome(level: session.level, mode: session.mode, stars: stars, stats: stats)
         session.reportWin(stars: stars, score: stats.score)
     }
 
     func sceneDidFail(_ stats: PlayStats, share: Double, left: Int) {
+        PlayOutcome.last = PlayOutcome(level: session.level, mode: session.mode, stars: 0, stats: stats,
+                                       share: share, candiesLeft: left)
         session.reportFail(score: stats.score)
     }
 }
@@ -481,7 +509,7 @@ struct FrogBoard: View {
                                             : [PlayUI.hex("#5fd64c"), PlayUI.hex("#22963a")]),
                                          startPoint: .top, endPoint: .bottom))
                     .frame(width: 24, height: 24)
-                Text(locked ? "\(booster.opensAtLevel)" : (count > 0 ? "\(count)" : "+"))
+                Text(locked ? "\(model.opensAt(booster))" : (count > 0 ? "\(count)" : "+"))
                     .font(font(14))
                     .foregroundStyle(Color.white)
             }
@@ -586,7 +614,7 @@ struct PlayCardView: View {
                 Button { model.buyWithCoins(booster) } label: {
                     HStack(spacing: 6) {
                         Image("coin").resizable().scaledToFit().frame(width: 26, height: 26)
-                        Text("\(booster.price)").font(font(22)).foregroundStyle(Color.white)
+                        Text("\(model.price(booster))").font(font(22)).foregroundStyle(Color.white)
                     }
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(Capsule().fill(LinearGradient(colors: [PlayUI.hex("#ffdf5a"), PlayUI.hex("#f79b0c")],
