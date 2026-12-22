@@ -15,6 +15,9 @@ enum RewardedPlacement: String {
     case doubleCoins = "double_coins"
     case dailyGiftDouble = "daily_gift_x2"
     case skinTryOut = "skin_try_out"
+    /// Lickety Frogs: "Free coins" in the shop, and "Double it" on the gift every 10 levels.
+    case freeCoins = "free_coins"
+    case levelGiftDouble = "level_gift_x2"
 }
 
 enum RewardedOutcome {

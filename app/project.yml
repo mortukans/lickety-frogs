@@ -142,6 +142,8 @@ targets:
       - path: App/PictureGenerator.swift
       - path: App/FrogLevel.swift
       - path: App/FrogRules.swift
+      - path: App/Modes                    # money: Candy Rain + Daily Picture models (pure)
+      - path: App/Money/Logic              # money: pure rules
       - path: GameTests
         excludes:
           - "*.json"

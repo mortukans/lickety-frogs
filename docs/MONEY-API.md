@@ -10,7 +10,12 @@ Everything about coins in/out, ads, purchases, the paywall, consent, Daily Pictu
 @StateObject private var services = GameServices(mode: ..., gameSounds: SoundName.lickety)
 @StateObject private var money: MoneyFlow        // MoneyFlow(services: services, levels: levels, pictures: pictures)
 // .environmentObject(money) on the root view. Call `await services.start()` once, then `money.start()`.
+// Forward scenePhase to services.scenePhaseChanged(to:) (app open ad, pass expiry).
 ```
+
+Sessions: `money.journeySession(level:)`, `money.dailySession()` (nil while the puzzle is made),
+`money.startRain() -> RainStart { session, run }`. Call `money.levelStarted(session)` when a board starts
+(also on "Try again"): it wires `session.onMove` to the ad rules.
 
 `MoneyFlow` is `@MainActor ObservableObject`. It re-publishes when coins, pass state or the save change.
 
@@ -24,7 +29,7 @@ The result buttons must not exist before this call returns.
 ```swift
 enum LevelEnd {
     case journeyWon(level: Int, stars: Int, goldCandies: Int)
-    case dailyWon(goldCandies: Int)
+    case dailyWon(stars: Int, goldCandies: Int)
     case journeyLost(level: Int)      // "Give up", or fail with no rescue left (AD-07)
     case dailyLost
     case rainOver(score: Int, waves: Int)
@@ -83,7 +88,8 @@ money.useHint(level: Int) -> HintSource?       // pass free hint → inventory �
 money.useBooster(_ b: FrogBooster, level: Int) -> Bool   // call only when the booster did something
 money.boosterOpensAt(_ b: FrogBooster) -> Int  // 4, 7, 12, 16
 money.grantUnlockPiecesIfDue(level: Int) -> FrogBooster? // call when starting a level; returns the booster to show the "new booster" card for
-money.claimPassGiftIfDue() -> PassGift?        // call on Home appear; non-nil → show gift.daily popup (100 coins, 3 hints)
+money.claimPassGiftIfDue() -> PassGift?        // called by start() and when a pass starts; also fine on Home appear
+money.pendingPassGift: PassGift?               // non-nil → show gift.daily popup (100 coins, 3 hints), then money.passGiftShown()
 money.giftProgress -> (nextGiftLevel: Int, done: Int, every: Int)   // home "Gift at level {n}" bar
 ```
 
@@ -92,7 +98,7 @@ money.giftProgress -> (nextGiftLevel: Int, done: Int, every: Int)   // home "Gif
 ```swift
 money.reservedBannerHeight(width:) -> CGFloat   // read once when the play screen opens; 0 with pass / remove ads
 money.showsBanner(level: Int?) -> Bool          // journey level, or nil for daily/rain (progress is used)
-money.bannerView(width:) -> AnyView
+money.bannerView(level: Int?, width:, height:) -> AnyView   // always `height` tall, banner only from level 6
 ```
 Space is reserved from level 1 (AD-09: nothing moves at level 6).
 
@@ -120,17 +126,18 @@ daily.isDoneToday: Bool
 daily.streak: Int                 // broken when neither today nor yesterday was solved
 daily.weekSlots: [DailySlot]      // 7 entries: .done / .open / .gift (index 6)
 daily.secondsUntilNext: Int       // "Next picture in {t}"
-daily.session() -> PlaySession?   // mode .daily, level 0
+money.dailySession() -> PlaySession?   // mode .daily, level 0; board plays daily.level!.definition
 ```
 
-## Candy Rain — `money.newRainRun() -> CandyRainModel`
+## Candy Rain — `money.startRain() -> RainStart`
 
 ```swift
-let run = money.newRainRun()          // seed = now % 99991, wave 0 on a 20-row board
-run.definition, run.state             // start the board with these
-run.session                           // PlaySession(mode: .endless)
+let start = money.startRain()         // seed = now % 99991, wave 0 on a 12 x 20 board, 5 pads
+let run = start.run                   // CandyRainModel (ObservableObject: score, wave)
+start.session                         // PlaySession(mode: .endless, seed: run.seed)
+run.definition, run.startState        // start the board with these
 run.candyEaten(at: seconds) -> Int    // call on every eaten candy (time in seconds, monotonic); returns points added
-run.score, run.wave, run.waveCount    // HUD
+run.score, run.wave, run.waveCount    // HUD ("Wave {n}" = run.waveCount)
 run.needsWave(state:) -> Bool         // fewer than 5 rows left (eaten >= total - width*5)
 run.addWave(state:) -> (LevelDefinition, BoardState)   // PictureGenerator.wave + append; play swaps them in
 run.coins                             // min(300, score / 60)
