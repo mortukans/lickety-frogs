@@ -4,15 +4,15 @@
 <dict>
 	<!-- AdMob ad units of THIS game: AdMob website, Apps, your app, Ad units. They contain a slash "/". -->
 	<!-- Debug builds ignore them and use Google's test units. -->
-	<!-- FOR NOW these are Google's TEST units (TestFlight). The coordinator pastes the real ids before the App Store. -->
+	<!-- Real Lickety Frogs units (docs/ADMOB.md). ForceTestAds true = TestFlight shows Google test ads; set false for the App Store. -->
 	<key>AdMobBannerUnitID</key>
-	<string>ca-app-pub-3940256099942544/2435281174</string>
+	<string>ca-app-pub-8093231342012061/3705387112</string>
 	<key>AdMobInterstitialUnitID</key>
-	<string>ca-app-pub-3940256099942544/4411468910</string>
+	<string>ca-app-pub-8093231342012061/9679255178</string>
 	<key>AdMobRewardedUnitID</key>
-	<string>ca-app-pub-3940256099942544/1712485313</string>
+	<string>ca-app-pub-8093231342012061/9200422222</string>
 	<key>AdMobAppOpenUnitID</key>
-	<string>ca-app-pub-3940256099942544/5575463023</string>
+	<string>ca-app-pub-8093231342012061/5189345827</string>
 	<!-- true: test ads in a Release build too, for TestFlight. Must be false for the App Store. -->
 	<key>ForceTestAds</key>
 	<true/>
