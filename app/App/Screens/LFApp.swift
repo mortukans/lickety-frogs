@@ -239,7 +239,9 @@ final class LFApp: ObservableObject {
                 for done in 1...27 { data.stars[done] = done % 7 == 3 ? 2 : 3 }
             }
             if screen == "daily" {
+                // A live 4-day streak: yesterday was solved.
                 data.dailyStreak = 4
+                data.dailyDoneKeys = [DayClock.yesterdayKey(before: Date())]
             }
             if screen == "rain" || screen == "rainover" {
                 data.bestScores[GameMode.endless.rawValue] = 4830
