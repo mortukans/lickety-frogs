@@ -182,9 +182,28 @@ final class PlayArt {
 
     static let candyNames: [String] = CandyColor.allCases.map { "candy_" + $0.assetName } + ["candy_gold", "candy_key"]
 
+    /// "Bold candy shapes" (Settings): every colour gets a large white shape with a dark edge (setBold() in app.js).
+    var isBold = false {
+        didSet {
+            guard isBold != oldValue else { return }
+            candies = [:]
+        }
+    }
+    private var boldAtlas: SKTextureAtlas?
+
     func candy(_ candy: Candy) -> SKTexture {
         let key = candy.code >= 32 ? candy.code : candy.colorIndex
         if let texture = candies[key] { return texture }
+        if isBold && candy.code < 32 {
+            let atlas = boldAtlas ?? PlayArt.makeBoldAtlas()
+            boldAtlas = atlas
+            let name = "bold_" + (CandyColor(rawValue: candy.colorIndex)?.assetName ?? "white")
+            if atlas.textureNames.contains(name) {
+                let texture = atlas.textureNamed(name)
+                candies[key] = texture
+                return texture
+            }
+        }
         let name: String
         if candy == .gold { name = "candy_gold" } else if candy == .key { name = "candy_key" } else {
             name = "candy_" + (CandyColor(rawValue: candy.colorIndex)?.assetName ?? "white")
@@ -192,6 +211,92 @@ final class PlayArt {
         let texture = candyAtlas.textureNames.contains(name) ? candyAtlas.textureNamed(name) : SKTexture(imageNamed: name)
         candies[key] = texture
         return texture
+    }
+
+    private static func makeBoldAtlas() -> SKTextureAtlas {
+        var images: [String: UIImage] = [:]
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        for color in CandyColor.allCases {
+            guard let base = UIImage(named: "candy_" + color.assetName) else { continue }
+            let isWhite = color == .white
+            images["bold_" + color.assetName] = UIGraphicsImageRenderer(size: CGSize(width: 128, height: 128), format: format)
+                .image { context in
+                    let g = context.cgContext
+                    base.draw(in: CGRect(x: 0, y: 0, width: 128, height: 128))
+                    g.setFillColor(PlayColor.base(color.rawValue).withAlphaComponent(0.9).cgColor)
+                    g.fillEllipse(in: CGRect(x: 20, y: 20, width: 88, height: 88))
+                    g.translateBy(x: 64, y: 64)
+                    let shape = boldShape(color)
+                    g.setLineJoin(.round)
+                    g.setLineWidth(12)
+                    g.setStrokeColor(PlayColor.hex(isWhite ? "#5a3a78" : "#22123a").cgColor)
+                    g.addPath(shape)
+                    g.strokePath()
+                    g.setFillColor(isWhite ? PlayColor.hex("#b58ad8").cgColor : UIColor.white.cgColor)
+                    g.addPath(shape)
+                    g.fillPath(using: .evenOdd)
+                }
+        }
+        return SKTextureAtlas(dictionary: images)
+    }
+
+    /// `shape()` of app.js: one stamp per colour, about 60 pt wide around (0, 0), y down.
+    private static func boldShape(_ color: CandyColor) -> CGPath {
+        let p = CGMutablePath()
+        func circle(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) {
+            p.move(to: CGPoint(x: x + r, y: y))
+            p.addArc(center: CGPoint(x: x, y: y), radius: r, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+        }
+        switch color {
+        case .red:
+            p.move(to: CGPoint(x: 0, y: 26))
+            p.addCurve(to: CGPoint(x: 0, y: -14), control1: CGPoint(x: -44, y: -4), control2: CGPoint(x: -22, y: -36))
+            p.addCurve(to: CGPoint(x: 0, y: 26), control1: CGPoint(x: 22, y: -36), control2: CGPoint(x: 44, y: -4))
+        case .orange:
+            circle(0, 0, 25)
+            circle(0, 0, 11)
+        case .yellow:
+            for i in 0..<10 {
+                let a = CGFloat(i) * .pi / 5, r: CGFloat = i % 2 == 1 ? 14 : 31
+                let point = CGPoint(x: sin(a) * r, y: -cos(a) * r)
+                if i == 0 { p.move(to: point) } else { p.addLine(to: point) }
+            }
+        case .green:
+            for (x, y) in [(-12, -12), (12, -12), (-12, 12), (12, 12)] as [(CGFloat, CGFloat)] { circle(x, y, 13) }
+        case .sky:
+            p.move(to: CGPoint(x: 0, y: -31))
+            p.addCurve(to: CGPoint(x: 22, y: 9), control1: CGPoint(x: 8, y: -14), control2: CGPoint(x: 22, y: -4))
+            p.addArc(center: CGPoint(x: 0, y: 9), radius: 22, startAngle: 0, endAngle: .pi, clockwise: false)
+            p.addCurve(to: CGPoint(x: 0, y: -31), control1: CGPoint(x: -22, y: -4), control2: CGPoint(x: -8, y: -14))
+        case .blue:
+            p.addLines(between: [CGPoint(x: 0, y: -31), CGPoint(x: 23, y: 0), CGPoint(x: 0, y: 31), CGPoint(x: -23, y: 0)])
+        case .purple:
+            p.addArc(center: CGPoint(x: 3, y: 0), radius: 27, startAngle: 0.9, endAngle: 5.38, clockwise: false)
+            p.addQuadCurve(to: CGPoint(x: 20, y: 21), control: CGPoint(x: -14, y: 0))
+        case .pink:
+            for i in 0..<5 {
+                let a = CGFloat(i) * 1.2566 - 1.57
+                circle(cos(a) * 16, sin(a) * 16, 12)
+            }
+        case .brown:
+            p.addLines(between: [CGPoint(x: 0, y: -27), CGPoint(x: 28, y: 21), CGPoint(x: -28, y: 21)])
+        case .white:
+            circle(0, 0, 17)
+        case .black:
+            for s in [CGFloat(-1), CGFloat(1)] {
+                p.addLines(between: [CGPoint(x: -24 * s - 6, y: -18), CGPoint(x: -24 * s + 6 * s, y: -26),
+                                     CGPoint(x: 26 * s, y: 18), CGPoint(x: 18 * s, y: 26), CGPoint(x: -26 * s, y: -18)])
+            }
+        case .peach:
+            for i in 0..<6 {
+                let a = CGFloat(i) * .pi / 3 + 0.52
+                let point = CGPoint(x: cos(a) * 26, y: sin(a) * 26)
+                if i == 0 { p.move(to: point) } else { p.addLine(to: point) }
+            }
+        }
+        p.closeSubpath()
+        return p
     }
 
     var spark: SKTexture {

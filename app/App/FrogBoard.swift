@@ -78,7 +78,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         sound = PlaySoundPlayer(audio: services.audio)
         haptics = PlayHaptics(haptics: services.haptics)
         scene.numberFontName = FontRegistry.postScriptName(file: "baloo-2-800")
-        scene.isCalm = UIAccessibility.isReduceMotionEnabled
+        applyPrefs()
         switch session.mode {
         case .journey:
             var number = session.level
@@ -156,6 +156,21 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 
     func opensAt(_ booster: FrogBooster) -> Int {
         return services?.config.values.game.boosterOpensAtLevel[booster.rawValue] ?? booster.opensAtLevel
+    }
+
+    /// Settings of the player (LFPrefs, blob `lf.prefs`): worn or tried hat, Calm motion, Bold candy shapes.
+    /// Read at the start and each time the board comes back from a pause, a card or the settings.
+    func applyPrefs() {
+        guard let save = services?.save else { return }
+        let prefs = LFPrefs.read(save)
+        scene.isCalm = UIAccessibility.isReduceMotionEnabled || prefs.calmMotion
+        let hat = LFPrefs.hat(save)
+        // An unknown id would show SpriteKit's missing-texture cross: no hat then.
+        scene.hatName = !hat.isEmpty && UIImage(named: "hat_" + hat) != nil ? hat : ""
+        if PlayArt.shared.isBold != prefs.boldCandy {
+            PlayArt.shared.isBold = prefs.boldCandy
+            scene.refreshCandyTextures()
+        }
     }
 
     func closeCard() {
@@ -412,6 +427,10 @@ struct FrogBoard: View {
         .accessibilityIdentifier("play.board")
         .onAppear { model.start(services: services, levels: levels, pictures: pictures) }
         .onChange(of: session.revives) { _, _ in model.rescue() }
+        .onChange(of: isPaused) { _, paused in if !paused { model.applyPrefs() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.reduceMotionStatusDidChangeNotification)) { _ in
+            model.applyPrefs()
+        }
     }
 
     // MARK: HUD

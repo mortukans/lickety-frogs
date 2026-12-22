@@ -180,6 +180,7 @@ final class FrogView {
     var badge: SKSpriteNode?
     var badgeLabel: OutlinedLabel?
     var queuedDot: SKSpriteNode?
+    var hat: SKSpriteNode?
     var zzz: [OutlinedLabel] = []
     private var lastFace: SKTexture?
 

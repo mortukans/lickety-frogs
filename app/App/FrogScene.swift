@@ -75,6 +75,8 @@ final class FrogScene: SKScene {
     var isHeld = false
     private var drawnFrames = 0
     private let backdrop = SKSpriteNode(texture: nil)
+    /// The hat the frogs on pads wear ("" = none): `hat_<id>` from the asset catalog, as `opt.hat` in play.js.
+    var hatName = ""
     /// Tutorial: only this line reacts.
     var guideLine: Int?
     private(set) var hintLine: Int?
@@ -524,7 +526,7 @@ final class FrogScene: SKScene {
     }
 
     private func pointer(_ x: CGFloat, _ y: CGFloat) {
-        guard isLoaded, !isOver else { return }
+        guard isLoaded, !isOver, !isHeld else { return }
         if isSelecting {
             for i in 0..<state.padCount where abs(x - padX[i]) < layout.padGap / 2 && y < layout.padY + 24
                 && y > layout.padY - layout.frog * 1.1 {
@@ -546,7 +548,7 @@ final class FrogScene: SKScene {
     /// at most 3 of them, and carried out when a pad gets free.
     @discardableResult
     func tapLine(_ q: Int, quiet: Bool = false) -> Bool {
-        guard isLoaded, !isOver, lines.indices.contains(q) else { return false }
+        guard isLoaded, !isOver, !isHeld, lines.indices.contains(q) else { return false }
         let why = FrogEngine.blocked(definition, state, q)
         let front = lines[q].first
         if let guide = guideLine, guide != q, !quiet {
@@ -666,6 +668,14 @@ final class FrogScene: SKScene {
     }
 
     func isCurrent(_ v: Int) -> Bool { return v == version }
+
+    /// Bold candy shapes switched on or off: new textures for the candies already on the field.
+    func refreshCandyTextures() {
+        let art = PlayArt.shared
+        for column in cols {
+            for cell in column { cell.node.texture = art.candy(cell.candy) }
+        }
+    }
 
     /// A booster that worked outside the scene (Hint): it costs the third star.
     func countBooster() { stats.boosters += 1 }
@@ -1608,6 +1618,22 @@ final class FrogScene: SKScene {
         f.body.yScale = sy * f.s
         f.sprite.setScale(hidden ? 0.93 : 1)
         let full = layout.frog * 1.3216
+        // Hat (play.js drawFrog): behind the frog, on every frog that is not waiting in a line.
+        let wearsHat = !hatName.isEmpty && !hidden && f.phase != .queue
+        if wearsHat && f.hat == nil {
+            let hat = SKSpriteNode(texture: art.sprite("hat_" + hatName))
+            hat.anchorPoint = CGPoint(x: 0.5, y: 0.175)
+            hat.zPosition = -0.1
+            f.body.addChild(hat)
+            f.hat = hat
+        }
+        if let hat = f.hat {
+            hat.isHidden = !wearsHat
+            if wearsHat {
+                hat.size = CGSize(width: full * 0.70, height: full * 0.70)
+                hat.position = CGPoint(x: 0, y: full * 0.725)
+            }
+        }
         if f.phase == .leave {
             f.number.isHidden = true
         } else if hidden {
