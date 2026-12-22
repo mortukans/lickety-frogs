@@ -35,7 +35,10 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     @Published var laneFrames: [CGRect] = []
     @Published var padFrames: [CGRect] = []
     @Published private(set) var title = ""
-    @Published private(set) var world = 1
+    @Published private(set) var world = 1 { didSet { placeBackdrop() } }
+    /// Where the field and the pond picture are, both in the board's own space.
+    var fieldFrame = CGRect.zero { didSet { placeBackdrop() } }
+    var backdropFrame = CGRect.zero { didSet { placeBackdrop() } }
     @Published private(set) var isBusyWithSolver = false
 
     let session: PlaySession
@@ -52,6 +55,19 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         scene = FrogScene(size: CGSize(width: 390, height: 600))
         scene.scaleMode = .resizeFill
         scene.host = self
+    }
+
+    var backdropName: String { return "bg\(world)" }
+
+    /// Same maths as `scaledToFill` in the view's background: the picture covers the board and is centered on it.
+    private func placeBackdrop() {
+        guard fieldFrame.width > 1, backdropFrame.width > 1, let image = UIImage(named: backdropName) else { return }
+        scene.size = fieldFrame.size
+        let scale = max(backdropFrame.width / image.size.width, backdropFrame.height / image.size.height)
+        let width = image.size.width * scale, height = image.size.height * scale
+        scene.setBackdrop(image, rect: CGRect(x: backdropFrame.midX - width / 2 - fieldFrame.minX,
+                                              y: backdropFrame.midY - height / 2 - fieldFrame.minY,
+                                              width: width, height: height))
     }
 
     var isNoIntro: Bool { return ProcessInfo.processInfo.arguments.contains("-nointro") }
@@ -357,6 +373,7 @@ struct FrogBoard: View {
         self.onPause = onPause
     }
 
+    private static let space = "frogBoard"
     private static let fontName = FontRegistry.postScriptName(file: "baloo-2-800") ?? "Baloo2-ExtraBold"
 
     private func font(_ size: CGFloat) -> Font { return Font.custom(FrogBoard.fontName, fixedSize: size) }
@@ -376,12 +393,22 @@ struct FrogBoard: View {
             }
         }
         .background(
-            Image("bg\(model.world)")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
+            GeometryReader { proxy in
+                let frame = proxy.frame(in: .named(FrogBoard.space))
+                Image(model.backdropName)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+                    .onAppear { model.backdropFrame = frame }
+                    .onChange(of: frame) { _, frame in model.backdropFrame = frame }
+            }
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
         )
         .overlay { cardOverlay }
+        .coordinateSpace(.named(FrogBoard.space))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("play.board")
         .onAppear { model.start(services: services, levels: levels, pictures: pictures) }
         .onChange(of: session.revives) { _, _ in model.rescue() }
@@ -452,7 +479,13 @@ struct FrogBoard: View {
 
     private var field: some View {
         ZStack(alignment: .topLeading) {
-            SpriteView(scene: model.scene, isPaused: isPaused || model.card != nil, preferredFramesPerSecond: 120, options: [.allowsTransparency])
+            FrogSceneView(scene: model.scene, isPaused: isPaused || model.card != nil)
+                .background(GeometryReader { proxy in
+                    let frame = proxy.frame(in: .named(FrogBoard.space))
+                    Color.clear
+                        .onAppear { model.fieldFrame = frame }
+                        .onChange(of: frame) { _, frame in model.fieldFrame = frame }
+                })
             // One element per line and per pad for VoiceOver and the UI tests. Touches go through to the scene,
             // which acts on touch down.
             ForEach(Array(model.laneFrames.enumerated()), id: \.offset) { index, frame in
@@ -559,6 +592,7 @@ struct FrogBoard: View {
                     .padding(.horizontal, 26)
             }
             .transition(.opacity)
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier(cardID(card))
         }
     }

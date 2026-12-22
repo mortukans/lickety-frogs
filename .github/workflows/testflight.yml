@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15-intel  # the arm64 pool leaves jobs queued for hours
     timeout-minutes: 60
     defaults:
       run:

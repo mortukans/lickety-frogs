@@ -110,6 +110,31 @@ enum UITestKit {
         XCTFail("QA layout \(name): \(problems.count) problem(s)\n\(text)", file: file, line: line)
     }
 
+    // MARK: Play field check
+
+    /// The play field must show something: the middle of the screen has many colors, no single one filling it.
+    /// (The ids of lanes and pads exist even when SpriteKit draws nothing, which once hid a plain grey field.)
+    static func assertFieldIsDrawn(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return XCTFail("no screenshot") }
+        let area = CGRect(x: Double(image.width) * 0.1, y: Double(image.height) * 0.2,
+                          width: Double(image.width) * 0.8, height: Double(image.height) * 0.5)
+        let side = 100
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        guard let part = image.cropping(to: area),
+              let context = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return XCTFail("no pixels") }
+        context.draw(part, in: CGRect(x: 0, y: 0, width: side, height: side))
+        var counts: [Int: Int] = [:]
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            counts[Int(pixels[i] / 16) << 8 | Int(pixels[i + 1] / 16) << 4 | Int(pixels[i + 2] / 16), default: 0] += 1
+        }
+        let most = (counts.values.max() ?? 0) * 100 / (side * side)
+        print("[FIELD] \(name): \(counts.count) colors, biggest \(most)%")
+        XCTAssertTrue(counts.count > 40 && most < 60, "\(name): the play field looks empty (\(counts.count) colors, biggest \(most)%)",
+                      file: file, line: line)
+    }
+
     // MARK: Play helpers
 
     /// Taps line `index`: by `lane.N` id when the play agent exposes it, else by position from the play layout.

@@ -71,6 +71,10 @@ final class FrogScene: SKScene {
     var numberFontName: String?
     /// Reduce Motion: no shake, half the particles, no breathing.
     var isCalm = false
+    /// The game stands still (pause, a card, an ad). The first frames are always drawn.
+    var isHeld = false
+    private var drawnFrames = 0
+    private let backdrop = SKSpriteNode(texture: nil)
     /// Tutorial: only this line reacts.
     var guideLine: Int?
     private(set) var hintLine: Int?
@@ -150,7 +154,11 @@ final class FrogScene: SKScene {
     }
 
     override func didMove(to view: SKView) {
-        backgroundColor = .clear
+        backgroundColor = PlayColor.hex("#4fb2ee")
+        if backdrop.parent == nil {
+            backdrop.zPosition = -1000
+            addChild(backdrop)
+        }
         view.ignoresSiblingOrder = true
         view.preferredFramesPerSecond = 120
         if world.parent == nil { addChild(world) }
@@ -160,6 +168,18 @@ final class FrogScene: SKScene {
     override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
         if isLoaded && size.width > 1 && size.height > 1 && size != oldSize { relayout() }
+    }
+
+    /// The pond picture behind the field. `rect` is where the whole picture sits, in the field's own points (y down),
+    /// so the part drawn here lines up with the same picture behind the HUD and the booster bar.
+    func setBackdrop(_ image: UIImage?, rect: CGRect) {
+        guard let image = image, rect.width > 1, rect.height > 1, size.height > 1 else { return }
+        if backdrop.userData?["image"] as? UIImage !== image {
+            backdrop.texture = SKTexture(image: image)
+            backdrop.userData = ["image": image]
+        }
+        backdrop.size = rect.size
+        backdrop.position = CGPoint(x: rect.midX, y: size.height - rect.midY)
     }
 
     private var screenHeight: CGFloat {
@@ -752,6 +772,8 @@ final class FrogScene: SKScene {
         let dt = lastTime == 0 ? CGFloat(1.0 / 60) : CGFloat(min(0.048, max(0, currentTime - lastTime)))
         lastTime = currentTime
         guard isLoaded, size.width > 1 else { return }
+        if isHeld && drawnFrames >= 3 { return }
+        drawnFrames += 1
         step(dt)
         render()
     }

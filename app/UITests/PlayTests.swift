@@ -15,6 +15,7 @@ final class PlayTests: XCTestCase {
                 UITestKit.settle(1.8)   // intro drop of the picture
                 let name = String(format: "m2_level_%03d", level)
                 UITestKit.shot(name, in: self)
+                UITestKit.assertFieldIsDrawn(name)
                 XCTAssertTrue(found, "QA \(name): screen.play not found")
                 UITestKit.assertLayout(app, name: name, in: self)
                 app.terminate()
@@ -28,6 +29,7 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(UITestKit.waitForScreen(app, id: "screen.play", timeout: 8), "QA level 1: screen.play not found")
         UITestKit.settle(1.8)
         UITestKit.shot("l1_00_start", in: self)
+        UITestKit.assertFieldIsDrawn("l1_00_start")
         XCTAssertTrue(Self.playLevel1(app, in: self), "QA level 1: no win/result after the stored solution")
         UITestKit.settle(1.0)
         UITestKit.shot("l1_99_end", in: self)

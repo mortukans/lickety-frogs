@@ -33,16 +33,6 @@ final class PlayFieldShotsTests: XCTestCase {
     }
 
     @MainActor
-    func testPlayFieldLevels() {
-        for level in [1, 52, 110, 201, 300] {
-            let app = openBoard(level: level)
-            Thread.sleep(forTimeInterval: 2.2)   // the picture drops in
-            Screenshot.take(String(format: "play_level_%03d", level), in: self)
-            app.terminate()
-        }
-    }
-
-    @MainActor
     func testLevel1ToTheEnd() {
         let app = openBoard(level: 1)
         Thread.sleep(forTimeInterval: 1.5)
