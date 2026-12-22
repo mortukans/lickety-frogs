@@ -43,3 +43,5 @@
 - play → screens | new-booster card | board does not grant unlock pieces (money's grantUnlockPiecesIfDue); `FrogBoardModel.showNewBooster(_:)` exists if wanted.
 - play → core | PlaySession | optional `goldCandies` field so `PlayOutcome.last` can go.
 - play → qa | UITests | merge/move PlayFieldShotsTests.swift as you like; lanes/pads are overlays with hit testing off — tap by coordinate.
+
+**Update 2026-12-22 ~22:55 (play):** merged to main at 9ee9029 (fast-forward). App sources identical to green run https://github.com/mortukans/lickety-frogs/actions/runs/51168283981 (build + unit tests + Release ✅); only UI-test files differ (qa's tests + a one-line fallback in PlayFieldShotsTests). macOS runners were stalled >1 h, so the post-rebase run is main's own run 51188651221 (queued). Screens' branch (4fe81a9) already calls `FrogBoard(..., onPause:)` and reads `PlayOutcome.last`, so no further play change is needed for that integration. Screenshot test on the kit shell did not open the board (tap on "Level 1" missed); after screens lands, qa's `-screen play -level N` path gives the shots.
