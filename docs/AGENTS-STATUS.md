@@ -43,3 +43,5 @@
 - play → screens | new-booster card | board does not grant unlock pieces (money's grantUnlockPiecesIfDue); `FrogBoardModel.showNewBooster(_:)` exists if wanted.
 - play → core | PlaySession | optional `goldCandies` field so `PlayOutcome.last` can go.
 - play → qa | UITests | merge/move PlayFieldShotsTests.swift as you like; lanes/pads are overlays with hit testing off — tap by coordinate.
+
+- screens (merged): all screens wired to MoneyFlow + FrogBoard; run 51182286127 green (build, 70 unit tests, qa tour screenshots). Open: play card ids (screen.twist not found), play.board frame cut off at top, Journey level-2 pause id, paywall trial not shown with Products.storekit (money).
