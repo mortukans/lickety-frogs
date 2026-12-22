@@ -1,0 +1,7797 @@
+{
+ "note": "whyNot: 0 ok, 1 empty queue, 2 locked, 3 asleep, 4 partner not in front, 5 not enough free pads. ticks: first 6 ticks as [pad, column, kind, belly left]. The state is settled (no frog can eat) before and after every move. trace: [queue tapped, ticks until settled, candies gone, frogs left on pads].",
+ "cases": [
+  {
+   "name": "first tap clears one colour",
+   "level": {
+    "grid": [
+     "rrr",
+     "www"
+    ],
+    "queues": [
+     "w3",
+     "r3"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w3",
+     "r3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       2,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "r",
+     "r",
+     "r"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "r3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 3,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "no match: frog waits",
+   "level": {
+    "grid": [
+     "rrr",
+     "www"
+    ],
+    "queues": [
+     "w3",
+     "r3"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w3",
+     "r3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": []
+   },
+   "stateAfter": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r3",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w3",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "waiting frog eats when its colour arrives and the game is won",
+   "level": {
+    "grid": [
+     "rrr",
+     "www"
+    ],
+    "queues": [
+     "w3",
+     "r3"
+    ],
+    "pads": 5
+   },
+   "before": [
+    1
+   ],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r3",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w3",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 1
+     }
+    ],
+    "ticks": [
+     [
+      [
+       1,
+       0,
+       "eat",
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       2
+      ],
+      [
+       1,
+       1,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       1
+      ],
+      [
+       1,
+       2,
+       "eat",
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       2,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 6,
+    "sent": 2,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "two frogs of one colour share a row, one column per lick",
+   "level": {
+    "grid": [
+     "rrrr"
+    ],
+    "queues": [
+     "r2",
+     "r2"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "",
+     "",
+     "r",
+     "r"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "r2"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 2,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       2,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 4,
+    "sent": 2,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "sweep goes right and wraps",
+   "level": {
+    "grid": [
+     "rwr",
+     "rrr"
+    ],
+    "queues": [
+     "r5",
+     "w1"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "rr",
+     "rw",
+     "rr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r5",
+     "w1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       4
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       3
+      ]
+     ],
+     [
+      [
+       0,
+       2,
+       "eat",
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       2,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "w",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "w1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 5,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "iced candy takes two licks",
+   "level": {
+    "grid": [
+     "wRw"
+    ],
+    "queues": [
+     "r2",
+     "w2"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "w",
+     "R",
+     "w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     "w2"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       1,
+       "ice",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "w",
+     "",
+     "w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "w2"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 1,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "ice stays cracked when the belly runs out",
+   "level": {
+    "grid": [
+     "wRw"
+    ],
+    "queues": [
+     "r1 r1",
+     "w2"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "w",
+     "R",
+     "w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1 r1",
+     "w2"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       1,
+       "ice",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "w",
+     "R",
+     "w"
+    ],
+    "cracked": [
+     1
+    ],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1",
+     "w2"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "gold is free and does not fill the belly",
+   "level": {
+    "grid": [
+     "r*r"
+    ],
+    "queues": [
+     "r2"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "r",
+     "*",
+     "r"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2"
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       2,
+       "eat",
+       0
+      ]
+     ],
+     [
+      [
+       -1,
+       1,
+       "gold",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     ""
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 3,
+    "sent": 1,
+    "gold": 1,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "waiting frog of another colour takes gold",
+   "level": {
+    "grid": [
+     "ww",
+     "**"
+    ],
+    "queues": [
+     "w2"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "*w",
+     "*w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w2"
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "gold",
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "gold",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     ""
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 4,
+    "sent": 1,
+    "gold": 2,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "leftover gold pops by itself",
+   "level": {
+    "grid": [
+     "*r"
+    ],
+    "queues": [
+     "r1"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "*",
+     "r"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1"
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ]
+     ],
+     [
+      [
+       -1,
+       0,
+       "gold",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     ""
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 2,
+    "sent": 1,
+    "gold": 1,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "mystery frog plays like any frog",
+   "level": {
+    "grid": [
+     "ww",
+     "rr"
+    ],
+    "queues": [
+     "r2 w2?"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "w",
+     "w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w2?"
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 2,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     ""
+    ],
+    "sleep": [
+     0
+    ],
+    "eaten": 4,
+    "sent": 2,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "pair hops together",
+   "level": {
+    "grid": [
+     "ggbb"
+    ],
+    "queues": [
+     "g2&1",
+     "b2&1"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "g",
+     "g",
+     "b",
+     "b"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g2&1",
+     "b2&1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     },
+     {
+      "queue": 1,
+      "pad": 1
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       1
+      ],
+      [
+       1,
+       2,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ],
+      [
+       1,
+       3,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 4,
+    "sent": 2,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "win"
+  },
+  {
+   "name": "pair blocked until the partner is in front",
+   "level": {
+    "grid": [
+     "gbbb",
+     "gggr"
+    ],
+    "queues": [
+     "g4&1",
+     "r1 b3&1"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "gg",
+     "gb",
+     "gb",
+     "rb"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g4&1",
+     "r1 b3&1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 4
+   },
+   "stateAfter": {
+    "cols": [
+     "gg",
+     "gb",
+     "gb",
+     "rb"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g4&1",
+     "r1 b3&1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "pair needs two free pads",
+   "level": {
+    "grid": [
+     "ggbb",
+     "wwww",
+     "wwww"
+    ],
+    "queues": [
+     "g2&1",
+     "b2&1",
+     "w1 w1",
+     "w6"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "wwg",
+     "wwg",
+     "wwb",
+     "wwb"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g2&1",
+     "b2&1",
+     "w1 w1",
+     "w6"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     },
+     {
+      "queue": 1,
+      "pad": 1
+     }
+    ],
+    "ticks": []
+   },
+   "stateAfter": {
+    "cols": [
+     "wwg",
+     "wwg",
+     "wwb",
+     "wwb"
+    ],
+    "cracked": [],
+    "pads": [
+     "g2",
+     "b2",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "",
+     "w1 w1",
+     "w6"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 2,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "pads full: four waiting frogs, pair refused",
+   "level": {
+    "grid": [
+     "rrrr",
+     "gbkp",
+     "ysao",
+     "wwww"
+    ],
+    "queues": [
+     "r1 r1 r1 r1 g1&1",
+     "b1&1",
+     "w4 k1 p1 y1 s1 a1 o1"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "wygr",
+     "wsbr",
+     "wakr",
+     "wopr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     ""
+    ],
+    "queues": [
+     "g1&1",
+     "b1&1",
+     "w4 k1 p1 y1 s1 a1 o1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 4,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 5
+   },
+   "stateAfter": {
+    "cols": [
+     "wygr",
+     "wsbr",
+     "wakr",
+     "wopr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     ""
+    ],
+    "queues": [
+     "g1&1",
+     "b1&1",
+     "w4 k1 p1 y1 s1 a1 o1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 4,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "sleepy frog cannot be tapped",
+   "level": {
+    "grid": [
+     "rb"
+    ],
+    "queues": [
+     "r1z1",
+     "b1"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "r",
+     "b"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1z1",
+     "b1"
+    ],
+    "sleep": [
+     1,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 3
+   },
+   "stateAfter": {
+    "cols": [
+     "r",
+     "b"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1z1",
+     "b1"
+    ],
+    "sleep": [
+     1,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "sleepy frog wakes after a hop",
+   "level": {
+    "grid": [
+     "rb"
+    ],
+    "queues": [
+     "r1z1",
+     "b1"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "r",
+     "b"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1z1",
+     "b1"
+    ],
+    "sleep": [
+     1,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "r",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1z1",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 1,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "only sleepers left: all wake",
+   "level": {
+    "grid": [
+     "rb"
+    ],
+    "queues": [
+     "r1z3",
+     "b1z4"
+    ],
+    "pads": 5
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "r",
+     "b"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r1z3",
+     "b1z4"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "b"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "b1z4"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 1,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "snail blocks the last pad",
+   "level": {
+    "grid": [
+     "rrrr",
+     "wwww"
+    ],
+    "queues": [
+     "r1 r1 r1 r1",
+     "w4"
+    ],
+    "pads": 5,
+    "snail": 4
+   },
+   "before": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     "snail"
+    ],
+    "queues": [
+     "",
+     "w4"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 4,
+    "gold": 0,
+    "snail": 1,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 5
+   },
+   "stateAfter": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     "snail"
+    ],
+    "queues": [
+     "",
+     "w4"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 4,
+    "gold": 0,
+    "snail": 1,
+    "locked": 0
+   },
+   "status": "lose"
+  },
+  {
+   "name": "snail leaves after enough candies",
+   "level": {
+    "grid": [
+     "rrrr",
+     "wwww"
+    ],
+    "queues": [
+     "r4",
+     "w4"
+    ],
+    "pads": 5,
+    "snail": 4
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     "snail"
+    ],
+    "queues": [
+     "r4",
+     "w4"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 1,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       3
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       2,
+       "eat",
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "r",
+     "r",
+     "r",
+     "r"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r4",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 4,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "locked queue",
+   "level": {
+    "grid": [
+     "rr",
+     "!w"
+    ],
+    "queues": [
+     "r2",
+     "w1"
+    ],
+    "pads": 5,
+    "lock": 0
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "!r",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     "w1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 1
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 2
+   },
+   "stateAfter": {
+    "cols": [
+     "!r",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     "w1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 1
+   },
+   "status": "play"
+  },
+  {
+   "name": "a frog without a match takes the key and the queue opens",
+   "level": {
+    "grid": [
+     "rrb",
+     "!ww"
+    ],
+    "queues": [
+     "r2",
+     "w2",
+     "b1"
+    ],
+    "pads": 5,
+    "lock": 0
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "!r",
+     "wr",
+     "wb"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     "w2",
+     "b1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 1
+   },
+   "move": {
+    "type": "tap",
+    "queue": 2
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 2,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "key",
+       1
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "r",
+     "wr",
+     "wb"
+    ],
+    "cracked": [],
+    "pads": [
+     "b1",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     "w2",
+     ""
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 1,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "only the locked queue is left: the key pops by itself",
+   "level": {
+    "grid": [
+     "rr",
+     "!w"
+    ],
+    "queues": [
+     "r2",
+     "w1"
+    ],
+    "pads": 5,
+    "lock": 0
+   },
+   "before": [],
+   "stateBefore": {
+    "cols": [
+     "!r",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     "w1"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 0,
+    "gold": 0,
+    "snail": 0,
+    "locked": 1
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       1,
+       "eat",
+       0
+      ]
+     ],
+     [
+      [
+       -1,
+       0,
+       "key",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "r",
+     "r"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "r2",
+     ""
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 2,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "lose: pads full and nobody can eat",
+   "level": {
+    "grid": [
+     "rrrrr",
+     "wwwww"
+    ],
+    "queues": [
+     "r1 r1 r1 r1 r1",
+     "w5"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     ""
+    ],
+    "queues": [
+     "r1",
+     "w5"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 4,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 4
+     }
+    ],
+    "ticks": []
+   },
+   "stateAfter": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     "r1"
+    ],
+    "queues": [
+     "",
+     "w5"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 5,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "lose"
+  },
+  {
+   "name": "big lick reaches any row",
+   "level": {
+    "grid": [
+     "rrr",
+     "www"
+    ],
+    "queues": [
+     "r3",
+     "w3"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r3",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "w3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "bigLick",
+    "pad": 0
+   },
+   "result": {
+    "eaten": [
+     [
+      0,
+      1,
+      "eat"
+     ],
+     [
+      1,
+      1,
+      "eat"
+     ],
+     [
+      2,
+      1,
+      "eat"
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "w",
+     "w",
+     "w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "w3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 3,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "big lick on iced candy",
+   "level": {
+    "grid": [
+     "rRr",
+     "www"
+    ],
+    "queues": [
+     "r4",
+     "w3"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wR",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r4",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "w3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "bigLick",
+    "pad": 0
+   },
+   "result": {
+    "eaten": [
+     [
+      0,
+      1,
+      "eat"
+     ],
+     [
+      1,
+      1,
+      "ice"
+     ],
+     [
+      1,
+      1,
+      "eat"
+     ],
+     [
+      2,
+      1,
+      "eat"
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "w",
+     "w",
+     "w"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "",
+     "w3"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 3,
+    "sent": 1,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "extra pad saves a stuck game",
+   "level": {
+    "grid": [
+     "rrrrr",
+     "wwwww"
+    ],
+    "queues": [
+     "r1 r1 r1 r1 r1",
+     "w5"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     "r1"
+    ],
+    "queues": [
+     "",
+     "w5"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 5,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "addPad"
+   },
+   "result": {},
+   "stateAfter": {
+    "cols": [
+     "wr",
+     "wr",
+     "wr",
+     "wr",
+     "wr"
+    ],
+    "cracked": [],
+    "pads": [
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     "r1",
+     ""
+    ],
+    "queues": [
+     "",
+     "w5"
+    ],
+    "sleep": [
+     0,
+     0
+    ],
+    "eaten": 0,
+    "sent": 5,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 12 after 7 taps",
+   "level": {
+    "grid": [
+     "bbbbbbbbbbbbb",
+     "bbbbbyyyybbbb",
+     "ybbyyyybbbbbb",
+     "bbyyyybbbbbbb",
+     "bbyyyybbbwbbb",
+     "byyyycybbbbbb",
+     "byyyyyyybbbbb",
+     "byyyyyyybbbwb",
+     "byyyykyybbbbb",
+     "byyyyyybbbybb",
+     "bbyyyyyybyybb",
+     "ybyyyyyyyyybb",
+     "bbbyyyyyyybbb",
+     "bbbbbyyyybbbb",
+     "bbbbbbbbbbbyb"
+    ],
+    "queues": [
+     "b12 b21 y14 b16 b13",
+     "b19 y16 k1 y18",
+     "y15 b11 b20 c1 y16 w2"
+    ],
+    "pads": 5
+   },
+   "before": [
+    1,
+    1,
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "ybb",
+     "yyybbbbb",
+     "yyyyyyybbb",
+     "yyybb",
+     "yyyybb",
+     "kyycyyyyb",
+     "yyybbyyb",
+     "ybbbbyb",
+     "yb",
+     "wbbbb",
+     "yybbbbbbbbb",
+     "wbbbbbbb",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "b13",
+     "k1 y18",
+     "b11 b20 c1 y16 w2"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 113,
+    "sent": 7,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       5,
+       "eat",
+       0
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "ybb",
+     "yyybbbbb",
+     "yyyyyyybbb",
+     "yyybb",
+     "yyyybb",
+     "yycyyyyb",
+     "yyybbyyb",
+     "ybbbbyb",
+     "yb",
+     "wbbbb",
+     "yybbbbbbbbb",
+     "wbbbbbbb",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "b13",
+     "y18",
+     "b11 b20 c1 y16 w2"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 114,
+    "sent": 8,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 21 after 7 taps",
+   "level": {
+    "grid": [
+     "ygggggggygggggg",
+     "gggcgggggggcggg",
+     "ygggcgcccgcgggg",
+     "gggggcccccggggg",
+     "YGggcwcccwcgggg",
+     "GGGrrcccccrrggg",
+     "YGRrrrrcrrrrrgg",
+     "ggrccrrcrrccrgg",
+     "grrccrrcrrcCRRg",
+     "grrrrrrcrrrrrrg",
+     "grrrrcccccrrrrg",
+     "ggrcccccccccrgg",
+     "ygrccrrcrrccrgg",
+     "gggrrrrcrrrrggg",
+     "ygggrrrcrrrgggg",
+     "ggggggggggggggg"
+    ],
+    "queues": [
+     "g23 c12 g29",
+     "r19 r21 g22",
+     "c18 r16 y9 w2",
+     "g16 c26 r17 g21"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    3,
+    1,
+    1,
+    3,
+    1,
+    3
+   ],
+   "stateBefore": {
+    "cols": [
+     "ygygggggYGYgygy",
+     "Ggggg",
+     "g",
+     "ccrrgggcg",
+     "ccrrcgcgg",
+     "rrcwcggg",
+     "rrccccgg",
+     "cccgg",
+     "rrccccgy",
+     "rrcwcggg",
+     "ccrrcgcgg",
+     "Ccrrgggcg",
+     "gggggg",
+     "ggg",
+     ""
+    ],
+    "cracked": [
+     1
+    ],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "c12 g29",
+     "",
+     "c18 r16 y9 w2",
+     "g21"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 137,
+    "sent": 7,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       3,
+       "eat",
+       11
+      ]
+     ],
+     [
+      [
+       0,
+       4,
+       "eat",
+       10
+      ]
+     ],
+     [
+      [
+       0,
+       7,
+       "eat",
+       9
+      ]
+     ],
+     [
+      [
+       0,
+       10,
+       "eat",
+       8
+      ]
+     ],
+     [
+      [
+       0,
+       11,
+       "ice",
+       7
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       6
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "ygygggggYGYgygy",
+     "Ggggg",
+     "g",
+     "rrgggcg",
+     "rrcgcgg",
+     "rrcwcggg",
+     "rrccccgg",
+     "gg",
+     "rrccccgy",
+     "rrcwcggg",
+     "rrcgcgg",
+     "rrgggcg",
+     "gggggg",
+     "ggg",
+     ""
+    ],
+    "cracked": [
+     1
+    ],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g29",
+     "",
+     "c18 r16 y9 w2",
+     "g21"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 148,
+    "sent": 8,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 36 after 8 taps",
+   "level": {
+    "grid": [
+     "ybbbybbbybbbybb",
+     "bbbbbbbbbbbbbbb",
+     "ybbnnnnnnnnnbbb",
+     "bbnnnnnnnnnnnbb",
+     "bnnynnnnnnnynnb",
+     "bnnynnnnnnnynnb",
+     "bnnynnnnnnnynnb",
+     "byyyyyyyyyyyyyb",
+     "bboyyoyyyoyyobb",
+     "bnnnnnyyynnnnnb",
+     "bnnynnycynnynnb",
+     "bnnynnycynnynnb",
+     "bnnynnyyynnynnb",
+     "bnnynnnnnnnynnb",
+     "bnnnnnnnnnnnnnb",
+     "bbbbbbbbbbbbbbb"
+    ],
+    "queues": [
+     "n10 n15 b17 n16",
+     "n22 y16 b13 c2 b12",
+     "y23 n15 n16?",
+     "b14 o4 b18? y10 n17?"
+    ],
+    "pads": 5
+   },
+   "before": [
+    3,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "stateBefore": {
+    "cols": [
+     "yby",
+     "ynnnbbbb",
+     "noynnnnbbb",
+     "yyyyynnbb",
+     "nyynnnnnby",
+     "noynnnnnbb",
+     "yynnnnnbb",
+     "yyynnnnnbb",
+     "yynnnnnby",
+     "noynnnnnbb",
+     "nyynnnnnbb",
+     "ynyyyyynnbb",
+     "nnoynnnnbby",
+     "nnnbynnnbbbb",
+     "bbbb"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "b17 n16",
+     "",
+     "y23 n15 n16?",
+     "o4 b18? y10 n17?"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 104,
+    "sent": 8,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 2
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 2,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       22
+      ]
+     ],
+     [
+      [
+       0,
+       1,
+       "eat",
+       21
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       20
+      ]
+     ],
+     [
+      [
+       0,
+       6,
+       "eat",
+       19
+      ]
+     ],
+     [
+      [
+       0,
+       7,
+       "eat",
+       18
+      ]
+     ],
+     [
+      [
+       0,
+       8,
+       "eat",
+       17
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "by",
+     "nnnbbbb",
+     "noynnnnbbb",
+     "nnbb",
+     "nyynnnnnby",
+     "noynnnnnbb",
+     "nnnnnbb",
+     "nnnnnbb",
+     "nnnnnby",
+     "noynnnnnbb",
+     "nyynnnnnbb",
+     "nyyyyynnbb",
+     "nnoynnnnbby",
+     "nnnbynnnbbbb",
+     "bbbb"
+    ],
+    "cracked": [],
+    "pads": [
+     "y8",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "b17 n16",
+     "",
+     "n15 n16?",
+     "o4 b18? y10 n17?"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 119,
+    "sent": 9,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 51 after 9 taps",
+   "level": {
+    "grid": [
+     "sssswwsssssssssss",
+     "ssswwwwssssssssss",
+     "ssssssssssswwssss",
+     "sssssssssswwwwsss",
+     "sswwsssssssssssss",
+     "sssssrrrrrrssswws",
+     "ssssrsssrssrsssss",
+     "sssrsswsrswsrssss",
+     "sssrssssrsssrssss",
+     "srrrrrrrrrrrrrrss",
+     "srrrrrrrrrrrrrrys",
+     "srrrcccrrrrcccrrs",
+     "srrcccccrrcccccrs",
+     "sssccwccssccwccss",
+     "ccccccccccccccccc",
+     "ccccccccccccccccc",
+     "ccccccccccccccccc"
+    ],
+    "queues": [
+     "c15 r20 c15&2 w20 s20 s9 r9",
+     "s10 s15 r14&1 s15&2 s14 s16",
+     "c14 c16 s22&1 c15 r14 y1 s15"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    2,
+    2,
+    1,
+    0,
+    1,
+    1,
+    2,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "",
+     "",
+     "wssss",
+     "wssws",
+     "rssrssssww",
+     "wccrrsssrsssww",
+     "rswsrsssws",
+     "rsssss",
+     "",
+     "",
+     "wsrswsss",
+     "rrssrsswwss",
+     "wccrrrrssswwss",
+     "rrssssswsss",
+     "rrrssswsssss",
+     "rrysssswsssss",
+     "sss"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "c4",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w20 s20 s9 r9",
+     "s14 s16",
+     "r14 y1 s15"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 167,
+    "sent": 11,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       2,
+       "eat",
+       19
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       18
+      ]
+     ],
+     [
+      [
+       0,
+       5,
+       "eat",
+       17
+      ]
+     ],
+     [
+      [
+       0,
+       10,
+       "eat",
+       16
+      ],
+      [
+       1,
+       5,
+       "eat",
+       3
+      ]
+     ],
+     [
+      [
+       0,
+       12,
+       "eat",
+       15
+      ],
+      [
+       1,
+       5,
+       "eat",
+       2
+      ]
+     ],
+     [
+      [
+       1,
+       12,
+       "eat",
+       1
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     "ssss",
+     "ssws",
+     "rssrssssww",
+     "rrsssrsssww",
+     "rswsrsssws",
+     "rsssss",
+     "",
+     "",
+     "srswsss",
+     "rrssrsswwss",
+     "rrrrssswwss",
+     "rrssssswsss",
+     "rrrssswsssss",
+     "rrysssswsssss",
+     "sss"
+    ],
+    "cracked": [],
+    "pads": [
+     "w15",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "s20 s9 r9",
+     "s14 s16",
+     "r14 y1 s15"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 176,
+    "sent": 12,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 60 after 9 taps",
+   "level": {
+    "grid": [
+     "sssssssssssssss",
+     "sssssssrsssssws",
+     "ssssssrrrssswww",
+     "ssssskkkkksssss",
+     "sssskkkkkkkssss",
+     "sssskwkkkwkssww",
+     "ssskkkkkkkkksss",
+     "ssskkkkkkkkksss",
+     "ssswkwwkwwkwsss",
+     "wwsOOWOwowoosss",
+     "sssONoonoonosss",
+     "ssssoononoossss",
+     "ssssonooonossss",
+     "sssssoonoosssss",
+     "sssssnooonsswws",
+     "wwssssonosswwww",
+     "sssssssosssssss",
+     "sssssssssssssss"
+    ],
+    "queues": [
+     "s16 w17 k25 s14",
+     "s22 s18 s16 n12 s10",
+     "w11 s14 s16 r4",
+     "s13 o18 k13 s19 o18"
+    ],
+    "pads": 5
+   },
+   "before": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    3,
+    3,
+    1,
+    1
+   ],
+   "stateBefore": {
+    "cols": [
+     "ssssss",
+     "sssssss",
+     "",
+     "kkssssss",
+     "Okkkkkssss",
+     "onooWwkkwkksss",
+     "oOwkkkkkrss",
+     "onoonwkkkkkkrrs",
+     "onoowkkkkkrss",
+     "onoowwkkwkksss",
+     "okkkkkssss",
+     "kkssssss",
+     "ssssswss",
+     "sswsswws",
+     "ssswsswss"
+    ],
+    "cracked": [],
+    "pads": [
+     "w5",
+     "n5",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "k25 s14",
+     "",
+     "w11 s14 s16 r4",
+     "k13 s19 o18"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 129,
+    "sent": 9,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 2
+     }
+    ],
+    "ticks": [
+     [
+      [
+       2,
+       3,
+       "eat",
+       24
+      ]
+     ],
+     [
+      [
+       2,
+       11,
+       "eat",
+       23
+      ]
+     ],
+     [
+      [
+       2,
+       3,
+       "eat",
+       22
+      ]
+     ],
+     [
+      [
+       2,
+       11,
+       "eat",
+       21
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "ssssss",
+     "sssssss",
+     "",
+     "ssssss",
+     "Okkkkkssss",
+     "onooWwkkwkksss",
+     "oOwkkkkkrss",
+     "onoonwkkkkkkrrs",
+     "onoowkkkkkrss",
+     "onoowwkkwkksss",
+     "okkkkkssss",
+     "ssssss",
+     "ssssswss",
+     "sswsswws",
+     "ssswsswss"
+    ],
+    "cracked": [],
+    "pads": [
+     "w5",
+     "n5",
+     "k21",
+     "",
+     ""
+    ],
+    "queues": [
+     "s14",
+     "",
+     "w11 s14 s16 r4",
+     "k13 s19 o18"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 133,
+    "sent": 10,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 101 after 9 taps",
+   "level": {
+    "grid": [
+     "kwkkkkkkkkkkkwwk",
+     "wwwkkkkkkkkkwwww",
+     "kkkkkkkgkkkkkkkk",
+     "kkkkkkgggkkkkkkk",
+     "kkkkkggyggkkkkkk",
+     "kkkkkgyyygkkkkww",
+     "kkkkggyyyggkkkkk",
+     "kkkkgyyyyygkkkkk",
+     "kkkggyyyyyggkkkk",
+     "kkkgyynnnyygkkkk",
+     "kkggynnnnnyggkkk",
+     "kkggynononyggkkk",
+     "kkggynnnnnyggkkk",
+     "kkkgyynnnyygkkkk",
+     "kkkggyyyyyggkkkk",
+     "kkkkgggggggkkkkk",
+     "kkkkkkkkkkkkkkkk",
+     "kwwkkkkkkkkkkkkk"
+    ],
+    "queues": [
+     "k14z2 w14 g16 k18 k16 k12 y15",
+     "k18 y21 k13z2 k18 n19 k15 k17",
+     "k14 g15 g16 o2 k15"
+    ],
+    "pads": 5
+   },
+   "before": [
+    1,
+    2,
+    2,
+    0,
+    1,
+    2,
+    0,
+    1,
+    1
+   ],
+   "stateBefore": {
+    "cols": [
+     "kkkkkwk",
+     "kkkkkkkkkkkww",
+     "gggkkkkkkkkwk",
+     "kkkkk",
+     "kkk",
+     "nnnyyygggkkkk",
+     "nnonnyyyyggkkk",
+     "nnnnnyyyyyggkk",
+     "nnonnyyyyggkkk",
+     "nnnyyygggkkkk",
+     "kkk",
+     "gkkkkkkkk",
+     "kkkkkwk",
+     "kkkkkkkkww",
+     "kkkkkwkkkww",
+     "kkkkkkwkkkwk"
+    ],
+    "cracked": [],
+    "pads": [
+     "y4",
+     "w12",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g16 k18 k16 k12 y15",
+     "n19 k15 k17",
+     "o2 k15"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 127,
+    "sent": 9,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 2
+     }
+    ],
+    "ticks": [
+     [
+      [
+       2,
+       5,
+       "eat",
+       18
+      ]
+     ],
+     [
+      [
+       2,
+       6,
+       "eat",
+       17
+      ]
+     ],
+     [
+      [
+       2,
+       7,
+       "eat",
+       16
+      ]
+     ],
+     [
+      [
+       2,
+       8,
+       "eat",
+       15
+      ]
+     ],
+     [
+      [
+       2,
+       9,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       2,
+       5,
+       "eat",
+       13
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "kkkkkwk",
+     "kkkkkkkkkkkww",
+     "gggkkkkkkkkwk",
+     "kkkkk",
+     "kkk",
+     "gggkkkk",
+     "onnyyyyggkkk",
+     "yyyyyggkk",
+     "onnyyyyggkkk",
+     "yygggkkkk",
+     "kkk",
+     "gkkkkkkkk",
+     "kkkkkwk",
+     "kkkkkkkkww",
+     "kkkkkwkkkww",
+     "kkkkkkwkkkwk"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "w12",
+     "n4",
+     "",
+     ""
+    ],
+    "queues": [
+     "g16 k18 k16 k12 y15",
+     "k15 k17",
+     "o2 k15"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 146,
+    "sent": 10,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 125 after 10 taps",
+   "level": {
+    "grid": [
+     "yynnnnnnnnnnnnyy",
+     "yccccccwcccccccy",
+     "nccwccccccwcwccn",
+     "nccccccccccccccn",
+     "ncccccwwwwwccccn",
+     "ncccwwwwwwwwcccn",
+     "ncwWWWYyyywwwccn",
+     "ncwWwyyywyywwccn",
+     "ncwwwyyyywywwwcn",
+     "nccwwyyyyyywwwcn",
+     "nccwwyyyyyywwwcn",
+     "nCWwwwyyyywwwccn",
+     "nCWwwwwwwwwwwccn",
+     "nccwwwwwwwwwcccn",
+     "ncccwwcwwwwccccn",
+     "nccccccccccccwcn",
+     "yccccccccccccccy",
+     "yynnnnnnnnnnnnyy"
+    ],
+    "queues": [
+     "y13 w13 y16 n13 w11",
+     "w17 c16 c18 c10 c14",
+     "c13 n15 n11 c12 c16",
+     "y14 c16 w17 w17 w12 n13"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "nnnnnnyy",
+     "ccccy",
+     "Wccwwwcccccn",
+     "wwwwWWcccwcn",
+     "wwwWwccccn",
+     "Wwccccn",
+     "Ywwcccn",
+     "wwccwn",
+     "wywwcccn",
+     "wyywwcccn",
+     "wyyyywwwcwcn",
+     "wwwwwwwwccccn",
+     "wwwwwwcccwcn",
+     "cwwwcccccccn",
+     "ccccccy",
+     "nnnnnnnnyy"
+    ],
+    "cracked": [
+     6
+    ],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "n13 w11",
+     "c18 c10 c14",
+     "",
+     "y14 c16 w17 w17 w12 n13"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 138,
+    "sent": 10,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       12
+      ]
+     ],
+     [
+      [
+       0,
+       15,
+       "eat",
+       11
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       10
+      ]
+     ],
+     [
+      [
+       0,
+       15,
+       "eat",
+       9
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       8
+      ]
+     ],
+     [
+      [
+       0,
+       15,
+       "eat",
+       7
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "yy",
+     "ccccy",
+     "Wccwwwcccccn",
+     "wwwwWWcccwcn",
+     "wwwWwccccn",
+     "Wwccccn",
+     "Ywwcccn",
+     "wwccwn",
+     "wywwcccn",
+     "wyywwcccn",
+     "wyyyywwwcwcn",
+     "wwwwwwwwccccn",
+     "wwwwwwcccwcn",
+     "cwwwcccccccn",
+     "ccccccy",
+     "nyy"
+    ],
+    "cracked": [
+     6
+    ],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "w11",
+     "c18 c10 c14",
+     "",
+     "y14 c16 w17 w17 w12 n13"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 151,
+    "sent": 11,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 151 after 10 taps",
+   "level": {
+    "grid": [
+     "oyyyoyyyoyyyoyyyo",
+     "yyyyyyyyyyyyyyyyy",
+     "oyyyoyyyoyyyoyyyo",
+     "yyyyyyyyyyyyyyyyy",
+     "oyyyoyyyyyyyoyyyo",
+     "yyyyyyyssssyyyyyy",
+     "oyyssyssnsnsyyyyo",
+     "yyssssnsnssnsyyyy",
+     "oyscssnsssssnsyyo",
+     "yysssssnssnssnyyy",
+     "oyyssssnsssnssyyo",
+     "yyyysaaaaaaaaayyy",
+     "oyyysssyyyyysssyo",
+     "yyyyssyyyyyyyssyy",
+     "oyyyyyyyoyyyyyyyo",
+     "yyyyyyyyyyyyyyyyy",
+     "oyyyoyyyoyyyoyyyo",
+     "yyyyyyyyyyyyyyyyy"
+    ],
+    "queues": [
+     "a9 y18 y17 y16",
+     "y15 s22 s18 y14 y11",
+     "y15 y17 n12 s16 y17 o15",
+     "o15 y18 y17 y23 c1"
+    ],
+    "pads": 5,
+    "snail": 90
+   },
+   "before": [
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    1,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "oyo",
+     "",
+     "yy",
+     "cssyyyyyy",
+     "oyoyo",
+     "sssyyyyyyy",
+     "ssnnsyyyyyy",
+     "nnssssyyyyy",
+     "sssnnsyyoyo",
+     "ssssssyyyyy",
+     "snssnsyyyyy",
+     "nssnsyyyyyy",
+     "ssnsyyoyoyo",
+     "snsyyyyyyyy",
+     "yyyyyyy",
+     "yyyy",
+     "oyoyoyoyo"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "y17 y16",
+     "s18 y14 y11",
+     "n12 s16 y17 o15",
+     "c1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 169,
+    "sent": 10,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       5,
+       "eat",
+       17
+      ]
+     ],
+     [
+      [
+       0,
+       6,
+       "eat",
+       16
+      ]
+     ],
+     [
+      [
+       0,
+       8,
+       "eat",
+       15
+      ]
+     ],
+     [
+      [
+       0,
+       9,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       0,
+       10,
+       "eat",
+       13
+      ]
+     ],
+     [
+      [
+       0,
+       12,
+       "eat",
+       12
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "oyo",
+     "",
+     "yy",
+     "cssyyyyyy",
+     "oyoyo",
+     "yyyyyyy",
+     "nnsyyyyyy",
+     "nnssssyyyyy",
+     "nnsyyoyo",
+     "yyyyy",
+     "nssnsyyyyy",
+     "nssnsyyyyyy",
+     "nsyyoyoyo",
+     "nsyyyyyyyy",
+     "yyyyyyy",
+     "yyyy",
+     "oyoyoyoyo"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "y17 y16",
+     "y14 y11",
+     "n12 s16 y17 o15",
+     "c1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 187,
+    "sent": 11,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 177 after 11 taps",
+   "level": {
+    "grid": [
+     "kkkkkkkkkkkkkkkkk",
+     "kggyggggggggygggk",
+     "kgyyygggrg*gggggk",
+     "kggygggwwwggggggk",
+     "kggggggwwwggggggk",
+     "kgggggwwwwwgggggk",
+     "kggggwwwwwwwggggk",
+     "kggygwwwwwwwggggk",
+     "kggggwwwwwwwggggk",
+     "kggggwwwwwwwggggk",
+     "kgyggwwwwwww*gggk",
+     "kgggwwwwwwwwwgggk",
+     "kgggwwwwwwwwwgggk",
+     "kggoooooooooooggk",
+     "kggwwwwwwwwwwwggk",
+     "kggggggoooggggggk",
+     "kgggggggogggggggk",
+     "kgggggggggggggygk",
+     "kkkkkkkkkkkkkkkkk"
+    ],
+    "queues": [
+     "g15 k23 w13 o15 g15 y9 g15 w14",
+     "k22 g11 k12 w15 g11 g19 w17",
+     "g10 g17 g20 k11 w16 g20 r1"
+    ],
+    "pads": 5
+   },
+   "before": [
+    1,
+    0,
+    0,
+    1,
+    2,
+    2,
+    2,
+    1,
+    0,
+    0,
+    1
+   ],
+   "stateBefore": {
+    "cols": [
+     "",
+     "",
+     "ygggggggygk",
+     "ggygggyyyk",
+     "ggggggggygk",
+     "wwwwgggggk",
+     "wwwwwggggk",
+     "wwwwwwwwggk",
+     "wwwwwwwwwrgk",
+     "wwwwwwwwwggk",
+     "wwwwwwgg*gk",
+     "wwwwwgggggk",
+     "w*ggggggggyk",
+     "ggggggggggggk",
+     "yggggggggggggggggk",
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "k2",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "g15 y9 g15 w14",
+     "g11 g19 w17",
+     "k11 w16 g20 r1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 171,
+    "sent": 11,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 0
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 0,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       3,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       0,
+       4,
+       "eat",
+       13
+      ]
+     ],
+     [
+      [
+       0,
+       13,
+       "eat",
+       12
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       11
+      ]
+     ],
+     [
+      [
+       0,
+       4,
+       "eat",
+       10
+      ]
+     ],
+     [
+      [
+       0,
+       13,
+       "eat",
+       9
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     "ygggggggygk",
+     "ygggyyyk",
+     "gygk",
+     "wwwwgggggk",
+     "wwwwwggggk",
+     "wwwwwwwwggk",
+     "wwwwwwwwwrgk",
+     "wwwwwwwwwggk",
+     "wwwwwwgg*gk",
+     "wwwwwgggggk",
+     "w*ggggggggyk",
+     "ggggggk",
+     "yggggggggggggggggk",
+     "",
+     ""
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "k2",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "y9 g15 w14",
+     "g11 g19 w17",
+     "k11 w16 g20 r1"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 186,
+    "sent": 12,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 201 after 14 taps",
+   "level": {
+    "grid": [
+     "kkkkkkkkkkkkkkkkk",
+     "kccccccccccccccck",
+     "kcccwcccocccwccck",
+     "kcccccccoccccccck",
+     "kcccwccoooccwccck",
+     "kccccccoyocccccck",
+     "kcccwccyyyccwccck",
+     "kccccccccccccccck",
+     "kcccccrrrrrccccck",
+     "kccccrrrrrrrcccck",
+     "kcccccrrrrrccccck",
+     "kcccccrrrrrccccck",
+     "kcccwcrrrrrcwccck",
+     "kcccccrrrrrccccck",
+     "kccc!crrrrrccccck",
+     "kcccyyrrrrryyccck",
+     "kccyyyyyyyyyyycck",
+     "kcccoooooooooccck",
+     "kccccccccccccccck",
+     "kkkkkkkkkkkkkkkkk"
+    ],
+    "queues": [
+     "c14 k12 c8 c8 c16 k8 k12 c10 w8",
+     "c18 c7 c10 c16 c12 o16 r19 y7 c14",
+     "k14 c10 y12 c16 k12 r9 r14 c8 k12 c17"
+    ],
+    "pads": 5,
+    "lock": 0
+   },
+   "before": [
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    0,
+    0
+   ],
+   "stateBefore": {
+    "cols": [
+     "kkkkkkkkkk",
+     "",
+     "",
+     "",
+     "wcccccwcwcwck",
+     "ycccccrcccccccck",
+     "rrrrccccccck",
+     "rrrrcyooccck",
+     "rrrrcyyooock",
+     "rrrrcyooccck",
+     "rrrrrccccccck",
+     "ycccccrcccccccck",
+     "yccwcccccwcwcwck",
+     "",
+     "cccccck",
+     "ccccccck",
+     "kkkkkkkkkkk"
+    ],
+    "cracked": [],
+    "pads": [
+     "o7",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "c8 c8 c16 k8 k12 c10 w8",
+     "y7 c14",
+     "r9 r14 c8 k12 c17"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 182,
+    "sent": 14,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 2
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 2,
+      "pad": 1
+     }
+    ],
+    "ticks": [
+     [
+      [
+       1,
+       6,
+       "eat",
+       8
+      ]
+     ],
+     [
+      [
+       1,
+       7,
+       "eat",
+       7
+      ]
+     ],
+     [
+      [
+       1,
+       8,
+       "eat",
+       6
+      ]
+     ],
+     [
+      [
+       1,
+       9,
+       "eat",
+       5
+      ]
+     ],
+     [
+      [
+       1,
+       10,
+       "eat",
+       4
+      ]
+     ],
+     [
+      [
+       1,
+       6,
+       "eat",
+       3
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "kkkkkkkkkk",
+     "",
+     "",
+     "",
+     "wcccccwcwcwck",
+     "ycccccrcccccccck",
+     "rrccccccck",
+     "rrcyooccck",
+     "rrcyyooock",
+     "rrcyooccck",
+     "rrrrccccccck",
+     "ycccccrcccccccck",
+     "yccwcccccwcwcwck",
+     "",
+     "cccccck",
+     "ccccccck",
+     "kkkkkkkkkkk"
+    ],
+    "cracked": [],
+    "pads": [
+     "o7",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "c8 c8 c16 k8 k12 c10 w8",
+     "y7 c14",
+     "r14 c8 k12 c17"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 191,
+    "sent": 15,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 240 after 11 taps",
+   "level": {
+    "grid": [
+     "yybbbbbbbbbbbbbyy",
+     "ypppppppppppppppy",
+     "bpppppppkpppppppb",
+     "bpppnnppppnnppppb",
+     "bp*pnknppnknppppb",
+     "bpppnknppnknppppb",
+     "bpppnknppnknppppb",
+     "bpppnknppnknppppb",
+     "bpppnnnnnnnnppppb",
+     "bppnnnnnnnnnnpppb",
+     "bppnnnNNnnnnnpppb",
+     "bpnncnnnnnncnnppb",
+     "bpnncnnnnnncnnppb",
+     "bpkknnnrrnnnKKPPb",
+     "bpknnnnnnnnnNKPPb",
+     "bppnnncnncnnnPPPb",
+     "bpppnnnnnnnnp*PPb",
+     "ypppppppppppppppy",
+     "yybbbbbbbbbbbbbyy"
+    ],
+    "queues": [
+     "k18 b14 n14 p15 p13 p11",
+     "p17 n17&1 c6 p15",
+     "p15&1 p13 y12&2 b14 r2",
+     "p10 p13&2 n12 b15 n12 n18",
+     "b13 n17 p17 n13"
+    ],
+    "pads": 5
+   },
+   "before": [
+    4,
+    1,
+    1,
+    4,
+    1,
+    1,
+    2,
+    3,
+    2,
+    2,
+    3
+   ],
+   "stateBefore": {
+    "cols": [
+     "bbbbbbbbyy",
+     "",
+     "kknnpppppp*pppb",
+     "knnnnppppppppb",
+     "nnnnnnppb",
+     "kkkknppb",
+     "nnNnnnnnnpppb",
+     "rnnNnnpppppppb",
+     "rnnnnnpppppkpb",
+     "nnnnnnnnnpppb",
+     "nkkkknppb",
+     "nnnnnnppb",
+     "Knnnnppppppppb",
+     "KKnnppppppppppb",
+     "",
+     "",
+     "bbbbbbbbbyy"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "y4",
+     "p6"
+    ],
+    "queues": [
+     "k18 b14 n14 p15 p13 p11",
+     "",
+     "r2",
+     "b15 n12 n18",
+     "p17 n13"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 155,
+    "sent": 13,
+    "gold": 1,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 3
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 3,
+      "pad": 0
+     }
+    ],
+    "ticks": [
+     [
+      [
+       0,
+       0,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       0,
+       16,
+       "eat",
+       13
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       12
+      ]
+     ],
+     [
+      [
+       0,
+       16,
+       "eat",
+       11
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       "eat",
+       10
+      ]
+     ],
+     [
+      [
+       0,
+       16,
+       "eat",
+       9
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "",
+     "",
+     "kknnpppppp*pppb",
+     "knnnnppppppppb",
+     "nnnnnnppb",
+     "kkkknppb",
+     "nnNnnnnnnpppb",
+     "rnnNnnpppppppb",
+     "rnnnnnpppppkpb",
+     "nnnnnnnnnpppb",
+     "nkkkknppb",
+     "nnnnnnppb",
+     "Knnnnppppppppb",
+     "KKnnppppppppppb",
+     "",
+     "",
+     "bbyy"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "y2",
+     "p6"
+    ],
+    "queues": [
+     "k18 b14 n14 p15 p13 p11",
+     "",
+     "r2",
+     "n12 n18",
+     "p17 n13"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 172,
+    "sent": 14,
+    "gold": 1,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 260 after 14 taps",
+   "level": {
+    "grid": [
+     "kkkkkkkkkkkkkkkkkk",
+     "kyyyyyyyyyyyyyyyyk",
+     "kyyyyyyyy*yyyyyyyk",
+     "koyyyyyyyyyyyyoy*k",
+     "kyyyyyggggggyyyyyk",
+     "kyyygggyggygggyyyk",
+     "kyyggsggggggsggyyk",
+     "kyyggggggggggggyyk",
+     "kygygggyyyygggygyk",
+     "kyggggyyoyyyggggyk",
+     "k!ggggyyyyyyggggyk",
+     "kyggwggyyyyggwggyk",
+     "kyaggggggggggggayk",
+     "kyyaggyggggyggayyk",
+     "kyyaaggggggggaayyk",
+     "kyyyaaaaaaaaaayyyk",
+     "kyyyyyaaaaaayyyyyk",
+     "kyyy*yyyyyyyyyyyyk",
+     "kyyyyoyyoyyyyyyyyk",
+     "kkkkkkkkkkkkkkkkkk"
+    ],
+    "queues": [
+     "g15 a15 y11 a9 k14",
+     "s2 y18 g13 g14 k15 w2",
+     "g13 k12 y14 g14z2 y11",
+     "g14 y18 y17 y13 g13 y10",
+     "k18 y15 y11 y17 o5 k13"
+    ],
+    "pads": 5,
+    "lock": 2
+   },
+   "before": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    0,
+    3
+   ],
+   "stateBefore": {
+    "cols": [
+     "kkkkkk",
+     "yyyyoyyk",
+     "ggyyyyyyyk",
+     "yyyyyk",
+     "wggggggyyyyk",
+     "ggggggsgyyyyk",
+     "gggyyyk",
+     "yyggygyyyk",
+     "gyyoyggggyyyk",
+     "yyggggy*yk",
+     "yyggygyyyk",
+     "ygggggyyyk",
+     "sgyyyyk",
+     "gwggggggyyyyk",
+     "gggyggyyoyyk",
+     "gggyyyyyyyk",
+     "yyyyyyyyyy*yyk",
+     "kkkkkkk"
+    ],
+    "cracked": [],
+    "pads": [
+     "o3",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "k14",
+     "s2 y18 g13 g14 k15 w2",
+     "g14z2 y11",
+     "y18 y17 y13 g13 y10",
+     ""
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 181,
+    "sent": 14,
+    "gold": 1,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 3
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 3,
+      "pad": 1
+     }
+    ],
+    "ticks": [
+     [
+      [
+       1,
+       1,
+       "eat",
+       17
+      ]
+     ],
+     [
+      [
+       1,
+       3,
+       "eat",
+       16
+      ]
+     ],
+     [
+      [
+       1,
+       7,
+       "eat",
+       15
+      ]
+     ],
+     [
+      [
+       1,
+       9,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       1,
+       10,
+       "eat",
+       13
+      ]
+     ],
+     [
+      [
+       1,
+       11,
+       "eat",
+       12
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "kkkkkk",
+     "yyk",
+     "ggyyyyyyyk",
+     "yk",
+     "wggggggyyyyk",
+     "ggggggsgyyyyk",
+     "gggyyyk",
+     "ggygyyyk",
+     "gyyoyggggyyyk",
+     "ggggy*yk",
+     "ggygyyyk",
+     "gggggyyyk",
+     "sgyyyyk",
+     "gwggggggyyyyk",
+     "gggyggyyoyyk",
+     "gggyyyyyyyk",
+     "yyyyyyy*yyk",
+     "kkkkkkk"
+    ],
+    "cracked": [],
+    "pads": [
+     "o2",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "k14",
+     "s2 y18 g13 g14 k15 w2",
+     "g14z2 y11",
+     "y17 y13 g13 y10",
+     ""
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 200,
+    "sent": 15,
+    "gold": 1,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 288 after 11 taps",
+   "level": {
+    "grid": [
+     "oooyyyyyyooooooyyy",
+     "ooooyyyyyoooooyyyy",
+     "ooooyyyyyoooooyyyy",
+     "oooooyyyyooooyyyyy",
+     "ooooooyyyoooyyyyyy",
+     "ooooocccccccyyyyyy",
+     "yyooocccccccyyyyoo",
+     "yykkkkkkkkkkkkkooo",
+     "yykykkkkkkkkkykooo",
+     "yykkkkccccckkkkooo",
+     "yykkkccssscckkkyyy",
+     "ookkkcswwwsckkkyyy",
+     "ookkkcswswsckkkyyy",
+     "ookkkccssscckkkyyy",
+     "ookkkkccccckkkkoyy",
+     "yykkkkkkkkkkkkkooo",
+     "yyyyyyoooyyyoooooo",
+     "yyyyyooooyyyyooooo",
+     "yyyyoooooyyyyyoooo",
+     "yyyyoooooyyyyyoooo"
+    ],
+    "queues": [
+     "o19 k12 c16 k27 s11",
+     "y19 k26 c20 o16",
+     "y15 k12 o15 w5 y17",
+     "o13z3 o20 o12",
+     "y13 y21 y17 o17 y17"
+    ],
+    "pads": 5
+   },
+   "before": [
+    0,
+    1,
+    2,
+    1,
+    3,
+    0,
+    3,
+    4,
+    2,
+    3,
+    4
+   ],
+   "stateBefore": {
+    "cols": [
+     "oooooo",
+     "oooooo",
+     "",
+     "oy",
+     "",
+     "cccckkkccoyyyy",
+     "ccsscckkccyyyyy",
+     "cswwsckkccyyyyy",
+     "csswsckkccyyyyy",
+     "cswwsckkccooooo",
+     "ccsscckkccooooo",
+     "cccckkkccooooo",
+     "kkkkkkkkkyyyoooo",
+     "kyyyyooo",
+     "kyyyyyyo",
+     "oooyyyyyyy",
+     "ooooyyyyyy",
+     "ooooyyyyyy"
+    ],
+    "cracked": [],
+    "pads": [
+     "y1",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "c16 k27 s11",
+     "c20 o16",
+     "o15 w5 y17",
+     "",
+     "y17 o17 y17"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 181,
+    "sent": 11,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 2
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 2,
+      "pad": 1
+     }
+    ],
+    "ticks": [
+     [
+      [
+       1,
+       0,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       1,
+       1,
+       "eat",
+       13
+      ]
+     ],
+     [
+      [
+       1,
+       3,
+       "eat",
+       12
+      ]
+     ],
+     [
+      [
+       0,
+       3,
+       "eat",
+       0
+      ],
+      [
+       1,
+       15,
+       "eat",
+       11
+      ]
+     ],
+     [
+      [
+       1,
+       16,
+       "eat",
+       10
+      ]
+     ],
+     [
+      [
+       1,
+       17,
+       "eat",
+       9
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "ooo",
+     "ooo",
+     "",
+     "",
+     "",
+     "cccckkkccoyyyy",
+     "ccsscckkccyyyyy",
+     "cswwsckkccyyyyy",
+     "csswsckkccyyyyy",
+     "cswwsckkccooooo",
+     "ccsscckkccooooo",
+     "cccckkkccooooo",
+     "kkkkkkkkkyyyoooo",
+     "kyyyyooo",
+     "kyyyyyyo",
+     "yyyyyyy",
+     "oyyyyyy",
+     "ooyyyyyy"
+    ],
+    "cracked": [],
+    "pads": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "queues": [
+     "c16 k27 s11",
+     "c20 o16",
+     "w5 y17",
+     "",
+     "y17 o17 y17"
+    ],
+    "sleep": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "eaten": 197,
+    "sent": 12,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  },
+  {
+   "name": "level 300 after 10 taps",
+   "level": {
+    "grid": [
+     "yynnnnnnnnnnnnnnyy",
+     "yswwsssssssswwsssy",
+     "nwwwwssssssssssssn",
+     "nssssssyyysssssssn",
+     "nsssyyyyyyyyyssssn",
+     "nssyyyryyyryyysssn",
+     "nssyyyyyyyyyyysssn",
+     "nsyyryyyyyyyryyssn",
+     "nsyyyyyryryyyyyssn",
+     "nsyyyyyyyyyyyyyssn",
+     "nsyryyyryryyyryssn",
+     "nssyyyyyyyyyyysssn",
+     "nsssyy!nnnsyyssssn",
+     "nwwssssnnnsssssssn",
+     "nssssssnnnsssssssn",
+     "nsssssnnnnnssssssn",
+     "nggggnnnnnnngggggn",
+     "nggggggggggggggggn",
+     "yggggggggggggggggy",
+     "yynnnnnnnnnnnnnnyy"
+    ],
+    "queues": [
+     "g19 r10 s20&2 y16&1 s16 n16 n14",
+     "n17 w10&2 y19 n16&1 s20 n18 s10 y17",
+     "s14 g22 s22 s12 y15 y19 y17"
+    ],
+    "pads": 5,
+    "lock": 2
+   },
+   "before": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    0,
+    2,
+    1
+   ],
+   "stateBefore": {
+    "cols": [
+     "nnnnnnnnnnnnnyy",
+     "swsy",
+     "ysssswwn",
+     "yyysswwn",
+     "yyryyyswsn",
+     "n",
+     "n",
+     "nnyryryyyyyssn",
+     "nnyyyyyyyyyssn",
+     "nnnyryryyyyyssn",
+     "yyyyyyrysssn",
+     "yyyyyyyyysssn",
+     "yyyryyysswn",
+     "yyyyssswn",
+     "yyyyssssssn",
+     "sn",
+     "ssssy",
+     "nnnnnnnnnnnnnnyy"
+    ],
+    "cracked": [],
+    "pads": [
+     "r7",
+     "",
+     "w8",
+     "",
+     ""
+    ],
+    "queues": [
+     "s16 n16 n14",
+     "n18 s10 y17",
+     "s12 y15 y19 y17"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 191,
+    "sent": 12,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "move": {
+    "type": "tap",
+    "queue": 1
+   },
+   "result": {
+    "whyNot": 0,
+    "hops": [
+     {
+      "queue": 1,
+      "pad": 1
+     }
+    ],
+    "ticks": [
+     [
+      [
+       1,
+       0,
+       "eat",
+       17
+      ]
+     ],
+     [
+      [
+       1,
+       5,
+       "eat",
+       16
+      ]
+     ],
+     [
+      [
+       1,
+       6,
+       "eat",
+       15
+      ]
+     ],
+     [
+      [
+       1,
+       7,
+       "eat",
+       14
+      ]
+     ],
+     [
+      [
+       1,
+       8,
+       "eat",
+       13
+      ]
+     ],
+     [
+      [
+       1,
+       9,
+       "eat",
+       12
+      ]
+     ]
+    ]
+   },
+   "stateAfter": {
+    "cols": [
+     "nnnnnnnnyy",
+     "swsy",
+     "ysssswwn",
+     "yyysswwn",
+     "yyryyyswsn",
+     "",
+     "",
+     "yryryyyyyssn",
+     "yyyyyyyyyssn",
+     "yryryyyyyssn",
+     "yyyyyyrysssn",
+     "yyyyyyyyysssn",
+     "yyyryyysswn",
+     "yyyyssswn",
+     "yyyyssssssn",
+     "sn",
+     "ssssy",
+     "nnnnnnnnnnyy"
+    ],
+    "cracked": [],
+    "pads": [
+     "r7",
+     "",
+     "w8",
+     "",
+     ""
+    ],
+    "queues": [
+     "s16 n16 n14",
+     "s10 y17",
+     "s12 y15 y19 y17"
+    ],
+    "sleep": [
+     0,
+     0,
+     0
+    ],
+    "eaten": 209,
+    "sent": 13,
+    "gold": 0,
+    "snail": 0,
+    "locked": 0
+   },
+   "status": "play"
+  }
+ ],
+ "fullSolutions": [
+  {
+   "level": 1,
+   "solution": "001111",
+   "trace": [
+    [
+     0,
+     18,
+     18,
+     0
+    ],
+    [
+     0,
+     17,
+     35,
+     0
+    ],
+    [
+     1,
+     16,
+     51,
+     0
+    ],
+    [
+     1,
+     14,
+     65,
+     0
+    ],
+    [
+     1,
+     8,
+     73,
+     1
+    ],
+    [
+     1,
+     12,
+     90,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 5,
+   "solution": "021022",
+   "trace": [
+    [
+     0,
+     18,
+     18,
+     0
+    ],
+    [
+     2,
+     21,
+     39,
+     0
+    ],
+    [
+     1,
+     28,
+     67,
+     1
+    ],
+    [
+     0,
+     28,
+     99,
+     2
+    ],
+    [
+     2,
+     27,
+     126,
+     3
+    ],
+    [
+     2,
+     13,
+     144,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 9,
+   "solution": "12000022211",
+   "trace": [
+    [
+     1,
+     20,
+     20,
+     0
+    ],
+    [
+     2,
+     19,
+     39,
+     0
+    ],
+    [
+     0,
+     3,
+     42,
+     1
+    ],
+    [
+     0,
+     2,
+     44,
+     1
+    ],
+    [
+     0,
+     15,
+     60,
+     2
+    ],
+    [
+     0,
+     15,
+     82,
+     1
+    ],
+    [
+     2,
+     3,
+     85,
+     2
+    ],
+    [
+     2,
+     32,
+     138,
+     2
+    ],
+    [
+     2,
+     19,
+     158,
+     2
+    ],
+    [
+     1,
+     4,
+     162,
+     1
+    ],
+    [
+     1,
+     18,
+     182,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 10,
+   "solution": "1200011122221",
+   "trace": [
+    [
+     1,
+     12,
+     12,
+     0
+    ],
+    [
+     2,
+     12,
+     24,
+     0
+    ],
+    [
+     0,
+     13,
+     37,
+     0
+    ],
+    [
+     0,
+     17,
+     54,
+     0
+    ],
+    [
+     0,
+     15,
+     69,
+     0
+    ],
+    [
+     1,
+     9,
+     78,
+     0
+    ],
+    [
+     1,
+     2,
+     80,
+     1
+    ],
+    [
+     1,
+     0,
+     80,
+     2
+    ],
+    [
+     2,
+     0,
+     80,
+     3
+    ],
+    [
+     2,
+     2,
+     82,
+     4
+    ],
+    [
+     2,
+     27,
+     138,
+     2
+    ],
+    [
+     2,
+     14,
+     158,
+     1
+    ],
+    [
+     1,
+     20,
+     180,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 21,
+   "solution": "03113130022322",
+   "trace": [
+    [
+     0,
+     23,
+     23,
+     0
+    ],
+    [
+     3,
+     16,
+     39,
+     0
+    ],
+    [
+     1,
+     19,
+     58,
+     0
+    ],
+    [
+     1,
+     21,
+     76,
+     0
+    ],
+    [
+     3,
+     26,
+     102,
+     0
+    ],
+    [
+     1,
+     22,
+     120,
+     0
+    ],
+    [
+     3,
+     17,
+     137,
+     0
+    ],
+    [
+     0,
+     12,
+     148,
+     0
+    ],
+    [
+     0,
+     17,
+     165,
+     1
+    ],
+    [
+     2,
+     0,
+     165,
+     2
+    ],
+    [
+     2,
+     26,
+     209,
+     1
+    ],
+    [
+     3,
+     5,
+     214,
+     2
+    ],
+    [
+     2,
+     18,
+     230,
+     2
+    ],
+    [
+     2,
+     8,
+     240,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 30,
+   "solution": "11003333022101122",
+   "trace": [
+    [
+     1,
+     22,
+     22,
+     0
+    ],
+    [
+     1,
+     26,
+     42,
+     0
+    ],
+    [
+     0,
+     12,
+     54,
+     0
+    ],
+    [
+     0,
+     3,
+     57,
+     1
+    ],
+    [
+     3,
+     1,
+     58,
+     2
+    ],
+    [
+     3,
+     22,
+     89,
+     2
+    ],
+    [
+     3,
+     17,
+     108,
+     1
+    ],
+    [
+     3,
+     22,
+     128,
+     1
+    ],
+    [
+     0,
+     5,
+     133,
+     2
+    ],
+    [
+     2,
+     6,
+     139,
+     3
+    ],
+    [
+     2,
+     21,
+     173,
+     2
+    ],
+    [
+     1,
+     5,
+     179,
+     1
+    ],
+    [
+     0,
+     10,
+     189,
+     2
+    ],
+    [
+     1,
+     0,
+     189,
+     3
+    ],
+    [
+     1,
+     15,
+     211,
+     2
+    ],
+    [
+     2,
+     0,
+     211,
+     3
+    ],
+    [
+     2,
+     22,
+     256,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 36,
+   "solution": "31110011222300333",
+   "trace": [
+    [
+     3,
+     14,
+     14,
+     0
+    ],
+    [
+     1,
+     22,
+     36,
+     0
+    ],
+    [
+     1,
+     16,
+     52,
+     0
+    ],
+    [
+     1,
+     13,
+     65,
+     0
+    ],
+    [
+     0,
+     10,
+     75,
+     0
+    ],
+    [
+     0,
+     15,
+     90,
+     0
+    ],
+    [
+     1,
+     2,
+     92,
+     0
+    ],
+    [
+     1,
+     12,
+     104,
+     0
+    ],
+    [
+     2,
+     15,
+     119,
+     1
+    ],
+    [
+     2,
+     16,
+     142,
+     0
+    ],
+    [
+     2,
+     16,
+     158,
+     0
+    ],
+    [
+     3,
+     4,
+     162,
+     0
+    ],
+    [
+     0,
+     12,
+     174,
+     1
+    ],
+    [
+     0,
+     10,
+     189,
+     1
+    ],
+    [
+     3,
+     3,
+     192,
+     2
+    ],
+    [
+     3,
+     9,
+     207,
+     2
+    ],
+    [
+     3,
+     23,
+     240,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 50,
+   "solution": "1231011220200332",
+   "trace": [
+    [
+     1,
+     17,
+     17,
+     0
+    ],
+    [
+     2,
+     17,
+     34,
+     0
+    ],
+    [
+     3,
+     13,
+     47,
+     0
+    ],
+    [
+     1,
+     10,
+     57,
+     0
+    ],
+    [
+     0,
+     8,
+     65,
+     1
+    ],
+    [
+     1,
+     5,
+     73,
+     1
+    ],
+    [
+     1,
+     13,
+     86,
+     1
+    ],
+    [
+     2,
+     16,
+     102,
+     2
+    ],
+    [
+     2,
+     13,
+     116,
+     2
+    ],
+    [
+     0,
+     13,
+     139,
+     2
+    ],
+    [
+     2,
+     17,
+     156,
+     2
+    ],
+    [
+     0,
+     11,
+     167,
+     3
+    ],
+    [
+     0,
+     20,
+     201,
+     1
+    ],
+    [
+     3,
+     23,
+     226,
+     1
+    ],
+    [
+     3,
+     5,
+     231,
+     1
+    ],
+    [
+     2,
+     21,
+     255,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 51,
+   "solution": "022101120020001122",
+   "trace": [
+    [
+     0,
+     15,
+     15,
+     0
+    ],
+    [
+     2,
+     14,
+     29,
+     0
+    ],
+    [
+     2,
+     16,
+     45,
+     0
+    ],
+    [
+     1,
+     10,
+     55,
+     0
+    ],
+    [
+     0,
+     20,
+     75,
+     0
+    ],
+    [
+     1,
+     15,
+     90,
+     0
+    ],
+    [
+     1,
+     19,
+     110,
+     2
+    ],
+    [
+     2,
+     23,
+     139,
+     1
+    ],
+    [
+     0,
+     22,
+     167,
+     1
+    ],
+    [
+     0,
+     7,
+     176,
+     1
+    ],
+    [
+     2,
+     14,
+     190,
+     1
+    ],
+    [
+     0,
+     20,
+     212,
+     1
+    ],
+    [
+     0,
+     9,
+     221,
+     1
+    ],
+    [
+     0,
+     9,
+     230,
+     1
+    ],
+    [
+     1,
+     15,
+     248,
+     1
+    ],
+    [
+     1,
+     16,
+     272,
+     1
+    ],
+    [
+     2,
+     1,
+     273,
+     1
+    ],
+    [
+     2,
+     15,
+     289,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 75,
+   "solution": "0301121002223333",
+   "trace": [
+    [
+     0,
+     19,
+     19,
+     0
+    ],
+    [
+     3,
+     24,
+     43,
+     0
+    ],
+    [
+     0,
+     2,
+     45,
+     1
+    ],
+    [
+     1,
+     0,
+     45,
+     2
+    ],
+    [
+     1,
+     17,
+     67,
+     2
+    ],
+    [
+     2,
+     24,
+     100,
+     1
+    ],
+    [
+     1,
+     8,
+     108,
+     2
+    ],
+    [
+     0,
+     16,
+     144,
+     2
+    ],
+    [
+     0,
+     13,
+     158,
+     3
+    ],
+    [
+     2,
+     0,
+     158,
+     4
+    ],
+    [
+     2,
+     16,
+     194,
+     3
+    ],
+    [
+     2,
+     13,
+     209,
+     3
+    ],
+    [
+     3,
+     12,
+     221,
+     4
+    ],
+    [
+     3,
+     20,
+     241,
+     4
+    ],
+    [
+     3,
+     29,
+     286,
+     0
+    ],
+    [
+     3,
+     14,
+     300,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 100,
+   "solution": "210020022022121111100",
+   "trace": [
+    [
+     2,
+     16,
+     16,
+     0
+    ],
+    [
+     1,
+     12,
+     28,
+     0
+    ],
+    [
+     0,
+     10,
+     38,
+     0
+    ],
+    [
+     0,
+     13,
+     51,
+     0
+    ],
+    [
+     2,
+     18,
+     69,
+     0
+    ],
+    [
+     0,
+     12,
+     81,
+     1
+    ],
+    [
+     0,
+     11,
+     94,
+     1
+    ],
+    [
+     2,
+     19,
+     113,
+     1
+    ],
+    [
+     2,
+     19,
+     132,
+     1
+    ],
+    [
+     0,
+     18,
+     150,
+     1
+    ],
+    [
+     2,
+     13,
+     167,
+     1
+    ],
+    [
+     2,
+     20,
+     187,
+     1
+    ],
+    [
+     1,
+     11,
+     198,
+     1
+    ],
+    [
+     2,
+     10,
+     209,
+     1
+    ],
+    [
+     1,
+     5,
+     214,
+     2
+    ],
+    [
+     1,
+     14,
+     229,
+     2
+    ],
+    [
+     1,
+     9,
+     239,
+     3
+    ],
+    [
+     1,
+     0,
+     239,
+     4
+    ],
+    [
+     1,
+     8,
+     247,
+     4
+    ],
+    [
+     0,
+     17,
+     275,
+     1
+    ],
+    [
+     0,
+     12,
+     288,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 101,
+   "solution": "1220120111211200000",
+   "trace": [
+    [
+     1,
+     18,
+     18,
+     0
+    ],
+    [
+     2,
+     14,
+     32,
+     0
+    ],
+    [
+     2,
+     15,
+     47,
+     0
+    ],
+    [
+     0,
+     14,
+     61,
+     0
+    ],
+    [
+     1,
+     17,
+     78,
+     1
+    ],
+    [
+     2,
+     16,
+     94,
+     1
+    ],
+    [
+     0,
+     2,
+     96,
+     2
+    ],
+    [
+     1,
+     13,
+     109,
+     2
+    ],
+    [
+     1,
+     18,
+     127,
+     2
+    ],
+    [
+     1,
+     15,
+     146,
+     2
+    ],
+    [
+     2,
+     5,
+     152,
+     1
+    ],
+    [
+     1,
+     15,
+     167,
+     1
+    ],
+    [
+     1,
+     18,
+     185,
+     1
+    ],
+    [
+     2,
+     15,
+     202,
+     1
+    ],
+    [
+     0,
+     7,
+     209,
+     2
+    ],
+    [
+     0,
+     18,
+     232,
+     2
+    ],
+    [
+     0,
+     16,
+     252,
+     1
+    ],
+    [
+     0,
+     0,
+     252,
+     2
+    ],
+    [
+     0,
+     23,
+     288,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 130,
+   "solution": "12121112020102221000201",
+   "trace": [
+    [
+     1,
+     12,
+     12,
+     0
+    ],
+    [
+     2,
+     6,
+     18,
+     1
+    ],
+    [
+     1,
+     16,
+     34,
+     1
+    ],
+    [
+     2,
+     15,
+     49,
+     1
+    ],
+    [
+     1,
+     14,
+     63,
+     1
+    ],
+    [
+     1,
+     23,
+     86,
+     1
+    ],
+    [
+     1,
+     18,
+     105,
+     1
+    ],
+    [
+     2,
+     12,
+     120,
+     1
+    ],
+    [
+     0,
+     10,
+     132,
+     1
+    ],
+    [
+     2,
+     9,
+     141,
+     1
+    ],
+    [
+     0,
+     16,
+     165,
+     2
+    ],
+    [
+     1,
+     3,
+     170,
+     2
+    ],
+    [
+     0,
+     22,
+     194,
+     2
+    ],
+    [
+     2,
+     4,
+     198,
+     3
+    ],
+    [
+     2,
+     7,
+     205,
+     4
+    ],
+    [
+     2,
+     12,
+     219,
+     2
+    ],
+    [
+     1,
+     4,
+     223,
+     3
+    ],
+    [
+     0,
+     10,
+     236,
+     3
+    ],
+    [
+     0,
+     19,
+     266,
+     2
+    ],
+    [
+     0,
+     20,
+     298,
+     2
+    ],
+    [
+     2,
+     4,
+     302,
+     1
+    ],
+    [
+     0,
+     10,
+     315,
+     1
+    ],
+    [
+     1,
+     20,
+     336,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 151,
+   "solution": "12233331001032220121",
+   "trace": [
+    [
+     1,
+     15,
+     15,
+     0
+    ],
+    [
+     2,
+     15,
+     30,
+     0
+    ],
+    [
+     2,
+     17,
+     47,
+     0
+    ],
+    [
+     3,
+     5,
+     52,
+     1
+    ],
+    [
+     3,
+     18,
+     74,
+     1
+    ],
+    [
+     3,
+     17,
+     94,
+     1
+    ],
+    [
+     3,
+     23,
+     120,
+     0
+    ],
+    [
+     1,
+     21,
+     141,
+     1
+    ],
+    [
+     0,
+     9,
+     151,
+     0
+    ],
+    [
+     0,
+     18,
+     169,
+     0
+    ],
+    [
+     1,
+     18,
+     187,
+     0
+    ],
+    [
+     0,
+     17,
+     204,
+     0
+    ],
+    [
+     3,
+     1,
+     205,
+     0
+    ],
+    [
+     2,
+     10,
+     215,
+     1
+    ],
+    [
+     2,
+     16,
+     233,
+     0
+    ],
+    [
+     2,
+     17,
+     250,
+     0
+    ],
+    [
+     0,
+     16,
+     266,
+     0
+    ],
+    [
+     1,
+     14,
+     280,
+     0
+    ],
+    [
+     2,
+     5,
+     285,
+     1
+    ],
+    [
+     1,
+     14,
+     306,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 180,
+   "solution": "242001111300112020434334443",
+   "trace": [
+    [
+     2,
+     16,
+     16,
+     0
+    ],
+    [
+     4,
+     15,
+     31,
+     0
+    ],
+    [
+     2,
+     11,
+     42,
+     0
+    ],
+    [
+     0,
+     10,
+     52,
+     0
+    ],
+    [
+     0,
+     15,
+     67,
+     0
+    ],
+    [
+     1,
+     14,
+     81,
+     0
+    ],
+    [
+     1,
+     16,
+     97,
+     0
+    ],
+    [
+     1,
+     13,
+     110,
+     0
+    ],
+    [
+     1,
+     14,
+     124,
+     0
+    ],
+    [
+     3,
+     13,
+     137,
+     0
+    ],
+    [
+     0,
+     10,
+     147,
+     0
+    ],
+    [
+     0,
+     11,
+     158,
+     0
+    ],
+    [
+     1,
+     8,
+     166,
+     1
+    ],
+    [
+     1,
+     9,
+     177,
+     1
+    ],
+    [
+     2,
+     6,
+     183,
+     2
+    ],
+    [
+     0,
+     16,
+     203,
+     1
+    ],
+    [
+     2,
+     13,
+     218,
+     1
+    ],
+    [
+     0,
+     2,
+     220,
+     1
+    ],
+    [
+     4,
+     3,
+     223,
+     2
+    ],
+    [
+     3,
+     10,
+     235,
+     1
+    ],
+    [
+     4,
+     16,
+     252,
+     1
+    ],
+    [
+     3,
+     7,
+     260,
+     2
+    ],
+    [
+     3,
+     0,
+     260,
+     3
+    ],
+    [
+     4,
+     0,
+     260,
+     4
+    ],
+    [
+     4,
+     12,
+     283,
+     3
+    ],
+    [
+     4,
+     14,
+     313,
+     1
+    ],
+    [
+     3,
+     9,
+     323,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 201,
+   "solution": "2121112221110020201012202000",
+   "trace": [
+    [
+     2,
+     14,
+     14,
+     0
+    ],
+    [
+     1,
+     18,
+     32,
+     0
+    ],
+    [
+     2,
+     10,
+     42,
+     0
+    ],
+    [
+     1,
+     7,
+     49,
+     0
+    ],
+    [
+     1,
+     10,
+     59,
+     0
+    ],
+    [
+     1,
+     4,
+     63,
+     1
+    ],
+    [
+     2,
+     13,
+     77,
+     1
+    ],
+    [
+     2,
+     16,
+     93,
+     1
+    ],
+    [
+     2,
+     12,
+     105,
+     1
+    ],
+    [
+     1,
+     12,
+     117,
+     1
+    ],
+    [
+     1,
+     12,
+     137,
+     1
+    ],
+    [
+     1,
+     19,
+     156,
+     1
+    ],
+    [
+     0,
+     14,
+     170,
+     1
+    ],
+    [
+     0,
+     12,
+     182,
+     1
+    ],
+    [
+     2,
+     9,
+     191,
+     1
+    ],
+    [
+     0,
+     8,
+     199,
+     1
+    ],
+    [
+     2,
+     12,
+     211,
+     2
+    ],
+    [
+     0,
+     8,
+     219,
+     2
+    ],
+    [
+     1,
+     10,
+     233,
+     1
+    ],
+    [
+     0,
+     16,
+     249,
+     1
+    ],
+    [
+     1,
+     14,
+     264,
+     1
+    ],
+    [
+     2,
+     8,
+     273,
+     0
+    ],
+    [
+     2,
+     12,
+     285,
+     0
+    ],
+    [
+     0,
+     8,
+     293,
+     0
+    ],
+    [
+     2,
+     11,
+     304,
+     1
+    ],
+    [
+     0,
+     10,
+     314,
+     2
+    ],
+    [
+     0,
+     0,
+     314,
+     3
+    ],
+    [
+     0,
+     14,
+     340,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 225,
+   "solution": "43212133014410020232113444",
+   "trace": [
+    [
+     4,
+     11,
+     11,
+     0
+    ],
+    [
+     3,
+     18,
+     25,
+     0
+    ],
+    [
+     2,
+     15,
+     38,
+     0
+    ],
+    [
+     1,
+     13,
+     51,
+     0
+    ],
+    [
+     2,
+     13,
+     64,
+     0
+    ],
+    [
+     1,
+     8,
+     72,
+     1
+    ],
+    [
+     3,
+     7,
+     81,
+     1
+    ],
+    [
+     3,
+     10,
+     91,
+     2
+    ],
+    [
+     0,
+     11,
+     104,
+     2
+    ],
+    [
+     1,
+     14,
+     119,
+     2
+    ],
+    [
+     4,
+     18,
+     137,
+     2
+    ],
+    [
+     4,
+     17,
+     155,
+     2
+    ],
+    [
+     1,
+     12,
+     172,
+     1
+    ],
+    [
+     0,
+     11,
+     184,
+     0
+    ],
+    [
+     0,
+     13,
+     197,
+     0
+    ],
+    [
+     2,
+     2,
+     199,
+     0
+    ],
+    [
+     0,
+     8,
+     207,
+     1
+    ],
+    [
+     2,
+     7,
+     214,
+     2
+    ],
+    [
+     3,
+     16,
+     234,
+     1
+    ],
+    [
+     2,
+     16,
+     250,
+     1
+    ],
+    [
+     1,
+     10,
+     260,
+     1
+    ],
+    [
+     1,
+     10,
+     271,
+     1
+    ],
+    [
+     3,
+     9,
+     280,
+     1
+    ],
+    [
+     4,
+     5,
+     285,
+     2
+    ],
+    [
+     4,
+     17,
+     309,
+     2
+    ],
+    [
+     4,
+     11,
+     323,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 250,
+   "solution": "04404110000222223333111441",
+   "trace": [
+    [
+     0,
+     13,
+     13,
+     0
+    ],
+    [
+     4,
+     14,
+     27,
+     0
+    ],
+    [
+     4,
+     18,
+     45,
+     0
+    ],
+    [
+     0,
+     12,
+     57,
+     0
+    ],
+    [
+     4,
+     11,
+     68,
+     0
+    ],
+    [
+     1,
+     6,
+     74,
+     1
+    ],
+    [
+     1,
+     15,
+     89,
+     1
+    ],
+    [
+     0,
+     3,
+     92,
+     2
+    ],
+    [
+     0,
+     16,
+     108,
+     2
+    ],
+    [
+     0,
+     13,
+     122,
+     2
+    ],
+    [
+     0,
+     10,
+     132,
+     2
+    ],
+    [
+     2,
+     0,
+     132,
+     3
+    ],
+    [
+     2,
+     14,
+     146,
+     3
+    ],
+    [
+     2,
+     7,
+     155,
+     4
+    ],
+    [
+     2,
+     17,
+     177,
+     4
+    ],
+    [
+     2,
+     13,
+     193,
+     3
+    ],
+    [
+     3,
+     0,
+     193,
+     4
+    ],
+    [
+     3,
+     21,
+     223,
+     4
+    ],
+    [
+     3,
+     19,
+     244,
+     3
+    ],
+    [
+     3,
+     14,
+     260,
+     3
+    ],
+    [
+     1,
+     11,
+     272,
+     3
+    ],
+    [
+     1,
+     8,
+     280,
+     3
+    ],
+    [
+     1,
+     13,
+     294,
+     3
+    ],
+    [
+     4,
+     1,
+     295,
+     4
+    ],
+    [
+     4,
+     18,
+     322,
+     3
+    ],
+    [
+     1,
+     12,
+     340,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 275,
+   "solution": "010021201100021110211222",
+   "trace": [
+    [
+     0,
+     13,
+     13,
+     0
+    ],
+    [
+     1,
+     9,
+     22,
+     0
+    ],
+    [
+     0,
+     13,
+     35,
+     0
+    ],
+    [
+     0,
+     12,
+     47,
+     0
+    ],
+    [
+     2,
+     14,
+     57,
+     1
+    ],
+    [
+     1,
+     18,
+     79,
+     2
+    ],
+    [
+     2,
+     17,
+     105,
+     0
+    ],
+    [
+     0,
+     9,
+     119,
+     2
+    ],
+    [
+     1,
+     9,
+     128,
+     3
+    ],
+    [
+     1,
+     17,
+     160,
+     2
+    ],
+    [
+     0,
+     0,
+     160,
+     3
+    ],
+    [
+     0,
+     0,
+     160,
+     4
+    ],
+    [
+     0,
+     16,
+     188,
+     3
+    ],
+    [
+     2,
+     20,
+     214,
+     2
+    ],
+    [
+     1,
+     11,
+     227,
+     1
+    ],
+    [
+     1,
+     17,
+     250,
+     0
+    ],
+    [
+     1,
+     10,
+     260,
+     0
+    ],
+    [
+     0,
+     2,
+     262,
+     1
+    ],
+    [
+     2,
+     0,
+     262,
+     2
+    ],
+    [
+     1,
+     19,
+     299,
+     1
+    ],
+    [
+     1,
+     14,
+     318,
+     0
+    ],
+    [
+     2,
+     9,
+     327,
+     0
+    ],
+    [
+     2,
+     1,
+     328,
+     1
+    ],
+    [
+     2,
+     20,
+     360,
+     0
+    ]
+   ],
+   "end": "win"
+  },
+  {
+   "level": 300,
+   "solution": "10001220211002222110",
+   "trace": [
+    [
+     1,
+     14,
+     14,
+     1
+    ],
+    [
+     0,
+     21,
+     36,
+     0
+    ],
+    [
+     0,
+     0,
+     36,
+     1
+    ],
+    [
+     0,
+     5,
+     42,
+     3
+    ],
+    [
+     1,
+     19,
+     62,
+     3
+    ],
+    [
+     2,
+     0,
+     62,
+     4
+    ],
+    [
+     2,
+     26,
+     114,
+     2
+    ],
+    [
+     0,
+     16,
+     148,
+     2
+    ],
+    [
+     2,
+     22,
+     171,
+     2
+    ],
+    [
+     1,
+     20,
+     191,
+     2
+    ],
+    [
+     1,
+     18,
+     209,
+     2
+    ],
+    [
+     0,
+     7,
+     217,
+     3
+    ],
+    [
+     0,
+     16,
+     233,
+     3
+    ],
+    [
+     2,
+     0,
+     233,
+     4
+    ],
+    [
+     2,
+     15,
+     256,
+     4
+    ],
+    [
+     2,
+     19,
+     283,
+     4
+    ],
+    [
+     2,
+     23,
+     313,
+     3
+    ],
+    [
+     1,
+     0,
+     313,
+     4
+    ],
+    [
+     1,
+     18,
+     344,
+     1
+    ],
+    [
+     0,
+     16,
+     360,
+     0
+    ]
+   ],
+   "end": "win"
+  }
+ ]
+}

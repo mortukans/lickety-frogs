@@ -1,0 +1,343 @@
+{
+ "note": "Made with gen.js. day = local days since 1 January 1970 (20809 is 22 December 2026).",
+ "random": {
+  "seed": 12345,
+  "values": [
+   0.9797282677609473,
+   0.3067522644996643,
+   0.484205421525985,
+   0.817934412509203,
+   0.5094283693470061,
+   0.34747186047025025,
+   0.07375754183158278,
+   0.7663964673411101
+  ]
+ },
+ "pictureCount": 90,
+ "days": [
+  {
+   "day": 20809,
+   "title": "Ringed planet",
+   "grid": [
+    "bb*bbbybbbybbbbbb",
+    "bbbbbbbbbbbbbbbbb",
+    "bwwbbbbbbbbbbbbbb",
+    "bbwwwbppppppbbybb",
+    "bbbwwppyyyyppbbbb",
+    "bbbwwpppppppppbbb",
+    "bbbpwwyyyyyyypbbb",
+    "bbpppwwppppppppbb",
+    "bbpyyywwyyyyyypbb",
+    "bbpppppwwwpppppbb",
+    "bbpyyyyyywwwyypby",
+    "b*pppppppppwwpbbb",
+    "bbbpyyyyyyypwwbbb",
+    "bbbppppppppppwwbb",
+    "bbbbppyyyyppbwwbb",
+    "bbbbbppppppbbbwwb",
+    "bbbbbbbbbbbbbbbbb"
+   ],
+   "queues": [
+    "p18 b24 b21",
+    "w20 b13 w11 b13",
+    "y15 p15 b21 y14",
+    "b18 b9 p12",
+    "b16 y14 p19 p14"
+   ],
+   "snail": 127,
+   "solution": "340010223344111224"
+  },
+  {
+   "day": 20810,
+   "title": "Hedgehog",
+   "grid": [
+    "ssssssssssssssss",
+    "sssssssssss*ssss",
+    "sssssnnnnnn*ssss",
+    "sssnnnncnncnnsss",
+    "ssnnncnnnnnnnns*",
+    "s!nnnnnnncnncnss",
+    "snncnaaannnnnnns",
+    "snnnaaaaancnncns",
+    "snnaaacaannnnnns",
+    "sscaaaaaannncnns",
+    "ssaaaakaannnnnss",
+    "sssaaaaaaannnnss",
+    "gggaaggaaggnnggg",
+    "gggggggggggggggg"
+   ],
+   "queues": [
+    "n10 a22 s11 c11 s17",
+    "n17 g18 k1",
+    "g8 n13 n15",
+    "n21 a14 s19 s9 s14"
+   ],
+   "lock": 2,
+   "solution": "0001120033132233"
+  },
+  {
+   "day": 20811,
+   "title": "Lucky star",
+   "grid": [
+    "yypppppppppppppppyy",
+    "ybbbbbbbybbbbbbbbby",
+    "pbybbbbbbbbb*bbbbyp",
+    "pyyybybbbybybbbbbbp",
+    "pbybbbbbbybbbbbbybp",
+    "pbbbbbbbyyybbbbyyyp",
+    "pbbbbyyyyyyyyybbybp",
+    "pbbbbbyycycyybbbbbp",
+    "pbbbbbbyyyyybbbbbyp",
+    "pbbybbbyyyyybbbybbp",
+    "pbb*bbyyyyyyybbbbbp",
+    "pbbb*byybbbyybbbbbp",
+    "pbbbbyybbbbbyybbbbp",
+    "yybbbbbbbbybbbbbbby",
+    "yypppppppppppppppyy"
+   ],
+   "queues": [
+    "b12 y15 b16 p13 p9",
+    "p17 b13 y16 b11",
+    "p13 b17 b9 c2 b13",
+    "b19 b15 y16",
+    "b10 b18 y14 y14"
+   ],
+   "solution": "232330010111402202444"
+  },
+  {
+   "day": 20812,
+   "title": "Sunny face",
+   "grid": [
+    "kkwkkkkwwkwwkkkk",
+    "kwwwkkkkkkkkkkkk",
+    "kkkkkkyyyykkkkwk",
+    "kkkkyyyyyyyykwww",
+    "kkkkyyyyyyyykkkk",
+    "kkkyycyYYYCyykkk",
+    "kkkyycyYYYCyykkk",
+    "kkkyyyyyyyyyykkk",
+    "kkkycyyyyyycykkk",
+    "kkkkyccccccyk*kk",
+    "KKkkyyyyyyyykkkk",
+    "kkkk*kyyyykkkkkk",
+    "kkkkkkkkkkkkkkkk"
+   ],
+   "queues": [
+    "k17 k11 y11 c14",
+    "k13 y20 y14 y19",
+    "y10 k20 w12 k14",
+    "k10 k15 k16"
+   ],
+   "solution": "010033320111222"
+  },
+  {
+   "day": 20813,
+   "title": "Butterfly",
+   "grid": [
+    "yypppppppppppppppyy",
+    "ywwwwwwwwswwwwwwwwy",
+    "pwwwww*wwwwwwwwwwwp",
+    "pwwwwwwwcwcwwwwwwwp",
+    "pswppwwwwcwwwwppwwp",
+    "pwwpppppwcwpppppwwp",
+    "pwwpkkpppcpppkkpwwp",
+    "pwwpkwkppcppkwkpwwp",
+    "pwwpkkkpnnnpkkkp*wp",
+    "pwwwpppppnpppppwwsp",
+    "pwwwwoooonoooowwwwp",
+    "pwwwooyoonooyoowwwp",
+    "pwwwoyyyonoyyyowwwp",
+    "pwwwooyoonooyoowwwp",
+    "pwwwwooownwooowwwwp",
+    "ywwwwwwwwwwwwwwswwy",
+    "yypppppppppppppppyy"
+   ],
+   "queues": [
+    "p11 p19 o16 w15?",
+    "w15 y22 p13 w9?",
+    "n9 o18 w17? p9",
+    "p17 c6 w13? s4? p15 w14",
+    "w15 k14 w21 w15 p14"
+   ],
+   "solution": "01400103221212443333443"
+  },
+  {
+   "day": 20814,
+   "title": "Sunny face",
+   "grid": [
+    "yyppppppppppppppyy",
+    "ypkppppppkpppppppy",
+    "pppp*ppppppppppp*p",
+    "pppppppyyyyppppppp",
+    "pppppyyyyyyyyppppp",
+    "pppppyyyyyyyyppppp",
+    "ppppyycyyyycyypppp",
+    "ppppyycyyyycyypppp",
+    "ppppyyyyyyyyyypppp",
+    "ppppycyyyyyycypppp",
+    "pppppyccccccyppppp",
+    "pppppyyyyyyyyppppp",
+    "pppppppyyyyppppppp",
+    "yppppppppppppppkpy",
+    "yyppppppppppppppyy"
+   ],
+   "queues": [
+    "p13 p16&2 p13 p18&1 p12",
+    "y13&2 p20 y13&1 p8",
+    "p13 p14 p13 c12 p13 y13",
+    "p8 y10 p12 k3 y15 y16"
+   ],
+   "solution": "0010022220122333333"
+  },
+  {
+   "day": 20815,
+   "title": "Rainbow",
+   "grid": [
+    "yypppppppppppppppyy",
+    "ybbbbbbbbbbbbbbbbby",
+    "pbb*bbbbbbbbbbbbbbp",
+    "pbbbbbrrrrrrrbbbbbp",
+    "pbbbrrrrrrrrrrrbbbp",
+    "pybrrooooooooorrbbp",
+    "pbbrooyyyyyyyoorbbp",
+    "pbrrooygggggyoorrbp",
+    "pbroyyggbbbggyyorbp",
+    "pbroyygbbbbbgyyorbp",
+    "pbroyygbbbbbgyyorbp",
+    "pbroygbbbbbbbgyorbp",
+    "p*wwwwwbbbbbwwwwwbp",
+    "pbwwwwwwbbbwwwwwwbp",
+    "pbbwwwwbbbbbwwwwbbp",
+    "ybbbbbbbbbbbbbbbbby",
+    "yypppppppppppppppyy"
+   ],
+   "queues": [
+    "w11 b19z2 b24",
+    "w19 p16 b17 r11 p18",
+    "b24 y15z2 b15",
+    "y21 r25 g15",
+    "p22 b12 b12 o25"
+   ],
+   "solution": "421301104144332021"
+  }
+ ],
+ "waves": [
+  {
+   "seed": 4242,
+   "number": 0,
+   "title": "Rubber duck",
+   "grid": [
+    "ssssssssssss",
+    "sssyyyysssss",
+    "ssyyyyyyssss",
+    "ssyycyyyssss",
+    "oooyyyyyssss",
+    "sooyyyyyssys",
+    "sssyyyyssyys",
+    "syyyyyyyyyys",
+    "yyyyyooyyyys",
+    "yyyyoooyyyys",
+    "yyyyyyyyyyss",
+    "syyyyyyyysss"
+   ],
+   "queues": [
+    "y12 y11 s17",
+    "s13 y14 c1",
+    "s11 o10 s6 y10",
+    "y12 y10 y8 s9"
+   ]
+  },
+  {
+   "seed": 4242,
+   "number": 1,
+   "title": "Apple",
+   "grid": [
+    "yyyyyyyyyyyy",
+    "yyyyyynyyyyy",
+    "yyyyynggyyyy",
+    "yyrrynggyyyy",
+    "yrrrrnrrryyy",
+    "yrwrrrrrrryy",
+    "yrwrrrrrrryy",
+    "yrrrrrrrrryy",
+    "yrrrrrrrrryy",
+    "yyrrrrrrryyy",
+    "yyyrryrryyyy"
+   ],
+   "queues": [
+    "y12 y10 r15 g4",
+    "r12 r10",
+    "r10 w2 y16 n4",
+    "y8 y10 r7 y12"
+   ]
+  },
+  {
+   "seed": 4242,
+   "number": 2,
+   "title": "Heart",
+   "grid": [
+    "kkkkkkkkkkkk",
+    "kkrrkkkrrkkk",
+    "krwrrkrrwrkk",
+    "krwrrrrrwrkk",
+    "krrrrrrrrrkk",
+    "kkrrrrrrrkkk",
+    "kkkrrrrrkkkk",
+    "kkkkrrrkkkkk",
+    "kkkkkrkkkkkk"
+   ],
+   "queues": [
+    "k16 k11 r14",
+    "k13",
+    "r16 r12 k12",
+    "w4 k10"
+   ]
+  },
+  {
+   "seed": 4242,
+   "number": 3,
+   "title": "Sunny face",
+   "grid": [
+    "kkkkkkkkkkkk",
+    "kkkkyyyykkkk",
+    "kkyyyyyyyykk",
+    "kkyyyyyyyykk",
+    "kyycyyyycyyk",
+    "kyycyyyycyyk",
+    "kyyyyyyyyyyk",
+    "kycyyyyyycyk",
+    "kkyccccccykk",
+    "kkyyyyyyyykk",
+    "kkkkyyyykkkk"
+   ],
+   "queues": [
+    "k13 k11 y8",
+    "y13 k13",
+    "y20 y13 c12",
+    "k15 y14"
+   ]
+  },
+  {
+   "seed": 4242,
+   "number": 4,
+   "title": "Heart",
+   "grid": [
+    "wwwwwwwwwwww",
+    "wwrrwwwrrwww",
+    "wrwrrwrrwrww",
+    "wrwrrrrrwrww",
+    "wrrrrrrrrrww",
+    "wwrrrrrrrwww",
+    "wwwrrrrrwwww",
+    "wwwwrrrwwwww",
+    "wwwwwrwwwwww"
+   ],
+   "queues": [
+    "w24 w14",
+    "w10",
+    "r14",
+    "w18 r14 r14"
+   ]
+  }
+ ]
+}

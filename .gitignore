@@ -1,0 +1,9 @@
+handoff/
+review/
+*.ipa
+build/
+DerivedData/
+app/*.xcodeproj/
+app/Generated/
+.DS_Store
+node_modules/

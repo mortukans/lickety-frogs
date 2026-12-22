@@ -1,0 +1,106 @@
+name: iOS CI
+
+# Every push (any branch) builds the app and runs the unit tests on a macOS runner.
+# Optional: UI screenshot pass on 3 phone sizes (workflow_dispatch input `shots`).
+on:
+  push:
+    paths-ignore:
+      - "handoff/**"
+      - "review/**"
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: "Also take UI screenshots (SE, 16 Pro, Pro Max)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner + Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: JS engine checks (prototype vs vectors)
+        if: hashFiles('tools/check-vectors.mjs') != ''
+        run: node tools/check-vectors.mjs
+
+      - name: Generate Xcode project
+        working-directory: app
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          NAME=$(xcrun simctl list devices available | grep -oE "iPhone 1[6-9] Pro" | sort -u | sort -V | tail -1)
+          [ -z "$NAME" ] && NAME=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+( Pro)?" | sort -u | sort -V | tail -1)
+          echo "Using $NAME"; echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Build + unit tests
+        working-directory: app
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project LicketyFrogs.xcodeproj -scheme LicketyFrogs -configuration Debug \
+            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO \
+            -skip-testing:LicketyFrogsUITests \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || true
+          echo "===== errors / failures ====="
+          grep -E "error:|: warning: .*(App|GameKitLite)/|Test Case .* failed|XCTAssert|Executed [0-9]+ tests|[*][*] (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild.log" | grep -v "/SourcePackages/" | sort -u | head -300 || true
+          grep -qF "** TEST SUCCEEDED **" "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Release build compiles (archive config, no signing)
+        working-directory: app
+        run: |
+          xcodebuild build -project LicketyFrogs.xcodeproj -scheme LicketyFrogs -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath "$RUNNER_TEMP/ddr" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild-release.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/xcodebuild-release.log" | sort -u | head -80; exit 1; }
+
+      - name: UI screenshots on 3 sizes
+        if: ${{ always() && (github.event_name == 'push' || inputs.shots) && hashFiles('app/UITests/**') != '' }}
+        continue-on-error: true
+        working-directory: app
+        run: |
+          RT=$(xcrun simctl list runtimes available | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | sort -V | tail -1)
+          for D in "iPhone SE (3rd generation)" "${{ steps.sim.outputs.name }}" "iPhone 17 Pro Max"; do
+            if ! xcrun simctl list devices available | grep -qF "$D ("; then
+              T=$(echo "$D" | sed -e 's/[()]//g' -e 's/ /-/g'); xcrun simctl create "$D" "com.apple.CoreSimulator.SimDeviceType.$T" "$RT" || continue
+            fi
+            OUT="$RUNNER_TEMP/screenshots/$(echo "$D" | tr ' ()' '___')"; mkdir -p "$OUT"
+            TEST_RUNNER_SCREENSHOT_DIR="$OUT" xcodebuild test \
+              -project LicketyFrogs.xcodeproj -scheme LicketyFrogs -configuration Debug \
+              -destination "platform=iOS Simulator,name=$D" -derivedDataPath "$RUNNER_TEMP/dd" \
+              -only-testing:LicketyFrogsUITests -parallel-testing-enabled NO \
+              CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/ui-$(echo "$D" | tr ' ()' '___').log" 2>&1 || true
+            grep -E "error:|Test Case .* (failed|passed)|Executed [0-9]+ tests" "$RUNNER_TEMP/ui-$(echo "$D" | tr ' ()' '___').log" | sort -u | head -60 || true
+          done
+
+      - name: Keep logs + screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-output
+          path: |
+            ${{ runner.temp }}/*.log
+            ${{ runner.temp }}/screenshots
+          retention-days: 7
+          if-no-files-found: ignore
