@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "prop_cattail.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "prop_cattail@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "prop_cattail@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
