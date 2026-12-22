@@ -16,7 +16,7 @@ settings:
     SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated    # new Xcode projects use MainActor; this code expects nonisolated
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""                          # the owner's 10-character Apple team ID
+    DEVELOPMENT_TEAM: QTWDCAAT9P
 
 packages:
   GoogleMobileAds:
@@ -47,6 +47,12 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         OTHER_LDFLAGS: "$(inherited) -ObjC"
         CODE_SIGN_STYLE: Automatic
+      configs:
+        # D-001: Google's TEST ad ids are still in (GADApplicationIdentifier below, Config.plist). With YES the
+        # check-config.sh pre-build step only warns, so Release/TestFlight builds go through. Set NO (or delete this)
+        # once the real AdMob ids are in, so an App Store build with test ids is stopped again.
+        Release:
+          ALLOW_TEST_ADS: "YES"
     # For iCloud saves: remove the # signs, set UseCloudSave to true in Config.plist.
     # entitlements:
     #   path: Generated/Game.entitlements
@@ -54,7 +60,7 @@ targets:
     #     com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
     preBuildScripts:
       - name: Check config before release
-        script: '"$SRCROOT/Scripts/check-config.sh" "$SRCROOT/Resources/Config.plist" "$SRCROOT/Generated/Info.plist"'
+        script: 'sh "$SRCROOT/Scripts/check-config.sh" "$SRCROOT/Resources/Config.plist" "$SRCROOT/Generated/Info.plist"'
         basedOnDependencyAnalysis: false
     info:
       path: Generated/Info.plist
@@ -135,11 +141,39 @@ targets:
       - path: App/FrogEngine.swift
       - path: App/PictureGenerator.swift
       - path: App/FrogLevel.swift
+      - path: App/FrogRules.swift
       - path: GameTests
+        excludes:
+          - "*.json"
+          - "*.txt"
+      # Vector files: copied into the test bundle (Bundle(for:) finds them).
+      - path: GameTests/test-vectors.json
+        buildPhase: resources
+      - path: GameTests/generator-vectors.json
+        buildPhase: resources
+      - path: GameTests/levels.json
+        buildPhase: resources
+      - path: GameTests/pictures.txt
+        buildPhase: resources
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: lv.licketyfrogs.app.tests
+
+  # UI tests and screenshot journeys (owned by the qa agent). Launch the app with "-preview".
+  LicketyFrogsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: LicketyFrogs
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: lv.licketyfrogs.app.uitests
+        TEST_TARGET_NAME: LicketyFrogs
+        TARGETED_DEVICE_FAMILY: "1"
 
 schemes:
   LicketyFrogs:
@@ -147,6 +181,7 @@ schemes:
       targets:
         LicketyFrogs: all
         LicketyFrogsTests: [test]
+        LicketyFrogsUITests: [test]
     run:
       config: Debug
       storeKitConfiguration: Products.storekit
@@ -154,5 +189,6 @@ schemes:
       config: Debug
       targets:
         - LicketyFrogsTests
+        - LicketyFrogsUITests
     archive:
       config: Release

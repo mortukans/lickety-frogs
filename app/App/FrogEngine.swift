@@ -579,7 +579,8 @@ enum FrogEngine {
             random.shuffle(&bag)
             var lines = rd.lines
             for (index, slot) in slots.enumerated() { lines[slot.line][slot.index] = bag[index] }
-            var (nd, ns) = rebase(rd, rs, lines: lines)
+            let (nd, rebased) = rebase(rd, rs, lines: lines)
+            var ns = rebased
             wakeIfStuck(nd, &ns)
             if first == nil { first = (nd, ns) }
             if solve(nd, ns, maxNodes: 1_500) != nil { return (nd, ns) }

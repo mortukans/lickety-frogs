@@ -40,6 +40,8 @@ struct RemoteConfigValues: Codable, Equatable {
     var review: ReviewRules = ReviewRules()
     /// The consent form and the tracking question come after this level is finished, just before ads can start.
     var consentAfterLevel: Int = 3
+    /// Lickety Frogs' own numbers: the "game" block of remote_config.json (App/FrogRules.swift).
+    var game: FrogRules = FrogRules()
 
     func sanitised() -> RemoteConfigValues {
         var copy = self

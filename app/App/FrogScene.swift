@@ -427,9 +427,9 @@ final class FrogScene: SKScene {
 
     func useShuffle(seed: UInt32) -> Bool {
         guard !isOver, FrogEngine.isSettled(definition, state),
-              let (d, s) = FrogEngine.shuffle(definition, state, seed: seed) else { return false }
-        definition = d
-        state = s
+              let shuffled = FrogEngine.shuffle(definition, state, seed: seed) else { return false }
+        definition = shuffled.0
+        state = shuffled.1
         rebuild()
         return true
     }
