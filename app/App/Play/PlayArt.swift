@@ -20,8 +20,7 @@ enum PlayColor {
     static let redRing = hex("#ff4a5e")
 
     static func hex(_ text: String, alpha: CGFloat = 1) -> UIColor {
-        var value: UInt64 = 0
-        Scanner(string: String(text.dropFirst())).scanHexInt64(&value)
+        let value = UInt64(text.dropFirst(), radix: 16) ?? 0
         return UIColor(red: CGFloat((value >> 16) & 255) / 255, green: CGFloat((value >> 8) & 255) / 255,
                        blue: CGFloat(value & 255) / 255, alpha: alpha)
     }

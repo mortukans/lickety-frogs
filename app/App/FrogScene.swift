@@ -223,7 +223,9 @@ final class FrogScene: SKScene {
         let w = CGFloat(definition.width)
         for (x, column) in cols.enumerated() {
             for (row, cell) in column.enumerated() {
-                cell.off = CGFloat(definition.height) + 4 + CGFloat(row) * 0.5 + CGFloat(x % 2) * 0.8 + abs(CGFloat(x) - w / 2) * 0.25
+                let rowPart: CGFloat = CGFloat(row) * 0.5 + CGFloat(x % 2) * 0.8
+                let sidePart: CGFloat = abs(CGFloat(x) - w / 2) * 0.25
+                cell.off = CGFloat(definition.height) + 4 + rowPart + sidePart
                 cell.vy = 0
                 cell.isIntro = true
             }
@@ -1150,7 +1152,9 @@ final class FrogScene: SKScene {
             let p = cellXY(lick.column, CGFloat(row) + min(off, 2))
             let t = easeOut(clamp((n - lick.t0) / max(0.001, lick.t1 - lick.t0), 0, 1))
             f.tip?.x = lerp(f.sx, p.x, t)
-            f.tip?.y = lerp(f.sy, p.y + layout.cell * 0.2, t) + sin(t * .pi) * layout.cell * 0.8 * (f.sy < m.y - 30 ? 1 : 0)
+            let arc: CGFloat = f.sy < m.y - 30 ? 1 : 0
+            let lift: CGFloat = sin(t * .pi) * layout.cell * 0.8 * arc
+            f.tip?.y = lerp(f.sy, p.y + layout.cell * 0.2, t) + lift
             f.backAt = -1
             if f.expression != .full { f.expression = .open }
         } else if let tip = f.tip {

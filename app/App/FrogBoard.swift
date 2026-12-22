@@ -533,7 +533,7 @@ struct FrogBoard: View {
                                             : [PlayUI.hex("#5fd64c"), PlayUI.hex("#22963a")]),
                                          startPoint: .top, endPoint: .bottom))
                     .frame(width: 24, height: 24)
-                Text(locked ? "\(model.opensAt(booster))" : (count > 0 ? "\(count)" : "+"))
+                Text(verbatim: locked ? String(model.opensAt(booster)) : (count > 0 ? String(count) : "+"))
                     .font(font(14))
                     .foregroundStyle(Color.white)
             }
