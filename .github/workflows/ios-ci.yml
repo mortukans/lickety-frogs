@@ -55,6 +55,7 @@ jobs:
           echo "Using $NAME"; echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Build + unit tests
+        id: unit
         working-directory: app
         run: |
           set -o pipefail
@@ -66,6 +67,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || true
           echo "===== errors / failures ====="
           grep -E "error:|: warning: .*(App|GameKitLite)/|Test Case .* failed|XCTAssert|Executed [0-9]+ tests|[*][*] (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild.log" | grep -v "/SourcePackages/" | sort -u | head -300 || true
+          # Built far enough to run tests? Then the UI step below is worth running even if a unit test failed.
+          if grep -qE "Testing started|Test Suite .* started" "$RUNNER_TEMP/xcodebuild.log"; then echo "built=yes" >> "$GITHUB_OUTPUT"; fi
           grep -qF "** TEST SUCCEEDED **" "$RUNNER_TEMP/xcodebuild.log"
 
       - name: Release build compiles (archive config, no signing)
@@ -75,13 +78,24 @@ jobs:
             -destination "generic/platform=iOS" -derivedDataPath "$RUNNER_TEMP/ddr" \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild-release.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/xcodebuild-release.log" | sort -u | head -80; exit 1; }
 
-      - name: UI screenshots on 3 sizes
-        if: ${{ always() && (github.event_name == 'push' || inputs.shots) && hashFiles('app/UITests/**') != '' }}
+      # Runners are scarce (about 2 macOS jobs at a time for all agents), so: all 3 sizes on main, agent/qa, a manual
+      # run, or a push whose head commit message contains [shots]; other branches get one phone (the unit-test simulator).
+      # Skipped when the app did not even build.
+      - name: UI screenshots
+        if: ${{ always() && !cancelled() && steps.unit.outputs.built == 'yes' && (github.event_name == 'push' || inputs.shots) && hashFiles('app/UITests/**') != '' }}
         continue-on-error: true
+        timeout-minutes: 45
         working-directory: app
+        env:
+          ALL_SIZES: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/agent/qa' || contains(github.event.head_commit.message, '[shots]') }}
         run: |
           RT=$(xcrun simctl list runtimes available | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | sort -V | tail -1)
-          for D in "iPhone SE (3rd generation)" "${{ steps.sim.outputs.name }}" "iPhone 17 Pro Max"; do
+          if [ "$ALL_SIZES" = "true" ]; then
+            set -- "iPhone SE (3rd generation)" "${{ steps.sim.outputs.name }}" "iPhone 17 Pro Max"
+          else
+            set -- "${{ steps.sim.outputs.name }}"
+          fi
+          for D in "$@"; do
             if ! xcrun simctl list devices available | grep -qF "$D ("; then
               T=$(echo "$D" | sed -e 's/[()]//g' -e 's/ /-/g'); xcrun simctl create "$D" "com.apple.CoreSimulator.SimDeviceType.$T" "$RT" || continue
             fi
