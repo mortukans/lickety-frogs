@@ -69,7 +69,7 @@ Always show the reward on the button. Never call these from a button that does n
 ## Rescue (fail with "pond is full")
 
 ```swift
-money.rescueOffer(session: PlaySession) -> RescueOffer?   // nil → no offer: call levelEnded(.journeyLost/...)
+money.rescueOffer(session: PlaySession, padCount: Int? = nil) -> RescueOffer?   // nil → no offer: call levelEnded(.journeyLost/...)
 struct RescueOffer { var canWatchAd: Bool; var coinPrice: Int? /* 250, nil in Candy Rain */; var isRainKeepGoing: Bool }
 await money.rescueWithAd(session:) -> RewardResult        // .earned → session.revive() already called
 money.rescueWithCoins(session:) -> Bool                    // false = not enough coins (toast common.nocoins)
