@@ -26,7 +26,7 @@
 	<key>PrivacyURL</key>
 	<string>https://mortukans.github.io/lickety-frogs/privacy.html</string>
 	<key>SupportEmail</key>
-	<string></string>
+	<string>mortukans@gmail.com</string>
 	<!-- Optional. An https address of a JSON file with only the values to change. Empty: not used. -->
 	<key>RemoteConfigURL</key>
 	<string></string>

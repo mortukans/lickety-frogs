@@ -7,3 +7,4 @@ app/*.xcodeproj/
 app/Generated/
 .DS_Store
 node_modules/
+.claude/

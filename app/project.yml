@@ -48,9 +48,8 @@ targets:
         OTHER_LDFLAGS: "$(inherited) -ObjC"
         CODE_SIGN_STYLE: Automatic
       configs:
-        # D-001: Google's TEST ad ids are still in (GADApplicationIdentifier below, Config.plist). With YES the
-        # check-config.sh pre-build step only warns, so Release/TestFlight builds go through. Set NO (or delete this)
-        # once the real AdMob ids are in, so an App Store build with test ids is stopped again.
+        # D-001: the real AdMob ids are in, but ForceTestAds is still true for TestFlight. With YES check-config.sh
+        # only warns. Before the App Store build: ForceTestAds false in Config.plist and this set to NO.
         Release:
           ALLOW_TEST_ADS: "YES"
     # For iCloud saves: remove the # signs, set UseCloudSave to true in Config.plist.
@@ -76,8 +75,8 @@ targets:
         UIStatusBarHidden: true
         ITSAppUsesNonExemptEncryption: false
         NSUserTrackingUsageDescription: This lets our ad partners show you ads that fit you better. The game works the same either way.
-        # Google's TEST app ID. Replace it with this game's own AdMob app ID (it contains a "~") before release.
-        GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
+        # Lickety Frogs' own AdMob app ID (docs/ADMOB.md). Test or real ads is decided by ForceTestAds in Config.plist.
+        GADApplicationIdentifier: ca-app-pub-8093231342012061~2016387571
         # Google's list, read on 22 December 2026. Copy it again before release:
         # https://developers.google.com/admob/ios/3p-skadnetworks
         SKAdNetworkItems:
