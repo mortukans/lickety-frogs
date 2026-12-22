@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "frog_brown_idle.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "frog_brown_idle@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "frog_brown_idle@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
