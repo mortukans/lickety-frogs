@@ -161,7 +161,7 @@ enum RescueRules {
     ///   - revivesUsed: `PlaySession.revives`.
     ///   - padCount: pads in play now, if the caller knows; the rescue adds one and the pond has at most 7.
     static func offer(isRain: Bool, revivesUsed: Int, padCount: Int?, game: FrogRules, ads: AdRules) -> RescueOffer? {
-        if let pads = padCount, pads >= BoardState.maxPadsInPlay { return nil }
+        if let pads = padCount, pads >= FrogEngine.maxPadsInPlay { return nil }
         if isRain {
             guard ads.rewardedEnabled, revivesUsed < ads.endlessContinuesPerRun else { return nil }
             return RescueOffer(canWatchAd: true, coinPrice: nil, isRainKeepGoing: true)
