@@ -75,6 +75,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             }
             scene.load(level.definition, mode: .journey)
             showIntroCards(level)
+            updateGuide()
         case .daily:
             title = PlayText.t("play.daily")
             let day = PictureGenerator.dayNumber()
@@ -270,6 +271,29 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     func sceneDidMove(line: Int) {
         session.reportMove()
         refreshFrames()
+        updateGuide()
+    }
+
+    /// Tutorial arrow (coach() in app.js): levels 1 and 2 follow the stored solution for the first taps,
+    /// level 3 points once at a frog whose colour is not in the bottom row.
+    private func updateGuide() {
+        guard session.mode == .journey, let level = level, level.id <= 3 else {
+            scene.guideLine = nil
+            return
+        }
+        let taps = scene.stats.taps
+        let solution = level.solution
+        if level.id < 3 {
+            scene.guideLine = taps < solution.count && taps < (level.id == 1 ? 4 : 3) ? solution[taps] : nil
+        } else if taps == 0 {
+            let d = scene.definition, s = scene.state
+            scene.guideLine = d.lines.indices.first { line in
+                guard let frog = FrogEngine.front(d, s, line) else { return false }
+                return FrogEngine.matchCount(d, s, color: frog.color) == 0
+            }
+        } else {
+            scene.guideLine = nil
+        }
     }
 
     func sceneProgress(_ share: Double) { progress = share }

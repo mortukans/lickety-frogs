@@ -1197,12 +1197,12 @@ final class FrogScene: SKScene {
 
     private func checkEnd() {
         if winAt >= 0 {
-            if now - winAt >= FrogTiming.winConfetti {
-                winAt = -1
-                host?.sceneDidWin(stats)
-            }
+            // The shell waits the 0.85 s of confetti itself (LFPlayView.finishWin), so the win is reported at once.
+            winAt = -1
+            host?.sceneDidWin(stats)
             return
         }
+        if isOver && failAt < 0 { return }
         if failAt >= 0 {
             failAt = -1
             host?.sceneDidFail(stats, share: Double(state.eaten) / Double(max(1, definition.total)),
