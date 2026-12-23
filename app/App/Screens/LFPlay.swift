@@ -124,7 +124,8 @@ struct LFPlayView: View {
     private var coachText: (String, String)? {
         guard mode == .journey, (1...3).contains(session.level), overlay == .none || overlay == .welcome,
               !LFPrefs.read(save).coachDone.contains(session.level), hud.moves <= 5, session.report == nil else { return nil }
-        let first = hud.moves == 0
+        // Level 3 keeps its first sentence for two moves (R01 B-054).
+        let first = hud.moves < (session.level == 3 ? 2 : 1)
         switch session.level {
         case 1: return (L(first ? "onb.1" : "onb.1b"), first ? "idle" : "wave")
         case 2: return (L(first ? "onb.2" : "onb.2b"), first ? "idle" : "wave")
