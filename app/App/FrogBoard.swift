@@ -57,6 +57,17 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     /// Progress when the level began. The booster bar must not change while the level ends.
     private var startProgress = 0
 
+    /// Coins on their way from a gold candy to the coin counter (R01 B-051).
+    struct FlyingCoin: Identifiable {
+        let id: Int
+        let from: CGPoint
+    }
+    @Published private(set) var flyingCoins: [FlyingCoin] = []
+    /// Shown on top of the wallet until the level is won. The coins are paid at the end, as before.
+    @Published private(set) var coinBonus = 0
+    private var coinNumber = 0
+    private var isPaid = false
+
     static let seenKey = "lickety.seen"
 
     init(session: PlaySession) {
@@ -394,6 +405,24 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         if rain != nil { updateRainTitle() }
     }
 
+    func sceneGoldEaten(at point: CGPoint) {
+        guard session.mode != .endless else { return }   // Candy Rain pays by score
+        coinNumber += 1
+        flyingCoins.append(FlyingCoin(id: coinNumber, from: CGPoint(x: fieldFrame.minX + point.x, y: fieldFrame.minY + point.y)))
+    }
+
+    func coinLanded(_ id: Int) {
+        flyingCoins.removeAll { $0.id == id }
+        sound?.play(.coin)
+        if !isPaid { coinBonus += services?.config.values.game.goldCandyCoins ?? 5 }
+    }
+
+    func sceneFrogAte(color: Int, count: Int, freePads: Int) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        let text = PlayText.t("a11y.ate", ["c": PlayText.colorName(color).capitalized, "n": "\(count)", "f": "\(freePads)"])
+        UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
     func sceneSelecting(_ isOn: Bool) { isSelecting = isOn }
 
     func sceneBigLickDone() {
@@ -412,6 +441,9 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     func sceneDidWin(_ stats: PlayStats) {
+        // MoneyFlow pays the gold candies now, so they must not be counted twice in the bar.
+        isPaid = true
+        coinBonus = 0
         let stars = stats.revives > 0 ? 1 : (stats.boosters > 0 ? 2 : 3)
         // Gold coins are paid by MoneyFlow.levelEnded(.journeyWon(goldCandies:)); screens read PlayOutcome.last.
         PlayOutcome.last = PlayOutcome(level: session.level, mode: session.mode, stars: stars, stats: stats)
@@ -451,6 +483,7 @@ struct FrogBoard: View {
     }
 
     private static let space = "frogBoard"
+    @State private var coinTarget = CGPoint.zero
     private static let fontName = FontRegistry.postScriptName(file: "baloo-2-800") ?? "Baloo2-ExtraBold"
 
     private func font(_ size: CGFloat) -> Font { return Font.custom(FrogBoard.fontName, fixedSize: size) }
@@ -486,6 +519,15 @@ struct FrogBoard: View {
             .ignoresSafeArea()
             .accessibilityHidden(true)
         )
+        .overlay(alignment: .topLeading) {
+            ZStack {
+                ForEach(model.flyingCoins) { coin in
+                    FlyingCoinView(from: coin.from, to: coinTarget) { model.coinLanded(coin.id) }
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         .overlay { cardOverlay }
         .coordinateSpace(.named(FrogBoard.space))
         .accessibilityElement(children: .contain)
@@ -535,7 +577,13 @@ struct FrogBoard: View {
             .accessibilityIdentifier("play.title")
             HStack(spacing: 6) {
                 Image("coin").resizable().scaledToFit().frame(width: 30, height: 30)
-                Text(LFText.number(save.data.coins))
+                    .background(GeometryReader { proxy in
+                        let frame = proxy.frame(in: .named(FrogBoard.space))
+                        Color.clear
+                            .onAppear { coinTarget = CGPoint(x: frame.midX, y: frame.midY) }
+                            .onChange(of: frame) { _, frame in coinTarget = CGPoint(x: frame.midX, y: frame.midY) }
+                    })
+                Text(LFText.number(save.data.coins + model.coinBonus))
                     .font(font(20))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
@@ -683,6 +731,30 @@ struct FrogBoard: View {
         case .newBooster: return "screen.unlock"
         case .offer: return "screen.booster"
         }
+    }
+}
+
+/// A coin that flies to the counter in 620 ms and lands with a sound.
+private struct FlyingCoinView: View {
+    static let seconds = 0.62
+    let from: CGPoint
+    let to: CGPoint
+    let landed: () -> Void
+    @State private var isThere = false
+
+    var body: some View {
+        Image("coin")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 30, height: 30)
+            .position(isThere ? to : from)
+            .onAppear {
+                withAnimation(.easeIn(duration: FlyingCoinView.seconds)) { isThere = true }
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: UInt64(FlyingCoinView.seconds * 1_000_000_000))
+                    landed()
+                }
+            }
     }
 }
 

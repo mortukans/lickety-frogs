@@ -16,6 +16,10 @@ protocol FrogSceneHost: AnyObject {
     func sceneDidFail(_ stats: PlayStats, share: Double, left: Int)
     /// Candy Rain: fewer than 5 rows of candy are left.
     func sceneNeedsWave()
+    /// A gold candy was eaten here (scene points from the top left).
+    func sceneGoldEaten(at point: CGPoint)
+    /// A frog's tongue is home after `count` candies (VoiceOver).
+    func sceneFrogAte(color: Int, count: Int, freePads: Int)
 }
 
 struct PlayStats {
@@ -1136,7 +1140,7 @@ final class FrogScene: SKScene {
             if lick.kind == .gold {
                 stats.gold += 1
                 burst(p.x, p.y, .star, PlayColor.gold, 10)
-                host?.scenePlay(.coin, volume: 1)
+                host?.sceneGoldEaten(at: p)
                 pop("+5", p.x, p.y, PlayColor.gold, 20, big: false)
             } else if lick.kind == .key {
                 burst(p.x, p.y, .star, PlayColor.gold, 16)
