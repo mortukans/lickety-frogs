@@ -80,6 +80,8 @@ final class FrogScene: SKScene {
     private let ambient = Ambient()
     /// World 1 to 6: which small things float over the pond.
     var ambientWorld = 0 { didSet { ambient.set(world: ambientWorld) } }
+    /// Candy Rain: points for one candy (remote config `rainPointsPerCandy`).
+    var pointsPerCandy = 10
     /// The hat the frogs on pads wear ("" = none): `hat_<id>` from the asset catalog, as `opt.hat` in play.js.
     var hatName = ""
     /// Tutorial: only this line reacts.
@@ -1130,7 +1132,7 @@ final class FrogScene: SKScene {
                 }
             }
             stats.eaten += 1
-            stats.score += 10 + min(40, (candyRun / 8) * 5)
+            stats.score += CandyRainScore.points(forRun: candyRun, perCandy: pointsPerCandy)
             if lick.kind == .gold {
                 stats.gold += 1
                 burst(p.x, p.y, .star, PlayColor.gold, 10)

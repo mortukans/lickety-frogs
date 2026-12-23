@@ -88,6 +88,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         haptics = PlayHaptics(haptics: services.haptics)
         scene.numberFontName = FontRegistry.postScriptName(file: "baloo-2-800")
         startProgress = services.save.data.highestLevelFinished + 1
+        scene.pointsPerCandy = services.config.values.game.rainPointsPerCandy
         applyPrefs()
         defer { scene.ambientWorld = world }
         switch session.mode {
