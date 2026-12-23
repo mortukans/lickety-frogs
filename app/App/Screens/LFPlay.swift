@@ -398,14 +398,17 @@ struct LFPlayView: View {
         services.haptics.prepare()
         services.analytics.log(.levelStarted(mode: mode.rawValue, level: session.level))
         if mode == .daily {
-            if let made = money.daily.level {
+            // The picture of the day that is played, also when midnight passes meanwhile.
+            if let made = money.daily.level, money.daily.day == Int(session.seed) {
                 dailyGrid = made.grid
                 dailyTitle = made.title
             } else {
                 let pictures = app.pictures
-                let day = PictureGenerator.dayNumber()
+                let day = Int(session.seed)
                 Task {
-                    dailyGrid = await Task.detached(priority: .utility) { PictureGenerator.daily(pictures, day: day).grid }.value
+                    let made = await Task.detached(priority: .utility) { PictureGenerator.daily(pictures, day: day) }.value
+                    dailyGrid = made.grid
+                    dailyTitle = made.title
                 }
             }
         }

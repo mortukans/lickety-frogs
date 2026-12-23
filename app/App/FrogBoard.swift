@@ -55,6 +55,8 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     private var level: FrogLevel?
     private var rain: CandyRainModel?
     @Published private(set) var isWatchingAd = false
+    /// The Daily Picture is still being made.
+    @Published private(set) var isLoading = false
     private var isWaitingForGap = false
     /// Progress when the level began. The booster bar must not change while the level ends.
     private var startProgress = 0
@@ -94,7 +96,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 
     var isNoIntro: Bool { return LFLaunch.current.noIntro }
 
-    func start(services: GameServices, levels: [FrogLevel], pictures: [Picture]) {
+    func start(services: GameServices, levels: [FrogLevel], pictures: [Picture], daily: GeneratedLevel?) {
         guard self.services == nil else { return }
         self.services = services
         sound = PlaySoundPlayer(audio: services.audio)
@@ -129,10 +131,17 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             // The player's own world, as in the prototype (R01 B-036).
             let next = min(levels.count, startProgress) - 1
             if levels.indices.contains(next) { world = max(1, min(6, levels[next].world)) }
+            // Ready since Home, nearly always (R01 B-053).
+            if let daily = daily {
+                scene.load(daily.definition, mode: .daily)
+                return
+            }
+            isLoading = true
             Task {
                 let made = await Task.detached(priority: .userInitiated) {
                     PictureGenerator.daily(pictures, day: day)
                 }.value
+                isLoading = false
                 scene.load(made.definition, mode: .daily)
             }
         case .endless:
@@ -240,7 +249,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     func use(_ booster: FrogBooster) {
-        guard let services = services, !scene.isOver else { return }
+        guard let services = services, !scene.isOver, !isLoading else { return }
         services.audio.play(.button, volume: 0.55)
         haptics.fire(.light)
         if isLocked(booster) {
@@ -534,7 +543,11 @@ struct FrogBoard: View {
         .coordinateSpace(.named(FrogBoard.space))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("play.board")
-        .onAppear { model.start(services: services, levels: levels, pictures: pictures) }
+        .onAppear {
+            let daily = app.money.daily
+            model.start(services: services, levels: levels, pictures: pictures,
+                        daily: session.mode == .daily && daily.day == Int(session.seed) ? daily.level : nil)
+        }
         .onChange(of: session.revives) { _, _ in model.rescue() }
         .onChange(of: model.card != nil, initial: true) { _, isOpen in app.isBoardCardOpen = isOpen }
         .onDisappear { app.isBoardCardOpen = false }
@@ -648,6 +661,16 @@ struct FrogBoard: View {
                     .accessibilityIdentifier("pad.\(index)")
                     .accessibilityAction { if model.isSelecting { model.scene.chooseBigLick(pad: index) } }
             }
+            if model.isLoading {
+                Text(PlayText.t("splash.loading"))
+                    .font(font(19))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 9)
+                    .background(Capsule().fill(PlayUI.hud))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityIdentifier("play.loading")
+            }
             if let toast = model.toast, model.card == nil {
                 Text(toast)
                     .font(font(17))
@@ -684,8 +707,8 @@ struct FrogBoard: View {
             }
         }
         .padding(.bottom, 8)
-        .opacity(model.showsBoosters ? 1 : 0)
-        .allowsHitTesting(model.showsBoosters)
+        .opacity(model.showsBoosters ? (model.isLoading ? 0.45 : 1) : 0)
+        .allowsHitTesting(model.showsBoosters && !model.isLoading)
         .accessibilityHidden(!model.showsBoosters)
     }
 
