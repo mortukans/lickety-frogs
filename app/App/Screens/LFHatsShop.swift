@@ -33,7 +33,7 @@ struct LFHatsView: View {
     }
 
     private func cell(_ hat: LFHat) -> some View {
-        let isWorn = save.data.selectedSkin == hat.id
+        let isWorn = save.data.selectedSkin == hat.id && owns(hat)
         let isOwned = owns(hat)
         return VStack(spacing: 4) {
             LFFrogWithHat(frog: "gus_idle", hat: hat.id, size: 122)
@@ -85,6 +85,7 @@ struct LFHatsView: View {
 
     private func buy(_ hat: LFHat) {
         app.tapFeedback()
+        guard !owns(hat) else { return }
         guard economy.spendCoins(hat.price, item: "hat_\(hat.id)") else {
             app.say(L("common.nocoins"))
             return
@@ -137,14 +138,16 @@ struct LFShopView: View {
                     app.openPaywall(from: .shop)
                 } label: {
                     HStack(spacing: 10) {
-                        Image("crown").resizable().scaledToFit().frame(width: 92).padding(.vertical, -6).padding(.leading, -6)
+                        Image("crown").resizable().scaledToFit().frame(width: LF.isShortPhone ? 66 : 92).padding(.vertical, -6).padding(.leading, -6)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(L("shop.pass")).font(LF.body(24, 800))
+                            Text(L("shop.pass")).font(LF.body(24, 800)).lineLimit(1).minimumScaleFactor(0.7)
                             Text(L("shop.pass.d")).font(LF.body(15, 600)).foregroundStyle(Color(lfHex: 0xECE0FF))
                         }
                         .foregroundStyle(Color.white)
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
+                        // Only when Apple says the trial is still open (R01 B-014).
+                        if money.isTrialAvailable || preview {
                         Text("\(L("common.free")) 7d")
                             .font(LF.font(17))
                             .foregroundStyle(Color.white)
@@ -152,6 +155,7 @@ struct LFShopView: View {
                             .padding(.horizontal, 12)
                             .frame(height: 40)
                             .background(RoundedRectangle(cornerRadius: 16).fill(LinearGradient(colors: [LFTone.yellow.top, LFTone.yellow.bottom], startPoint: .top, endPoint: .bottom)))
+                        }
                     }
                     .padding(16)
                     .background(
@@ -172,8 +176,9 @@ struct LFShopView: View {
                     VStack(spacing: 2) {
                         Image(pack.1).resizable().scaledToFit().frame(width: 78, height: 78)
                         Text(LFText.number(amounts[index])).font(LF.body(19, 800)).foregroundStyle(LF.ink)
-                        Button(money.displayPrice(pack.0)) { Task { await buy(pack.0) } }
+                        Button(money.displayPrice(pack.0) ?? "–") { Task { await buy(pack.0) } }
                             .lfButton(.green, .small, wide: true)
+                            .disabled(money.displayPrice(pack.0) == nil)
                             .accessibilityIdentifier("shop.pack.\(index + 1)")
                     }
                     .padding(.horizontal, 6)
@@ -221,8 +226,9 @@ struct LFShopView: View {
 
             if !money.isAdFree {
                 LFItemRow(image: "noads", title: L("shop.remove"), detail: L("shop.remove.d")) {
-                    Button(money.displayPrice(.removeAds)) { Task { await buy(.removeAds) } }
+                    Button(money.displayPrice(.removeAds) ?? "–") { Task { await buy(.removeAds) } }
                         .lfButton(.green, .small)
+                        .disabled(money.displayPrice(.removeAds) == nil)
                         .accessibilityIdentifier("shop.removeads")
                 }
                 .padding(.bottom, 12)

@@ -95,6 +95,13 @@ final class AdMobAdsManager: AdsManaging {
         appOpens?.loadIfNeeded()
     }
 
+    func refreshExpired() {
+        guard isStarted else { return }
+        interstitials?.refreshExpired()
+        rewardeds?.refreshExpired()
+        appOpens?.refreshExpired()
+    }
+
     private func logFailure(_ kind: FullScreenAdKind, _ message: String) {
         analytics.log(.adLoadFailed(kind: kind.rawValue, message: message))
     }

@@ -51,9 +51,12 @@ struct LFPrefs: Codable, Equatable {
 
     /// The hat every pad frog wears now: the tried one first, else the chosen one.
     @MainActor
-    static func hat(_ save: SaveStore) -> String {
+    static func hat(_ save: SaveStore, isPass: Bool) -> String {
         let prefs = read(save)
-        return prefs.tryHat.isEmpty ? save.data.selectedSkin : prefs.tryHat
+        if !prefs.tryHat.isEmpty { return prefs.tryHat }
+        // The Gold crown belongs to the pass and comes off when the pass ends (R01 B-009).
+        let worn = save.data.selectedSkin
+        return worn == "crown" && !isPass ? "" : worn
     }
 }
 
@@ -94,7 +97,12 @@ struct LFLaunch {
 
     static let current = LFLaunch()
 
-    init(arguments: [String] = ProcessInfo.processInfo.arguments, defaults: UserDefaults = .standard) {
+    init(arguments given: [String] = ProcessInfo.processInfo.arguments, defaults: UserDefaults = .standard) {
+        #if DEBUG
+        let arguments = given
+        #else
+        let arguments: [String] = []   // test switches do nothing in the store build
+        #endif
         func value(_ name: String) -> String? {
             if let index = arguments.firstIndex(of: "-\(name)"), arguments.indices.contains(index + 1) {
                 return arguments[index + 1]

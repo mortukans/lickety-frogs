@@ -25,7 +25,7 @@ struct LFMapView: View {
                             Color.clear.frame(height: 120)
                             ForEach(Array((1...app.levelCount).reversed()), id: \.self) { number in
                                 LFMapRow(number: number, width: width, current: current,
-                                         stars: save.data.stars[number] ?? 0, level: app.level(number), hat: LFPrefs.hat(save)) {
+                                         stars: save.data.stars[number] ?? 0, level: app.level(number), hat: LFPrefs.hat(save, isPass: app.money.isPass)) {
                                     tap(number, current: current)
                                 }
                                 .id(number)
@@ -134,14 +134,16 @@ private struct LFMapRow: View {
                     Image(hard != nil ? "pad_hard" : "pad")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 100)
+                        // Both sides: with the width alone the 62 pt row squeezed the picture to 62 pt (R01 B-028).
+                        .frame(width: 100, height: 100)
+                        .offset(y: 13)
                         .saturation(isLocked ? 0.5 : 1)
                         .brightness(isLocked ? -0.12 : 0)
                     Text("\(number)")
                         .font(LF.font(isCurrent ? 26 : 24))
                         .foregroundStyle(isLocked ? Color(lfHex: 0xEEF3FA) : Color.white)
                         .lfStroke(isLocked ? Color(lfHex: 0x33415A) : (hard != nil ? Color(lfHex: 0x5A1466) : Color(lfHex: 0x11502A)), width: 2.5)
-                        .offset(y: isCurrent ? 6 : -6)
+                        .offset(y: isCurrent ? 10 : -5)
                     if stars > 0 {
                         HStack(spacing: -4) {
                             ForEach(1...3, id: \.self) { index in
@@ -167,7 +169,7 @@ private struct LFMapRow: View {
             .overlay(alignment: .top) {
                 if isCurrent {
                     LFFrogWithHat(frog: "gus_wave", hat: hat, size: 104)
-                        .offset(y: -84)
+                        .offset(y: -80)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }

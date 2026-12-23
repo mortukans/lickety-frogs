@@ -237,7 +237,7 @@ struct LFRainStartCard: View {
                 Text(L("rain.body"))
                     .font(LF.body(18, 600))
                     .padding(.vertical, 6)
-                LFGain(image: "trophy", text: LFText.number(save.data.bestScores[GameMode.endless.rawValue] ?? 0))
+                LFGain(image: "trophy", text: LFText.number(save.data.bestScores[CandyRainModel.modeKey] ?? 0))
                     .padding(.top, 6)
                     .accessibilityIdentifier("rain.best")
                 Text(L("rain.best"))

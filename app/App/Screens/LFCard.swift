@@ -165,6 +165,7 @@ struct LFItemRow<Trailing: View>: View {
                 Text(title).font(LF.body(18, 800)).foregroundStyle(LF.ink)
                 if let detail = detail {
                     Text(detail).font(LF.body(14.5, 600)).foregroundStyle(LF.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .multilineTextAlignment(.leading)

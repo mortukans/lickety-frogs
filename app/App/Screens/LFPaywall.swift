@@ -120,15 +120,19 @@ struct LFPaywallView: View {
                                 .frame(minHeight: 44)
                                 .accessibilityIdentifier("button.removeads")
                         }
-                        HStack(spacing: 6) {
-                            linkButton(L("pay.restore"), id: "button.restore") { Task { await restore() } }
-                            linkButton(L("pay.termsl"), id: "link.terms") { openURL(LFLinks.terms) }
-                            linkButton(L("pay.privacy"), id: "link.privacy") { openURL(LFLinks.privacy) }
-                        }
-                        .padding(.bottom, 8)
                     }
                     .padding(.horizontal, 18)
                     .frame(maxWidth: .infinity)
+                }
+                // Always on screen, on every phone and text size (R01 B-004, App Review).
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    HStack(spacing: 6) {
+                        linkButton(L("pay.restore"), id: "button.restore") { Task { await restore() } }
+                        linkButton(L("pay.termsl"), id: "link.terms") { openURL(LFLinks.terms) }
+                        linkButton(L("pay.privacy"), id: "link.privacy") { openURL(LFLinks.privacy) }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .background(Color(lfHex: 0x27145F).ignoresSafeArea(edges: .bottom))
                 }
 
                 LFCloseButton { close() }
@@ -143,11 +147,21 @@ struct LFPaywallView: View {
         }
     }
 
+    /// The true saving in the player's own prices (the text says 58, which is right for euros). R01 B-031.
+    private var savingsBadge: String? {
+        guard let year = store.products[.passYearly]?.price, let month = store.products[.passMonthly]?.price, month > 0 else {
+            return preview ? L("pay.save") : nil
+        }
+        let share = 1 - NSDecimalNumber(decimal: year).doubleValue / (NSDecimalNumber(decimal: month).doubleValue * 12)
+        let percent = Int((share * 100).rounded(.down))
+        return percent > 0 ? L("pay.save").replacingOccurrences(of: "58", with: String(percent)) : nil
+    }
+
     private var plans: some View {
         HStack(spacing: 10) {
             planCard(id: "year", name: L("pay.year"), price: yearPrice,
                      detail: yearPrice.map { hasTrial ? L("pay.year.d", ["p": $0]) : L("pay.year.only", ["p": $0]) } ?? "",
-                     badge: L("pay.save"))
+                     badge: savingsBadge)
             planCard(id: "month", name: L("pay.month"), price: monthPrice,
                      detail: monthPrice.map { L("pay.month.d", ["p": $0]) } ?? "", badge: nil)
         }

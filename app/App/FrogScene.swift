@@ -14,6 +14,8 @@ protocol FrogSceneHost: AnyObject {
     func sceneLayoutChanged()
     func sceneDidWin(_ stats: PlayStats)
     func sceneDidFail(_ stats: PlayStats, share: Double, left: Int)
+    /// Candy Rain: fewer than 5 rows of candy are left.
+    func sceneNeedsWave()
 }
 
 struct PlayStats {
@@ -104,6 +106,9 @@ final class FrogScene: SKScene {
     private var failAt: CGFloat = -1
     private var freeLickAt: CGFloat = -1
     private var freeLickPad = -1
+    /// Big Lick chosen while tongues are still out: waits until they are back.
+    private var waitingLickPad = -1
+    private var isWaveAsked = false
     private var lickCounter = 0
     private var buffer: [Int] = []
     private var holdColor = Array(repeating: -2, count: FrogEngine.maxPads)
@@ -208,6 +213,8 @@ final class FrogScene: SKScene {
         winAt = -1
         failAt = -1
         freeLickAt = -1
+        waitingLickPad = -1
+        isWaveAsked = false
         isOver = false
         isSelecting = false
         hintLine = nil
@@ -520,9 +527,11 @@ final class FrogScene: SKScene {
     // MARK: Input
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = touches.first else { return }
-        let point = touch.location(in: self)
-        pointer(point.x, Y(point.y))
+        // R01 B-021: every finger counts, not only the first of the set.
+        for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
+            let point = touch.location(in: self)
+            pointer(point.x, Y(point.y))
+        }
     }
 
     private func pointer(_ x: CGFloat, _ y: CGFloat) {
@@ -530,7 +539,7 @@ final class FrogScene: SKScene {
         if isSelecting {
             for i in 0..<state.padCount where abs(x - padX[i]) < layout.padGap / 2 && y < layout.padY + 24
                 && y > layout.padY - layout.frog * 1.1 {
-                if useBigLick(pad: i, isFree: false) { host?.sceneBigLickDone() }
+                chooseBigLick(pad: i)
                 return
             }
         }
@@ -542,6 +551,16 @@ final class FrogScene: SKScene {
             }
         }
         if isSelecting { setSelect(false) }
+    }
+
+    /// The player chose a frog for the Big Lick (finger or VoiceOver). Pays only when the lick really starts.
+    func chooseBigLick(pad: Int) {
+        guard isSelecting, !isOver, pad >= 0, pad < FrogEngine.maxPads, padFrog[pad] != nil else { return }
+        if licks.isEmpty {
+            if useBigLick(pad: pad, isFree: false) { host?.sceneBigLickDone() } else { wobble(padFrog[pad]) }
+        } else {
+            waitingLickPad = pad
+        }
     }
 
     /// A tap on a line. Never waits for an animation. A tap while all pads are full but somebody still eats is kept,
@@ -832,10 +851,18 @@ final class FrogScene: SKScene {
         }
 
         // Rule ticks.
-        if n >= nextTick && !isOver && n > FrogTiming.firstTick { ruleTick() }
-        if freeLickAt >= 0 && n >= freeLickAt {
-            freeLickAt = -1
-            _ = useBigLick(pad: freeLickPad, isFree: true)
+        // A Big Lick that is due holds the next tick, so the tongues get home and the lick is never lost.
+        let isLickDue = waitingLickPad >= 0 || (freeLickAt >= 0 && n >= freeLickAt)
+        if n >= nextTick && !isOver && n > FrogTiming.firstTick && !isLickDue { ruleTick() }
+        if isLickDue && licks.isEmpty {
+            if waitingLickPad >= 0 {
+                let pad = waitingLickPad
+                waitingLickPad = -1
+                if isSelecting, useBigLick(pad: pad, isFree: false) { host?.sceneBigLickDone() }
+            } else {
+                freeLickAt = -1
+                _ = useBigLick(pad: freeLickPad, isFree: true)
+            }
         }
 
         // Licks that reach their candy.
@@ -981,9 +1008,13 @@ final class FrogScene: SKScene {
     }
 
     private func frogSprings(_ f: FrogView, _ dt: CGFloat) {
-        f.vs += (-f.sq * FrogTiming.frogSpring - f.vs * FrogTiming.frogDamping) * dt
-        f.sq += f.vs * dt * 6
-        f.sq = clamp(f.sq, -0.35, 0.35)
+        // R01-01: this spring gets unstable below about 27 frames per second. Small steps keep it calm at any speed.
+        let steps = max(1, Int((dt / FrogTiming.springStep).rounded(.up)))
+        let h = dt / CGFloat(steps)
+        for _ in 0..<steps {
+            f.vs += (-f.sq * FrogTiming.frogSpring - f.vs * FrogTiming.frogDamping) * h
+            f.sq = clamp(f.sq + f.vs * h * 6, -0.35, 0.35)
+        }
         f.blinkIn -= dt
         if f.blinkIn < 0 {
             f.blinkFor = 0.13
@@ -1223,12 +1254,56 @@ final class FrogScene: SKScene {
                 k.vy = 0
                 k.hasControl = true
             }
-            k.vx += ((tx - k.cx) * FrogTiming.tongueSpring - k.vx * FrogTiming.tongueDamping) * dt
-            k.vy += ((ty - k.cy) * FrogTiming.tongueSpring - k.vy * FrogTiming.tongueDamping) * dt
-            k.cx += k.vx * dt
-            k.cy += k.vy * dt
+            let steps = max(1, Int((dt / FrogTiming.springStep).rounded(.up)))
+            let h = dt / CGFloat(steps)
+            for _ in 0..<steps {
+                k.vx += ((tx - k.cx) * FrogTiming.tongueSpring - k.vx * FrogTiming.tongueDamping) * h
+                k.vy += ((ty - k.cy) * FrogTiming.tongueSpring - k.vy * FrogTiming.tongueDamping) * h
+                k.cx += k.vx * h
+                k.cy += k.vy * h
+            }
             f.tip = k
         }
+    }
+
+    // MARK: Candy Rain
+
+    /// `addWave` in play.js. `next` and `nextState` come from CandyRainModel.addWave for the board as it is now:
+    /// the candies that are left with the new picture on top, and the new frogs behind the waiting ones.
+    func appendWave(_ next: LevelDefinition, _ nextState: BoardState, text: String) {
+        guard mode == .endless, next.cells.count == cols.count, next.lines.count == lines.count else { return }
+        for x in cols.indices {
+            let kept = cols[x].filter { !$0.isClaimed }.count
+            for (k, candy) in next.cells[x].dropFirst(kept).enumerated() {
+                let cell = CandyCell(candy, size: layout.cell)
+                cell.off = 14 + CGFloat(k) * 0.3
+                cell.vy = 0
+                world.addChild(cell.node)
+                if candy.isFree { specials.append(cell) }
+                cols[x].append(cell)
+            }
+        }
+        for q in lines.indices {
+            for frog in next.lines[q].dropFirst(lines[q].count) {
+                let view = FrogView(frog, frogSize: layout.frog, fontName: numberFontName)
+                world.addChild(view.root)
+                if frog.sleep > 0 { addSleepParts(view) }
+                let p = layout.slot(q, lines[q].count)
+                view.x = p.x
+                view.y = p.y + 40
+                view.s = p.s
+                view.a = 0
+                lines[q].append(view)
+            }
+        }
+        definition = next
+        state = nextState
+        version += 1
+        stuckAt = -1
+        isWaveAsked = false
+        pop(text, layout.width / 2, layout.topY + 90, PlayColor.combo[1], 38, big: true)
+        host?.scenePlay(.unlock, volume: 1)
+        host?.sceneLayoutChanged()
     }
 
     private func checkEnd() {
@@ -1246,6 +1321,11 @@ final class FrogScene: SKScene {
             return
         }
         if isOver || now < 0.6 || !licks.isEmpty || isInFlight || freeLickAt >= 0 { return }
+        // The next picture comes while the frogs still eat (same place as in play.js, before the settled check).
+        if mode == .endless && !isWaveAsked && state.eaten >= definition.total - definition.width * 5 {
+            isWaveAsked = true
+            host?.sceneNeedsWave()
+        }
         if !isSettled {
             stuckAt = -1
             return
@@ -1366,6 +1446,13 @@ final class FrogScene: SKScene {
     }
 
     private func pop(_ text: String, _ x: CGFloat, _ y: CGFloat, _ color: UIColor, _ size: CGFloat, big: Bool) {
+        // R01-02: a new combo word replaces the old one, they never lie on top of each other.
+        if big {
+            for old in pops where old.isAlive && old.isBig {
+                old.isAlive = false
+                old.label.isHidden = true
+            }
+        }
         guard let pop = pops.first(where: { !$0.isAlive }) ?? pops.first else { return }
         pop.t = 0
         pop.life = big ? FrogTiming.comboWord : 0.8

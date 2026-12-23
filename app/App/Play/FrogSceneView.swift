@@ -35,7 +35,7 @@ final class FrogSKView: SKView {
         allowsTransparency = false
         ignoresSiblingOrder = true
         preferredFramesPerSecond = 120
-        isMultipleTouchEnabled = false
+        isMultipleTouchEnabled = true
         isAccessibilityElement = false
     }
 

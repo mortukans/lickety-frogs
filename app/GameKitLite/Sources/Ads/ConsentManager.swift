@@ -94,12 +94,12 @@ final class ConsentManager: ObservableObject {
         // debug.testDeviceIdentifiers = ["YOUR-DEVICE-ID"]
         // parameters.debugSettings = debug
         #endif
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { _ in
-                continuation.resume()
+        // R01 B-047: only a real answer counts. Offline at launch: ask again when the flow runs.
+        didUpdateInfo = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { error in
+                continuation.resume(returning: error == nil)
             }
         }
-        didUpdateInfo = true
         refreshPrivacyRow()
     }
 

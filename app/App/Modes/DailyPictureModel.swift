@@ -72,8 +72,14 @@ final class DailyPictureModel: ObservableObject {
     }
 
     /// Records today's win once. Returns the streak after it and whether this was a new win today.
-    func recordWin() -> (streak: Int, isNew: Bool) {
-        let date = now()
+    /// `playedDay`: the day of the picture that was played (PlaySession.seed). A win after midnight counts for that day.
+    func recordWin(playedDay: Int? = nil) -> (streak: Int, isNew: Bool) {
+        var date = now()
+        let today = PictureGenerator.dayNumber(for: date)
+        if let played = playedDay, played == today - 1,
+           let earlier = DayClock.calendar.date(byAdding: .day, value: -1, to: date) {
+            date = earlier
+        }
         guard !economy.isDailyDone(now: date) else { return (economy.currentStreak(now: date), false) }
         let streak = economy.recordDailyWin(now: date)
         return (streak, true)

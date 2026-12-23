@@ -76,6 +76,8 @@ final class LFApp: ObservableObject {
     @Published var paywallPlan: String?
     @Published var showsAdPlaceholder = false
     @Published var toast: String?
+    /// A card of the play field is open: the shell hides the banner.
+    @Published var isBoardCardOpen = false
 
     let services: GameServices
     let money: MoneyFlow
@@ -244,7 +246,7 @@ final class LFApp: ObservableObject {
                 data.dailyDoneKeys = [DayClock.yesterdayKey(before: Date())]
             }
             if screen == "rain" || screen == "rainover" {
-                data.bestScores[GameMode.endless.rawValue] = 4830
+                data.bestScores[CandyRainModel.modeKey] = 4830
             }
         }
     }

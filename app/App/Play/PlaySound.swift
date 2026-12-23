@@ -41,8 +41,8 @@ final class PlaySoundPlayer {
     private weak var audio: AudioManager?
     private var lastVariant: [String: Int] = [:]
     private var lastAt: [String: TimeInterval] = [:]
-    private var baseMusic: Float?
-    private var duckUntil: TimeInterval = 0
+    /// The music volume without ducking. Shared, because each level makes a new player (R01 B-020).
+    private static var normalMusic: Float?
     private var duckTask: Task<Void, Never>?
 
     init(audio: AudioManager?) {
@@ -98,15 +98,15 @@ final class PlaySoundPlayer {
     /// Music 6 dB down while frogs eat, 8 dB under the win sting (audio.js `duck`).
     private func duck(_ factor: Float, seconds: TimeInterval) {
         guard let audio = audio else { return }
-        if baseMusic == nil { baseMusic = audio.musicVolume }
-        guard let base = baseMusic else { return }
+        let base = PlaySoundPlayer.normalMusic ?? audio.musicVolume
+        PlaySoundPlayer.normalMusic = base
         audio.musicVolume = base * factor
         duckTask?.cancel()
-        duckTask = Task { @MainActor [weak self] in
+        // Holds `audio`, not `self`: the level may be gone before the music comes back.
+        duckTask = Task { @MainActor [weak audio] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            guard !Task.isCancelled, let self = self else { return }
-            self.audio?.musicVolume = base
-            self.baseMusic = nil
+            guard !Task.isCancelled else { return }
+            audio?.musicVolume = base
         }
     }
 }

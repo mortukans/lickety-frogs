@@ -156,7 +156,7 @@ final class MoneyFlow: ObservableObject {
 
     /// The end of a level: pays coins and gifts, shows an interstitial if allowed (AdPacer), asks consent and
     /// tracking once after level 3, and decides the paywall. Show the result buttons only after this returns.
-    func levelEnded(_ end: LevelEnd) async -> ResultScreenInput {
+    func levelEnded(_ end: LevelEnd, playedDay: Int? = nil) async -> ResultScreenInput {
         var input = ResultScreenInput(end: end)
 
         switch end {
@@ -178,7 +178,7 @@ final class MoneyFlow: ObservableObject {
 
         case .dailyWon(let stars, let gold):
             input.stars = stars
-            let result = daily.recordWin()
+            let result = daily.recordWin(playedDay: playedDay)
             input.dailyStreak = result.streak
             if result.isNew {
                 let payout = FrogPayout.dailyWin(goldCandies: gold, game: game)
@@ -209,18 +209,18 @@ final class MoneyFlow: ObservableObject {
         let sawAd = await services.director.levelEnded(end.adTrigger, level: end.adLevel)
         input.sawAd = sawAd
         if sawAd {
-            noteFullScreenAd()
-            input.opensPaywall = paywallRequest == .afterAds
+            // R01-08: not between the ad and the result. The play screen opens it after "Next".
+            input.opensPaywall = noteFullScreenAd()
         }
         // Consent form (EU/UK/CH) and Apple's tracking question, once, after level 3 and before the first ad.
         await services.askConsentIfDue(currentLevel: end.adLevel)
         return input
     }
 
-    private func noteFullScreenAd() {
+    private func noteFullScreenAd() -> Bool {
         let opens = ledger.noteFullScreenAd(isAdFree: isAdFree, threshold: game.paywallAfterAds)
         saveLedger()
-        if opens { openPaywall(from: .afterAds) }
+        return opens
     }
 
     private func payGift(_ source: GiftSource) -> GiftInput {
@@ -294,8 +294,8 @@ final class MoneyFlow: ObservableObject {
     }
 
     /// The free rescue (or Candy Rain "Keep going"). On `.earned` the session is revived already.
-    func rescueWithAd(session: PlaySession) async -> RewardResult {
-        guard rescueOffer(session: session)?.canWatchAd == true else { return .notAvailable }
+    func rescueWithAd(session: PlaySession, padCount: Int? = nil) async -> RewardResult {
+        guard rescueOffer(session: session, padCount: padCount)?.canWatchAd == true else { return .notAvailable }
         let result = await watch(session.mode == .endless ? .endlessContinue : .revive)
         if result == .earned {
             services.analytics.log(.levelRevived(mode: session.mode.rawValue, level: session.level))
@@ -305,8 +305,10 @@ final class MoneyFlow: ObservableObject {
     }
 
     /// The 250-coin rescue. False when there are not enough coins (show common.nocoins).
-    func rescueWithCoins(session: PlaySession) -> Bool {
-        guard let price = rescueOffer(session: session)?.coinPrice,
+    func rescueWithCoins(session: PlaySession, padCount: Int? = nil) -> Bool {
+        // Only while the level is really lost, so a second tap cannot pay twice (R01 B-046).
+        guard case .some(.failed) = session.report else { return false }
+        guard let price = rescueOffer(session: session, padCount: padCount)?.coinPrice,
               economy.spendCoins(price, item: "rescue") else { return false }
         services.analytics.log(.levelRevived(mode: session.mode.rawValue, level: session.level))
         session.revive()
@@ -431,9 +433,11 @@ final class MoneyFlow: ObservableObject {
     var isTrialAvailable: Bool { return services.store.isTrialAvailable }
     var productsLoaded: Bool { return !services.store.products.isEmpty }
 
-    /// The store's price in the player's currency; the € price from MONETIZATION.md until StoreKit answers.
-    func displayPrice(_ kind: ProductKind) -> String {
+    /// The store's price in the player's currency. Nil until StoreKit answers: show "–" and keep the button off.
+    func displayPrice(_ kind: ProductKind) -> String? {
         if let product = services.store.products[kind] { return product.displayPrice }
+        // Design screenshots only.
+        guard LFLaunch.current.isPreview else { return nil }
         switch kind {
         case .passYearly: return "€19.99"
         case .passMonthly: return "€3.99"

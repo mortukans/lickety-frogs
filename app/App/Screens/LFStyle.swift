@@ -221,12 +221,23 @@ private struct LFStrokeModifier: ViewModifier {
     let width: CGFloat
 
     func body(content: Content) -> some View {
-        content
-            .shadow(color: color, radius: 0, x: width, y: 0)
-            .shadow(color: color, radius: 0, x: -width, y: 0)
-            .shadow(color: color, radius: 0, x: 0, y: width)
-            .shadow(color: color, radius: 0, x: 0, y: -width)
-            .shadow(color: color, radius: 0, x: 0, y: width + 1.5)
+        // Shadows in a chain also shadow each other, so the edge grew thick and slid down (R01 B-057).
+        // Here: dark copies of the white text in a ring, and the lower half once more 2 pt down as the lip.
+        // White times a colour is that colour, so this needs white (or nearly white) text.
+        let count = width > 2.5 ? 16 : 12
+        content.background {
+            ZStack {
+                ForEach(0..<count, id: \.self) { index in
+                    let angle = Double(index) / Double(count) * 2 * Double.pi
+                    let x = CGFloat(cos(angle)) * width
+                    let y = CGFloat(sin(angle)) * width
+                    content.colorMultiply(color).offset(x: x, y: y)
+                    if y >= 0 { content.colorMultiply(color).offset(x: x, y: y + min(2, width)) }
+                }
+            }
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+        }
     }
 }
 
@@ -422,14 +433,15 @@ struct LFFrogWithHat: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Image(frog).resizable().scaledToFit().frame(width: size, height: size)
+            // The hat is BEHIND the head: its brim must not cover the eyes (R01 B-030).
             if let hat = hat, !hat.isEmpty {
                 Image("hat_\(hat)")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: size * 0.645)
+                    .frame(width: size * 0.645, height: size * 0.645)
                     .offset(x: size * 0.177, y: -size * 0.226)
             }
+            Image(frog).resizable().scaledToFit().frame(width: size, height: size)
         }
         .frame(width: size, height: size)
     }

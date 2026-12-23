@@ -120,6 +120,7 @@ final class GameServices: ObservableObject {
             }
             Task {
                 await director.appDidBecomeActive()
+                director.ads.refreshExpired()
                 await store.refreshEntitlements()
             }
         case .background:
@@ -142,7 +143,17 @@ final class GameServices: ObservableObject {
 
     /// Use this for every rewarded button. It asks for consent first if that has not happened yet.
     func watchRewarded(_ placement: RewardedPlacement) async -> RewardedOutcome {
+        let wasReady = director.ads.isReady(.rewarded)
         await consent.runFlowIfNeeded()
+        if !wasReady { await waitForRewarded() }
         return await director.watchRewarded(placement)
+    }
+
+    /// R01 B-041: no ad ready yet (first tap starts the SDK, or the last one was just used): give it up to 4 seconds.
+    private func waitForRewarded() async {
+        for _ in 0..<20 {
+            if director.ads.isReady(.rewarded) { return }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
     }
 }

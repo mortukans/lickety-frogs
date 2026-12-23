@@ -45,6 +45,7 @@ struct LFPlayView: View {
     @State private var didDouble = false
     @State private var shownCoins = 0
     @State private var dailyGrid: [String]?
+    @State private var dailyTitle: String?
     @State private var result: ResultScreenInput?
     @State private var rescueOffer: RescueOffer?
     @State private var started = false
@@ -61,6 +62,10 @@ struct LFPlayView: View {
         return overlay != .none || director.isShowingAd || scenePhase != .active || money.paywallRequest != nil
     }
 
+    private var isBannerHidden: Bool {
+        return overlay != .none || app.isBoardCardOpen || money.paywallRequest != nil
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let reserved = bannerHeight ?? money.reservedBannerHeight(width: geometry.size.width)
@@ -73,12 +78,17 @@ struct LFPlayView: View {
                             LFCoachBubble(text: coach.0, pose: coach.1)
                                 .padding(.horizontal, 12)
                                 .padding(.bottom, 6)
+                                // Into the empty banner strip: levels 1-3 have no banner, and the frogs stay visible.
+                                .offset(y: reserved * 0.6)
                                 .allowsHitTesting(false)
                                 .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                     }
                     money.bannerView(level: session.journeyLevel, width: geometry.size.width, height: reserved)
                         .frame(width: geometry.size.width, height: reserved)
+                        // R01-04: no live ad next to an open card.
+                        .opacity(isBannerHidden ? 0 : 1)
+                        .allowsHitTesting(!isBannerHidden)
                 }
                 if overlay != .none {
                     overlayView
@@ -138,7 +148,7 @@ struct LFPlayView: View {
         case .lost:
             lostCard
         case .win(let end):
-            LFWinView(end: end, level: level, mode: mode, dailyGrid: dailyGrid, shownCoins: shownCoins,
+            LFWinView(end: end, level: level, mode: mode, dailyGrid: dailyGrid, dailyTitle: dailyTitle, shownCoins: shownCoins,
                       streak: LFPrefs.read(save).firstTryStreak, didDouble: didDouble, isBusy: isBusy,
                       next: next, double: { Task { await doubleCoins() } })
         case .rainOver(let end):
@@ -186,14 +196,14 @@ struct LFPlayView: View {
                 HStack(spacing: 12) {
                     Button(L("pause.restart")) {
                         app.tapFeedback()
-                        LFPrefs.change(save) { $0.firstTryStreak = 0 }
+                        if mode == .journey { LFPrefs.change(save) { $0.firstTryStreak = 0 } }
                         app.replay(run)
                     }
                     .lfButton(.yellow, .normal, wide: true)
                     .accessibilityIdentifier("button.restart")
                     Button(L("pause.home")) {
                         app.tapFeedback()
-                        LFPrefs.change(save) { $0.firstTryStreak = 0 }
+                        if mode == .journey { LFPrefs.change(save) { $0.firstTryStreak = 0 } }
                         app.goHome()
                     }
                     .lfButton(.grey, .normal, wide: true)
@@ -270,11 +280,11 @@ struct LFPlayView: View {
                 Image("gus_worry").resizable().scaledToFit().frame(width: 150).padding(.top, -14).accessibilityHidden(true)
                 Text(L("fail.lost.body", ["n": Int((eatenShare * 100).rounded())]))
                     .font(LF.body(18, 600)).padding(.vertical, 6)
-                Button(L("common.retry")) { app.tapFeedback(); app.replay(run) }
+                Button(L("common.retry")) { app.tapFeedback(); app.replay(run); openWaitingPaywall() }
                     .lfButton(.green, .big, wide: true)
                     .padding(.top, 8)
                     .accessibilityIdentifier("button.retry")
-                Button(L("common.home")) { app.tapFeedback(); app.goHome() }
+                Button(L("common.home")) { app.tapFeedback(); app.goHome(); openWaitingPaywall() }
                     .lfButton(.blue, .normal, wide: true)
                     .padding(.top, 6)
                     .accessibilityIdentifier("button.home")
@@ -300,11 +310,11 @@ struct LFPlayView: View {
                 }
                 LFGain(image: "coin", text: "+\(end.coins)")
                     .padding(.top, 8)
-                Button(L("common.retry")) { app.tapFeedback(); app.playRain() }
+                Button(L("common.retry")) { app.tapFeedback(); app.playRain(); openWaitingPaywall() }
                     .lfButton(.green, .big, wide: true)
                     .padding(.top, 12)
                     .accessibilityIdentifier("button.retry")
-                Button(L("common.home")) { app.tapFeedback(); app.goHome() }
+                Button(L("common.home")) { app.tapFeedback(); app.goHome(); openWaitingPaywall() }
                     .lfButton(.blue, .normal, wide: true)
                     .padding(.top, 6)
                     .accessibilityIdentifier("button.home")
@@ -389,6 +399,7 @@ struct LFPlayView: View {
         if mode == .daily {
             if let made = money.daily.level {
                 dailyGrid = made.grid
+                dailyTitle = made.title
             } else {
                 let pictures = app.pictures
                 let day = PictureGenerator.dayNumber()
@@ -438,9 +449,8 @@ struct LFPlayView: View {
         case .failed:
             services.audio.play(.fail)
             services.haptics.mistake()
-            // Let the stuck moment be seen before the card (timing.loseToPopup).
-            try? await Task.sleep(nanoseconds: 1_100_000_000)
-            if let offer = money.rescueOffer(session: session) {
+            // The play field has already waited 1.1 s (FrogTiming.stuckToFail).
+            if let offer = money.rescueOffer(session: session, padCount: PlayOutcome.last?.padCount) {
                 rescueOffer = offer
                 overlay = .rescue
             } else {
@@ -450,8 +460,7 @@ struct LFPlayView: View {
     }
 
     private func finishWin(stars: Int) async {
-        services.audio.play(.win)
-        services.haptics.success()
+        // Sound and vibration of the win come from the play field.
         services.analytics.log(.levelWon(mode: mode.rawValue, level: session.level, stars: stars, seconds: session.secondsPlayed))
         let gold = PlayOutcome.last?.goldCandies ?? 0
         if mode == .journey {
@@ -465,7 +474,7 @@ struct LFPlayView: View {
         try? await Task.sleep(nanoseconds: 850_000_000)
         let end: LevelEnd = mode == .daily ? .dailyWon(stars: stars, goldCandies: gold)
             : .journeyWon(level: session.level, stars: stars, goldCandies: gold)
-        let input = await money.levelEnded(end)
+        let input = await money.levelEnded(end, playedDay: mode == .daily ? Int(session.seed) : nil)
         result = input
         shownCoins = input.coins
         let shown = LFEnd(didWin: true, stars: stars, coins: input.coins, score: 0, canDouble: input.canDoubleCoins)
@@ -485,12 +494,12 @@ struct LFPlayView: View {
         if case .some(.failed(let value)) = session.report { reported = value }
         let score = max(reported, PlayOutcome.last?.stats.score ?? 0)
         services.analytics.log(.levelFailed(mode: mode.rawValue, level: session.level, seconds: session.secondsPlayed))
-        LFPrefs.change(save) { $0.firstTryStreak = 0 }
+        if mode == .journey { LFPrefs.change(save) { $0.firstTryStreak = 0 } }
         let end: LevelEnd
         switch mode {
         case .journey: end = .journeyLost(level: session.level)
         case .daily: end = .dailyLost
-        case .endless: end = .rainOver(score: score, waves: 1)
+        case .endless: end = .rainOver(score: score, waves: PlayOutcome.last?.waves ?? 1)
         }
         let input = await money.levelEnded(end)
         result = input
@@ -506,7 +515,7 @@ struct LFPlayView: View {
         guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
-        let outcome = await money.rescueWithAd(session: session)
+        let outcome = await money.rescueWithAd(session: session, padCount: PlayOutcome.last?.padCount)
         if outcome == .earned {
             overlay = .none
         } else if let key = outcome.messageKey {
@@ -516,7 +525,7 @@ struct LFPlayView: View {
 
     private func rescueWithCoins() {
         app.tapFeedback()
-        if money.rescueWithCoins(session: session) {
+        if money.rescueWithCoins(session: session, padCount: PlayOutcome.last?.padCount) {
             overlay = .none
         } else {
             app.say(L("common.nocoins"))
@@ -564,10 +573,20 @@ struct LFPlayView: View {
         }
     }
 
+    /// The No-Ads Pass comes by itself once after the third full screen ad, but only when the result is closed.
+    private func openWaitingPaywall() {
+        guard result?.opensPaywall == true else { return }
+        result?.opensPaywall = false
+        app.openPaywall(from: .afterAds)
+    }
+
     private func next() {
         app.tapFeedback()
+        defer { openWaitingPaywall() }
+        app.clearTryHat()   // "Try once" is for one level (R01 B-010)
         if let gift = result?.gift {
-            app.goHome()
+            // Every 50th level is also a gift level: show the gift over the map of the new world.
+            if mode == .journey, session.level % 50 == 0, session.level < app.levelCount { app.goMap() } else { app.goHome() }
             app.sheet = .gift(.level(gift))
             return
         }
@@ -646,6 +665,7 @@ private struct LFWinView: View {
     let level: FrogLevel?
     let mode: GameMode
     let dailyGrid: [String]?
+    let dailyTitle: String?
     let shownCoins: Int
     let streak: Int
     let didDouble: Bool
@@ -719,7 +739,7 @@ private struct LFWinView: View {
                             .padding(.top, 10)
                             .accessibilityLabel(level?.title ?? L("play.daily"))
                     }
-                    Text(level?.title ?? L("play.daily"))
+                    Text(level?.title ?? dailyTitle ?? L("play.daily"))
                         .font(LF.font(22))
                         .foregroundStyle(Color.white)
                         .shadow(color: Color.black.opacity(0.5), radius: 4, y: 2)

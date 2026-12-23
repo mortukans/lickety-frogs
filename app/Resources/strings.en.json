@@ -4,7 +4,7 @@
   "nav.shop": "Shop", "nav.gallery": "Gallery", "nav.play": "Pond", "nav.map": "Map", "nav.hats": "Hats",
   "world.1": "Lily Pond", "world.2": "Candy Swamp", "world.3": "Mushroom Marsh", "world.4": "Coral Lagoon", "world.5": "Moonlit Bog", "world.6": "Sky Pond",
   "splash.loading": "Filling the pond",
-  "onb.welcome.title": "Hi, I am Gus!", "onb.welcome.body": "A candy picture hangs over our pond. We are very hungry.", "onb.welcome.cta": "Feed the frogs",
+  "onb.welcome.title": "Hi, I am Gus!", "onb.welcome.body": "A candy picture hangs over our pond. We are very hungry.", "onb.welcome.cta": "Hop to it!",
   "onb.1": "Tap a frog. It licks up candy of its own color.", "onb.1b": "Only the bottom row can be reached. The rest drops down.", "onb.2": "The number is how many candies fit in the belly.", "onb.2b": "A full frog hops away and leaves its pad free.", "onb.3": "No matching candy below? The frog waits on its pad.", "onb.3b": "There are only 5 pads. Do not fill them all!",
   "home.daily": "Daily", "home.rain": "Candy Rain", "home.noads": "No ads", "home.gift": "Gift", "home.giftat": "Gift at level {n}", "home.hard": "Hard level", "home.super": "Super hard level",
   "play.hard": "Hard", "play.super": "Super hard", "play.daily": "Daily Picture", "play.rain": "Candy Rain", "play.padsfull": "All pads are full", "play.wait": "Wait for a free pad", "play.asleep": "Asleep. {n} more hops to wake up", "play.locked": "Locked. Lick up the key first", "play.pair": "These two hop together", "play.pairpads": "A pair needs 2 free pads", "play.bigpick": "Tap a frog on a pad", "play.bigempty": "Put a frog on a pad first", "play.nohint": "No way through from here. Try a Big Lick", "play.lastpad": "Last free pad!", "play.wave": "Wave {n}",

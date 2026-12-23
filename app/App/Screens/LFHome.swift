@@ -21,7 +21,7 @@ struct LFHomeView: View {
             let short = height < 640
             ZStack(alignment: .top) {
                 // Gus on the big pad.
-                hero(width: width, height: height)
+                hero(width: width, screen: height + geometry.safeAreaInsets.top + geometry.safeAreaInsets.bottom)
                     .frame(width: width, height: height * 0.36)
                     .position(x: width / 2, y: height * (short ? 0.47 : 0.5))
 
@@ -65,19 +65,21 @@ struct LFHomeView: View {
         .padding(.top, 4)
     }
 
-    private func hero(width: CGFloat, height: CGFloat) -> some View {
-        let frog = min(width * 0.62, height * 0.36)
+    private func hero(width: CGFloat, screen: CGFloat) -> some View {
+        // style.css: #hero is 33 % of the screen, Gus 108 % of that; the pad is 82 % wide and hangs 47 % lower.
+        let frog = min(width * 0.80, screen * 0.356)
+        let pad = min(350, width * 0.82)
         return ZStack(alignment: .bottom) {
             Image("pad")
                 .resizable()
                 .scaledToFit()
-                .frame(width: min(350, width * 0.82))
-                .offset(y: frog * 0.2)
+                .frame(width: pad, height: pad)
+                .offset(y: pad * 0.45)
                 .accessibilityHidden(true)
             Button {
                 tapGus()
             } label: {
-                LFFrogWithHat(frog: "gus_\(pose)", hat: LFPrefs.hat(save), size: frog)
+                LFFrogWithHat(frog: "gus_\(pose)", hat: LFPrefs.hat(save, isPass: money.isPass), size: frog)
                     .scaleEffect(x: breathe ? 1.022 : 1, y: breathe ? 0.972 : 1, anchor: .bottom)
                     .offset(y: hop ? -frog * 0.3 : 0)
             }

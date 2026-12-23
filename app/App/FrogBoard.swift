@@ -11,6 +11,10 @@ struct PlayOutcome {
     var stats: PlayStats
     var share: Double = 1
     var candiesLeft: Int = 0
+    /// Pads in play at the end. The rescue adds one and 7 is the most (R01 B-003).
+    var padCount: Int = 5
+    /// Candy Rain: pictures seen.
+    var waves: Int = 1
 
     var goldCandies: Int { return stats.gold }
 
@@ -47,6 +51,11 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     private var haptics = PlayHaptics()
     private var toastTask: Task<Void, Never>?
     private var level: FrogLevel?
+    private var rain: CandyRainModel?
+    @Published private(set) var isWatchingAd = false
+    private var isWaitingForGap = false
+    /// Progress when the level began. The booster bar must not change while the level ends.
+    private var startProgress = 0
 
     static let seenKey = "lickety.seen"
 
@@ -70,7 +79,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
                                               width: width, height: height))
     }
 
-    var isNoIntro: Bool { return ProcessInfo.processInfo.arguments.contains("-nointro") }
+    var isNoIntro: Bool { return LFLaunch.current.noIntro }
 
     func start(services: GameServices, levels: [FrogLevel], pictures: [Picture]) {
         guard self.services == nil else { return }
@@ -78,6 +87,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         sound = PlaySoundPlayer(audio: services.audio)
         haptics = PlayHaptics(haptics: services.haptics)
         scene.numberFontName = FontRegistry.postScriptName(file: "baloo-2-800")
+        startProgress = services.save.data.highestLevelFinished + 1
         applyPrefs()
         switch session.mode {
         case .journey:
@@ -100,7 +110,10 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             updateGuide()
         case .daily:
             title = PlayText.t("play.daily")
-            let day = PictureGenerator.dayNumber()
+            let day = Int(session.seed)
+            // The player's own world, as in the prototype (R01 B-036).
+            let next = min(levels.count, startProgress) - 1
+            if levels.indices.contains(next) { world = max(1, min(6, levels[next].world)) }
             Task {
                 let made = await Task.detached(priority: .userInitiated) {
                     PictureGenerator.daily(pictures, day: day)
@@ -108,13 +121,28 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
                 scene.load(made.definition, mode: .daily)
             }
         case .endless:
-            // Candy Rain belongs to the money agent (app/App/Modes). Wave 0 keeps the board playable meanwhile.
-            title = PlayText.t("play.rain")
-            let first = PictureGenerator.wave(pictures, seed: Int(session.seed % 99_991), number: 0)
-            scene.load(LevelDefinition(grid: first.grid, queues: first.lines.map { line in
-                line.map { $0.text }.joined(separator: " ")
-            }), mode: .endless)
+            let seed = Int(session.seed % 99_991)
+            let run = CandyRainModel(pictures: pictures, seed: seed, rules: services.config.values.game)
+            rain = run
+            world = 1 + seed % 6
+            updateRainTitle()
+            scene.load(run.definition, mode: .endless)
         }
+    }
+
+    // MARK: Candy Rain
+
+    /// "1 240 · Wave 3" in the HUD.
+    private func updateRainTitle() {
+        let wave = PlayText.t("play.wave", n: (rain?.wave ?? 0) + 1)
+        title = LFText.number(scene.stats.score) + " · " + wave
+    }
+
+    func sceneNeedsWave() {
+        guard let rain = rain else { return }
+        let next = rain.addWave(scene.state, to: scene.definition)
+        scene.appendWave(next.0, next.1, text: PlayText.t("play.wave", n: rain.wave + 1))
+        updateRainTitle()
     }
 
     // MARK: Cards (twist card once per twist, new booster with 2 free pieces)
@@ -164,7 +192,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         guard let save = services?.save else { return }
         let prefs = LFPrefs.read(save)
         scene.isCalm = UIAccessibility.isReduceMotionEnabled || prefs.calmMotion
-        let hat = LFPrefs.hat(save)
+        let hat = LFPrefs.hat(save, isPass: services?.store.isPass ?? false)
         // An unknown id would show SpriteKit's missing-texture cross: no hat then.
         scene.hatName = !hat.isEmpty && UIImage(named: "hat_" + hat) != nil ? hat : ""
         if PlayArt.shared.isBold != prefs.boldCandy {
@@ -181,14 +209,12 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     // MARK: Boosters
 
     func isLocked(_ booster: FrogBooster) -> Bool {
-        guard session.mode == .journey, let services = services else { return false }
-        let reached = services.save.data.highestLevelFinished + 1
-        return reached < opensAt(booster) && session.level < opensAt(booster)
+        guard session.mode == .journey else { return false }
+        return startProgress < opensAt(booster) && session.level < opensAt(booster)
     }
 
     var showsBoosters: Bool {
-        return session.mode != .journey || session.level >= opensAt(.hint)
-            || (services?.save.data.highestLevelFinished ?? 0) + 1 >= opensAt(.hint)
+        return session.mode != .journey || session.level >= opensAt(.hint) || startProgress >= opensAt(.hint)
     }
 
     func count(_ booster: FrogBooster) -> Int {
@@ -211,16 +237,34 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             services.audio.play(.popup, volume: 0.55)
             return
         }
+        // Hint and Shuffle need tongues at home. Wait for the next gap instead of doing nothing (R01 B-055).
+        if booster == .hint || booster == .shuffle, scene.hasLicksInFlight {
+            guard !isWaitingForGap else { return }
+            isWaitingForGap = true
+            Task {
+                for _ in 0..<120 where scene.hasLicksInFlight { try? await Task.sleep(nanoseconds: 8_000_000) }
+                isWaitingForGap = false
+                if !scene.hasLicksInFlight { start(booster) } else { show("play.wait") }
+            }
+            return
+        }
+        start(booster)
+    }
+
+    private func start(_ booster: FrogBooster) {
+        guard let services = services, !scene.isOver else { return }
         switch booster {
         case .hint:
             guard !scene.hasLicksInFlight, !isBusyWithSolver, let snap = scene.snapshot() else { return }
             isBusyWithSolver = true
             Task {
-                let line = await Task.detached(priority: .userInitiated) {
-                    FrogEngine.solve(snap.definition, snap.state, maxNodes: 12_000)?.first
+                let path = await Task.detached(priority: .userInitiated) {
+                    FrogEngine.solve(snap.definition, snap.state, maxNodes: 12_000)
                 }.value
                 isBusyWithSolver = false
-                guard let line = line else {
+                // Empty path: the frogs on the pads finish it alone, no tap is needed (R01 B-055).
+                if let path = path, path.isEmpty { return }
+                guard let line = path?.first else {
                     show("play.nohint")   // costs nothing when there is no way through
                     return
                 }
@@ -260,21 +304,24 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         }
     }
 
-    /// "Free" on the offer card: a rewarded ad for one piece.
+    /// "Free" on the offer card: a rewarded ad for one piece. Always answers (R01 B-007).
     func buyWithAd(_ booster: FrogBooster) {
-        guard let services = services else { return }
+        guard let services = services, !isWatchingAd else { return }
+        isWatchingAd = true
         Task {
-            let outcome = await services.watchRewarded(.booster)
-            if case .earned = outcome {
+            let result = RewardResult(await services.watchRewarded(booster == .hint ? .hint : .booster))
+            isWatchingAd = false
+            if result == .earned {
                 services.economy.addBooster(booster.rawValue, count: 1)
                 card = nil
-                objectWillChange.send()
+            } else if let key = result.messageKey {
+                showText(L(key))
             }
         }
     }
 
     func buyWithCoins(_ booster: FrogBooster) {
-        guard let services = services else { return }
+        guard let services = services, card == .offer(booster), !isWatchingAd else { return }
         if services.economy.spendCoins(price(booster), item: booster.rawValue) {
             services.economy.addBooster(booster.rawValue, count: 1)
             services.audio.play(.coin, volume: 0.7)
@@ -286,7 +333,12 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     private func show(_ key: String, n: Int? = nil) {
-        toast = n.map { PlayText.t(key, n: $0) } ?? PlayText.t(key)
+        showText(n.map { PlayText.t(key, n: $0) } ?? PlayText.t(key))
+    }
+
+    private func showText(_ text: String) {
+        toast = text
+        UIAccessibility.post(notification: .announcement, argument: text)
         toastTask?.cancel()
         toastTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 1_700_000_000)
@@ -314,7 +366,9 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     /// Tutorial arrow (coach() in app.js): levels 1 and 2 follow the stored solution for the first taps,
     /// level 3 points once at a frog whose colour is not in the bottom row.
     private func updateGuide() {
-        guard session.mode == .journey, let level = level, level.id <= 3 else {
+        // Not again when a finished tutorial level is replayed (R01 B-022).
+        guard session.mode == .journey, let level = level, level.id <= 3,
+              let save = services?.save, !LFPrefs.read(save).coachDone.contains(level.id) else {
             scene.guideLine = nil
             return
         }
@@ -333,7 +387,10 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         }
     }
 
-    func sceneProgress(_ share: Double) { progress = share }
+    func sceneProgress(_ share: Double) {
+        progress = share
+        if rain != nil { updateRainTitle() }
+    }
 
     func sceneSelecting(_ isOn: Bool) { isSelecting = isOn }
 
@@ -361,7 +418,8 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 
     func sceneDidFail(_ stats: PlayStats, share: Double, left: Int) {
         PlayOutcome.last = PlayOutcome(level: session.level, mode: session.mode, stars: 0, stats: stats,
-                                       share: share, candiesLeft: left)
+                                       share: share, candiesLeft: left, padCount: scene.state.padCount,
+                                       waves: rain?.waveCount ?? 1)
         session.reportFail(score: stats.score)
     }
 }
@@ -372,6 +430,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 struct FrogBoard: View {
     @EnvironmentObject private var services: GameServices
     @EnvironmentObject private var save: SaveStore
+    @EnvironmentObject private var app: LFApp
     @StateObject private var model: FrogBoardModel
     @ObservedObject private var session: PlaySession
     private let isPaused: Bool
@@ -409,11 +468,14 @@ struct FrogBoard: View {
         }
         .background(
             GeometryReader { proxy in
-                let frame = proxy.frame(in: .named(FrogBoard.space))
+                // The pond goes on under the banner strip and the home indicator (R01 B-026).
+                let own = proxy.frame(in: .named(FrogBoard.space))
+                let frame = CGRect(x: own.minX, y: own.minY, width: own.width,
+                                   height: max(own.height, UIScreen.main.bounds.height))
                 Image(model.backdropName)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .frame(width: frame.width, height: frame.height)
                     .clipped()
                     .onAppear { model.backdropFrame = frame }
                     .onChange(of: frame) { _, frame in model.backdropFrame = frame }
@@ -427,6 +489,8 @@ struct FrogBoard: View {
         .accessibilityIdentifier("play.board")
         .onAppear { model.start(services: services, levels: levels, pictures: pictures) }
         .onChange(of: session.revives) { _, _ in model.rescue() }
+        .onChange(of: model.card != nil, initial: true) { _, isOpen in app.isBoardCardOpen = isOpen }
+        .onDisappear { app.isBoardCardOpen = false }
         .onChange(of: isPaused) { _, paused in if !paused { model.applyPrefs() } }
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.reduceMotionStatusDidChangeNotification)) { _ in
             model.applyPrefs()
@@ -438,23 +502,11 @@ struct FrogBoard: View {
     private var hud: some View {
         HStack(spacing: 10) {
             if let onPause = onPause {
-                Button {
+                // The same button as the gear on Home, with its dark edge.
+                LFRoundButton(glyph: .pause, label: PlayText.t("pause.title"), id: "button.pause") {
                     services.audio.play(.button, volume: 0.55)
                     onPause()
-                } label: {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(LinearGradient(colors: [PlayUI.hex("#5aa2d6"), PlayUI.hex("#2a6aa8")], startPoint: .top, endPoint: .bottom))
-                        HStack(spacing: 6) {
-                            RoundedRectangle(cornerRadius: 2.5).fill(Color.white).frame(width: 7, height: 20)
-                            RoundedRectangle(cornerRadius: 2.5).fill(Color.white).frame(width: 7, height: 20)
-                        }
-                    }
-                    .frame(width: 50, height: 46)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(PlayText.t("pause.title"))
-                .accessibilityIdentifier("button.pause")
             }
             VStack(spacing: 4) {
                 Text(model.title)
@@ -467,7 +519,7 @@ struct FrogBoard: View {
                         Capsule().fill(Color.black.opacity(0.35))
                         Capsule()
                             .fill(LinearGradient(colors: [PlayUI.hex("#ffd84a"), PlayUI.hex("#f7a50c")], startPoint: .top, endPoint: .bottom))
-                            .frame(width: max(10, bar.size.width * CGFloat(model.progress)))
+                            .frame(width: model.progress <= 0 ? 0 : max(10, bar.size.width * CGFloat(min(1, model.progress))))
                     }
                 }
                 .frame(height: 9)
@@ -480,7 +532,7 @@ struct FrogBoard: View {
             .accessibilityIdentifier("play.title")
             HStack(spacing: 6) {
                 Image("coin").resizable().scaledToFit().frame(width: 30, height: 30)
-                Text(save.data.coins, format: .number)
+                Text(LFText.number(save.data.coins))
                     .font(font(20))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
@@ -528,9 +580,9 @@ struct FrogBoard: View {
                     .accessibilityElement()
                     .accessibilityLabel(model.scene.padDescription(index))
                     .accessibilityIdentifier("pad.\(index)")
-                    .accessibilityAction { if model.isSelecting { _ = model.scene.useBigLick(pad: index, isFree: false) } }
+                    .accessibilityAction { if model.isSelecting { model.scene.chooseBigLick(pad: index) } }
             }
-            if let toast = model.toast {
+            if let toast = model.toast, model.card == nil {
                 Text(toast)
                     .font(font(17))
                     .foregroundStyle(Color.white)
@@ -606,9 +658,15 @@ struct FrogBoard: View {
     private var cardOverlay: some View {
         if let card = model.card {
             ZStack {
-                Color(red: 8 / 255, green: 18 / 255, blue: 52 / 255).opacity(0.66).ignoresSafeArea()
-                PlayCardView(card: card, fontName: FrogBoard.fontName, model: model)
-                    .padding(.horizontal, 26)
+                // Down to the bottom of the phone. The banner is hidden meanwhile (LFPlayView).
+                LF.scrim.padding(.bottom, -400).ignoresSafeArea()
+                PlayCardView(card: card, model: model)
+                if let toast = model.toast {
+                    LFToast(text: toast)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 24)
+                        .allowsHitTesting(false)
+                }
             }
             .transition(.opacity)
             .accessibilityElement(children: .contain)
@@ -633,97 +691,55 @@ enum PlayUI {
     static func hex(_ text: String) -> Color { return Color(uiColor: PlayColor.hex(text)) }
 }
 
-/// The small cards of the play screen, in the look of 06_SCREENS (26_booster_offer, 27_booster_unlocked, 29 to 35).
-/// Screens may restyle them; the actions live in FrogBoardModel.
+/// The small cards of the play screen: twist, new booster and booster offer. Same parts as every other card (R01 B-029).
 struct PlayCardView: View {
     let card: PlayCard
-    let fontName: String
     @ObservedObject var model: FrogBoardModel
 
-    private func font(_ size: CGFloat) -> Font { return Font.custom(fontName, size: size) }
-
     var body: some View {
-        VStack(spacing: 14) {
+        LFCard(title: header, tone: tone) {
             Image(imageName)
                 .resizable()
                 .scaledToFit()
                 .frame(height: 128)
-                .padding(.top, 34)
-            Text(name)
-                .font(font(25))
-                .foregroundStyle(PlayUI.ink)
-                .multilineTextAlignment(.center)
+                .padding(.top, -2)
+                .padding(.bottom, 8)
+                .accessibilityHidden(true)
+            if !name.isEmpty {
+                Text(name).font(LF.body(24, 800)).padding(.bottom, 2)
+            }
             Text(detail)
-                .font(font(19))
-                .foregroundStyle(PlayUI.ink.opacity(0.85))
-                .multilineTextAlignment(.center)
+                .font(LF.body(18, 600))
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 14)
             buttons
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 22)
-        .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(PlayUI.card)
-            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).stroke(PlayUI.hex("#f0dfb4"), lineWidth: 3)))
-        .overlay(alignment: .top) {
-            Text(header)
-                .font(font(26))
-                .foregroundStyle(Color.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 22)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(Capsule().fill(LinearGradient(colors: headerColors, startPoint: .top, endPoint: .bottom)))
-                .padding(.horizontal, 30)
-                .offset(y: -27)
-        }
+        .disabled(model.isWatchingAd)
     }
 
     @ViewBuilder
     private var buttons: some View {
         switch card {
         case .twist, .newBooster:
-            Button { model.closeCard() } label: {
-                pill(PlayText.t("common.gotit"), colors: [PlayUI.hex("#5fd64c"), PlayUI.hex("#22963a")])
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("button.gotit")
+            Button(PlayText.t("common.gotit")) { model.closeCard() }
+                .lfButton(.green, .normal, wide: true)
+                .accessibilityIdentifier("button.gotit")
         case .offer(let booster):
             HStack(spacing: 12) {
-                Button { model.buyWithAd(booster) } label: {
-                    pill(PlayText.t("common.free"), colors: [PlayUI.hex("#ff7fa8"), PlayUI.hex("#df2566")], play: true)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("button.free")
+                Button { model.buyWithAd(booster) } label: { LFLabel(text: PlayText.t("common.free"), lead: .play) }
+                    .lfButton(.pink, .normal, wide: true)
+                    .accessibilityIdentifier("button.free")
                 Button { model.buyWithCoins(booster) } label: {
-                    HStack(spacing: 6) {
-                        Image("coin").resizable().scaledToFit().frame(width: 26, height: 26)
-                        Text("\(model.price(booster))").font(font(22)).foregroundStyle(Color.white)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(Capsule().fill(LinearGradient(colors: [PlayUI.hex("#ffdf5a"), PlayUI.hex("#f79b0c")],
-                                                              startPoint: .top, endPoint: .bottom)))
+                    LFLabel(text: LFText.number(model.price(booster)), lead: .image("coin"))
                 }
-                .buttonStyle(.plain)
+                .lfButton(.yellow, .normal, wide: true)
                 .accessibilityIdentifier("button.coins")
             }
-            Button { model.closeCard() } label: {
-                Text(PlayText.t("common.close")).font(font(17)).foregroundStyle(PlayUI.ink.opacity(0.6))
-                    .frame(minWidth: 88, minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("button.close")
+            Button(PlayText.t("common.close")) { model.closeCard() }
+                .lfButton(.grey, .small, wide: true)
+                .padding(.top, 8)
+                .accessibilityIdentifier("button.close")
         }
-    }
-
-    private func pill(_ text: String, colors: [Color], play: Bool = false) -> some View {
-        HStack(spacing: 8) {
-            if play {
-                PlayTriangle().fill(Color.white).frame(width: 16, height: 18)
-            }
-            Text(text).font(font(22)).foregroundStyle(Color.white)
-        }
-        .frame(maxWidth: .infinity, minHeight: 54)
-        .background(Capsule().fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)))
     }
 
     private var header: String {
@@ -734,10 +750,10 @@ struct PlayCardView: View {
         }
     }
 
-    private var headerColors: [Color] {
+    private var tone: LFTone {
         switch card {
-        case .twist, .newBooster: return [PlayUI.hex("#b98cff"), PlayUI.hex("#6b35d8")]
-        case .offer: return [PlayUI.hex("#62c4ff"), PlayUI.hex("#1c74dd")]
+        case .twist, .newBooster: return .purple
+        case .offer: return .blue
         }
     }
 
@@ -763,12 +779,12 @@ struct PlayCardView: View {
         case .twist(let kind):
             switch kind {
             case "gold": return "candy_gold"
-            case "ice": return "candy_sky"
+            case "ice": return "twist_ice"
             case "mystery": return "sack"
-            case "pair": return "frog_pink_idle"
+            case "pair": return "twist_pair"
             case "sleepy": return "gus_sleep"
             case "snail": return "snail"
-            case "key": return "lock"
+            case "key": return "candy_key"
             default: return "gus_idle"
             }
         case .newBooster(let booster), .offer(let booster):

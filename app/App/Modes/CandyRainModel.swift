@@ -91,7 +91,9 @@ final class CandyRainModel: ObservableObject {
     }
 
     /// Puts the next wave on top. Use the returned definition and state from now on.
-    func addWave(_ state: BoardState) -> (LevelDefinition, BoardState) {
+    /// `current`: the board as the play field has it. Shuffle and Big Lick change it, so `definition` may be old.
+    func addWave(_ state: BoardState, to current: LevelDefinition? = nil) -> (LevelDefinition, BoardState) {
+        if let current = current { definition = current }
         wave += 1
         let next = PictureGenerator.wave(pictures, seed: seed, number: wave)
         let result = PictureGenerator.append(next, to: definition, state)

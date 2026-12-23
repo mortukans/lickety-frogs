@@ -29,6 +29,8 @@ enum FrogTiming {
     static let frogDamping: CGFloat = 15
     static let tongueSpring: CGFloat = 900
     static let tongueDamping: CGFloat = 26
+    /// Longest step for the two springs above. 1/120 is safe for both.
+    static let springStep: CGFloat = 1.0 / 120
 
     /// `ruleTick` in play.js: the first ticks keep the slow speed, full speed after 20 ticks without a pause.
     /// `streak` counts the ticks before this one. A tap that waits for a pad makes them 30 % faster.

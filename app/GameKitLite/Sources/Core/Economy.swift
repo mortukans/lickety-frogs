@@ -111,7 +111,7 @@ final class Economy: ObservableObject {
 
     func freeHintsLeft(isPass: Bool, now: Date = Date()) -> Int {
         guard isPass else { return 0 }
-        let usedToday = save.data.freeHintsKey == DayClock.key(for: now) ? save.data.freeHintsUsed : 0
+        let usedToday = save.data.freeHintsKey >= DayClock.key(for: now) ? save.data.freeHintsUsed : 0
         return max(0, rules.passFreeHintsPerDay - usedToday)
     }
 
@@ -121,7 +121,7 @@ final class Economy: ObservableObject {
         if freeHintsLeft(isPass: isPass, now: now) > 0 {
             let today = DayClock.key(for: now)
             save.update { data in
-                if data.freeHintsKey != today {
+                if today > data.freeHintsKey {
                     data.freeHintsKey = today
                     data.freeHintsUsed = 0
                 }
@@ -143,7 +143,8 @@ final class Economy: ObservableObject {
     // MARK: Gifts
 
     func isDailyGiftReady(now: Date = Date()) -> Bool {
-        return save.data.lastGiftKey != DayClock.key(for: now)
+        // Keys are "2026-12-22": later days compare as greater. A clock set back pays nothing.
+        return DayClock.key(for: now) > save.data.lastGiftKey
     }
 
     var nextGiftCoins: Int {
@@ -169,7 +170,7 @@ final class Economy: ObservableObject {
     /// The pass holder's daily coins. Returns 0 if not a pass holder or already paid today.
     func claimPassGift(isPass: Bool, now: Date = Date()) -> Int {
         let today = DayClock.key(for: now)
-        guard isPass, save.data.lastPassGiftKey != today else { return 0 }
+        guard isPass, today > save.data.lastPassGiftKey else { return 0 }
         save.update { $0.lastPassGiftKey = today }
         addCoins(rules.passDailyCoins, source: "pass_gift")
         return rules.passDailyCoins
