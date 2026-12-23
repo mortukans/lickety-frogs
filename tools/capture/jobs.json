@@ -1,0 +1,5 @@
+[
+ {"name":"probe-arm-hard","runner":"macos-15","device":"iPhone-16e","tests":"ReviewVideos/testHardLevel"},
+ {"name":"probe-arm26-fail","runner":"macos-26","device":"iPhone-16e","tests":"ReviewVideos/testFailAndRevive"},
+ {"name":"probe-intel-hard","runner":"macos-15-intel","device":"iPhone-16e","tests":"ReviewVideos/testHardLevel"}
+]
