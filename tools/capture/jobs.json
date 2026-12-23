@@ -1,5 +1,13 @@
 [
- {"name":"probe-arm-hard","runner":"macos-15","device":"iPhone-16e","tests":"ReviewVideos/testHardLevel"},
- {"name":"probe-arm26-fail","runner":"macos-26","device":"iPhone-16e","tests":"ReviewVideos/testFailAndRevive"},
- {"name":"probe-intel-hard","runner":"macos-15-intel","device":"iPhone-16e","tests":"ReviewVideos/testHardLevel"}
+ {"name": "shots-a", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewShots/testTourA ReviewShots/testLevelsA"},
+ {"name": "shots-b", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewShots/testTourB ReviewShots/testLevelsB"},
+ {"name": "states", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewShots/testStatesMenus ReviewShots/testStatesPlay"},
+ {"name": "key-375", "runner": "macos-15", "device": "iPhone-SE-3rd-generation", "tests": "ReviewShots/testKeyScreens"},
+ {"name": "key-440", "runner": "macos-15", "device": "iPhone-17-Pro-Max", "tests": "ReviewShots/testKeyScreens"},
+ {"name": "live-01-02", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewVideos/testFirstStartAndAds"},
+ {"name": "video-03-04", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewVideos/testNewRules ReviewVideos/testHardLevel"},
+ {"name": "video-05-06-07", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewVideos/testFailAndRevive ReviewVideos/testModes ReviewVideos/testAllMenus"},
+ {"name": "video-08-proofs", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewVideos/testStress ReviewVideos/testProofs"},
+ {"name": "adlog", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewVideos/testAdLog"},
+ {"name": "perf", "runner": "macos-15", "device": "iPhone-16e", "tests": "ReviewVideos/testPerformance ReviewVideos/testStartTime"}
 ]

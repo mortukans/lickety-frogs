@@ -62,6 +62,15 @@ jobs:
             -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO $ONLY > "$O/logs/ui-test.txt" 2>&1 || true
           touch "$O/shots/quit"; wait $R || true; kill $L1 $L2 || true
           grep -E "error:|Test Case .*(passed|failed)|\[REVIEW\]|measured" "$O/logs/ui-test.txt" | cut -c1-300 || true
+      - name: Compress videos (720 wide, every recorded frame kept at its own time)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/out/video"; ls *.mp4 > /dev/null 2>&1 || exit 0
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg > /dev/null 2>&1
+          for f in *.mp4; do
+            ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 "$f" | sort -n > "${f%.mp4}.frames.txt"
+            ffmpeg -v error -y -i "$f" -vf scale=720:-2 -fps_mode passthrough -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p -movflags +faststart "small-$f" < /dev/null && mv "small-$f" "$f"
+          done
       - name: Crashes
         if: always()
         run: |

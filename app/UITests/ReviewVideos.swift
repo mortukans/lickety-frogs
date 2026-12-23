@@ -120,9 +120,16 @@ final class ReviewVideos: XCTestCase {
         rain(app, maxTaps: 60)
         Thread.sleep(forTimeInterval: 1.5); UITestKit.shot("state-rain-rescue", in: self)
         if Review.tap(app, "button.rescueAd", wait: 2) { Review.note("keep going"); Thread.sleep(forTimeInterval: 3); rain(app, maxTaps: 60) }
-        Review.tap(app, "button.giveup", wait: 2)
-        _ = Review.el(app, "screen.rainover").waitForExistence(timeout: 15)
-        Thread.sleep(forTimeInterval: 2); UITestKit.shot("state-rain-over-real", in: self)
+        if Review.ids(app).contains("screen.rescue") {
+            Review.tap(app, "button.giveup", wait: 2)
+            _ = Review.el(app, "screen.rainover").waitForExistence(timeout: 15)
+            Thread.sleep(forTimeInterval: 2); UITestKit.shot("state-rain-over-real", in: self)
+        } else {
+            Review.note("no card came: waiting 10 s to show that the run does not end"); Thread.sleep(forTimeInterval: 10)
+            UITestKit.shot("state-rain-stuck", in: self)
+            Review.fact("rain after the first picture: ids \(Review.ids(app).sorted().filter { $0.hasPrefix("screen") || $0.hasPrefix("lane") })")
+            Review.tap(app, "button.pause"); Thread.sleep(forTimeInterval: 1); Review.tap(app, "button.leave"); Thread.sleep(forTimeInterval: 2)
+        }
         Review.stopRecording()
     }
 
@@ -201,6 +208,41 @@ final class ReviewVideos: XCTestCase {
         Review.stopRecording()
     }
 
+    /// Short clips of bugs found by reading the code. They show what happens; nothing is changed to provoke them.
+    func testProofs() {
+        Review.startRecording("proof-rescue-at-7-pads")
+        var app = UITestKit.launch(["-screen", "play", "-level", "30", "-nointro", "-coins", "2480"])
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 15)
+        for _ in 0..<2 {
+            Review.tap(app, "booster.pad"); Thread.sleep(forTimeInterval: 1)
+            Review.tap(app, "button.coins", wait: 2); Thread.sleep(forTimeInterval: 1); Review.tap(app, "booster.pad"); Thread.sleep(forTimeInterval: 1)
+        }
+        func pads() -> Int { return Review.ids(app).filter { $0.hasPrefix("pad.") }.count }
+        Review.fact("pads after two extra pads: \(pads())")
+        Review.play(app, "22332233")
+        Review.fact("7 pads: \(Review.waitForResult(app, limit: 25, in: self) ?? "none"), coins \(Review.el(app, "play.coins").label)")
+        UITestKit.shot("proof-rescue-at-7-pads-offer", in: self)
+        Review.tap(app, "button.rescueCoins"); Thread.sleep(forTimeInterval: 3)
+        Review.fact("after paying: pads \(pads()), coins \(Review.el(app, "play.coins").label)")
+        UITestKit.shot("proof-rescue-at-7-pads-paid", in: self)
+        Review.stopRecording(); app.terminate()
+
+        Review.startRecording("proof-booster-not-enough-coins")
+        app = UITestKit.launch(["-screen", "play", "-level", "28", "-nointro", "-coins", "10"])
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 15)
+        Review.tap(app, "booster.pad"); Thread.sleep(forTimeInterval: 1.2)
+        for _ in 0..<3 { Review.tap(app, "button.coins", wait: 2); Thread.sleep(forTimeInterval: 0.8) }
+        Review.stopRecording(); app.terminate()
+
+        Review.startRecording("proof-replay-arrow-blocks-line")
+        app = UITestKit.launch(["-screen", "gallery", "-level", "5"])
+        Review.tap(app, "gallery.pic.1", wait: 15); Review.tap(app, "button.replay"); Thread.sleep(forTimeInterval: 2.5)
+        let points = Review.lanePoints(app)
+        if points.count > 1 { for _ in 0..<3 { Review.tap(app, at: points[1]); Thread.sleep(forTimeInterval: 0.8) } }
+        UITestKit.shot("proof-replay-arrow", in: self)
+        Review.stopRecording(); app.terminate()
+    }
+
     /// Ad log: levels 1-20 in a row, then level 2 again. The game's own ad rules run; the ad itself is the stand-in.
     func testAdLog() {
         let app = UITestKit.launch(["-skipSplash"])
@@ -232,6 +274,9 @@ final class ReviewVideos: XCTestCase {
         Review.fact("perf rain begins \(Int(Date().timeIntervalSince1970))")
         while Date() < end {
             rain(app, maxTaps: 40)
+            if !Review.ids(app).contains("screen.rescue"), !Review.ids(app).contains("screen.rainover") {
+                Review.tap(app, "button.pause", wait: 1); Review.tap(app, "button.restart", wait: 2); Thread.sleep(forTimeInterval: 2)
+            }
             for id in ["button.rescueAd", "button.giveup", "button.retry"] where Review.el(app, id).exists { Review.tap(app, id); Thread.sleep(forTimeInterval: 2) }
         }
         Review.fact("perf rain ends \(Int(Date().timeIntervalSince1970))")
