@@ -522,13 +522,21 @@ final class FrogScene: SKScene {
     }
 
     func laneDescription(_ q: Int) -> String {
-        guard lines.indices.contains(q), let f = lines[q].first else { return PlayText.t("a11y.queue", ["n": "\(q + 1)", "c": "-", "b": "0", "k": "0"]) }
+        guard lines.indices.contains(q), let f = lines[q].first else { return PlayText.t("a11y.empty", n: q + 1) }
         let hidden = f.frog.isMystery && f.reveal < 0.5
-        return PlayText.t("a11y.queue", ["n": "\(q + 1)", "c": hidden ? "?" : PlayText.colorName(f.color),
-                                         "b": hidden ? "?" : "\(f.frog.belly)", "k": "\(max(0, lines[q].count - 1))"])
+        var parts = [PlayText.t("a11y.queue", ["n": "\(q + 1)", "c": hidden ? "?" : PlayText.colorName(f.color),
+                                               "b": hidden ? "?" : "\(f.frog.belly)", "k": "\(max(0, lines[q].count - 1))"])]
+        // Why a tap would not work (R01 B-024).
+        if state.isLocked && q == definition.lock { parts.append(PlayText.t("a11y.chained")) }
+        if state.sleep.indices.contains(q), state.sleep[q] > 0 { parts.append(PlayText.t("a11y.asleep", n: state.sleep[q])) }
+        if f.frog.pair > 0 { parts.append(PlayText.t("a11y.friends")) }
+        return parts.joined(separator: ", ")
     }
 
     func padDescription(_ i: Int) -> String {
+        if state.hasSnail && i == definition.pads - 1 {
+            return PlayText.t("a11y.pad", ["n": "\(i + 1)", "s": PlayText.t("a11y.snail")])
+        }
         let pad = state.pads.indices.contains(i) ? state.pads[i] : Pad()
         let what = pad.isEmpty ? "-" : "\(PlayText.colorName(pad.color)) \(pad.belly)"
         return PlayText.t("a11y.pad", ["n": "\(i + 1)", "s": what])
@@ -929,7 +937,9 @@ final class FrogScene: SKScene {
                         host?.sceneHaptic(.light)
                         burst(f.x, f.y - layout.frog * 0.4, .spark, PlayColor.gold, 8)
                     }
+                    let wasHidden = f.reveal < 0.5
                     f.reveal = min(1, f.reveal + dt / 0.26)
+                    if wasHidden && f.reveal >= 0.5 { host?.sceneLayoutChanged() }   // new VoiceOver label
                 }
             }
         }
@@ -1251,6 +1261,10 @@ final class FrogScene: SKScene {
                     f.tip = nil
                     f.currentLick = -1
                     f.backAt = -1
+                    if f.told > f.left {
+                        host?.sceneFrogAte(color: f.color, count: f.told - f.left, freePads: FrogEngine.freePads(definition, state))
+                        f.told = f.left
+                    }
                     squash(f, 0.22)
                     if f.expression == .open { f.expression = f.rides.isEmpty ? .idle : .open }
                     host?.scenePlay(.tongueBack, volume: 1)

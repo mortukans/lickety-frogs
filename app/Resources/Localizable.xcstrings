@@ -1,6 +1,39 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "a11y.asleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "asleep, {n} more hops to wake up"
+          }
+        }
+      }
+    },
+    "a11y.ate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{c} frog ate {n}. Free pads: {f}"
+          }
+        }
+      }
+    },
+    "a11y.chained": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chained"
+          }
+        }
+      }
+    },
     "a11y.coins": {
       "extractionState": "manual",
       "localizations": {
@@ -8,6 +41,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "{n} coins"
+          }
+        }
+      }
+    },
+    "a11y.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line {n}, empty"
+          }
+        }
+      }
+    },
+    "a11y.friends": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "best friends, hops together with its neighbor"
           }
         }
       }
@@ -96,6 +151,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selected"
+          }
+        }
+      }
+    },
+    "a11y.snail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "snail"
           }
         }
       }

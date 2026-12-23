@@ -143,6 +143,8 @@ final class FrogView {
     var shown: CGFloat
     /// Belly left after the licks the engine already made.
     var left: Int
+    /// Belly left when VoiceOver was last told.
+    var told: Int
     var phase: Phase = .queue
     var x: CGFloat = 0, y: CGFloat = 0, s: CGFloat = 1, a: CGFloat = 1
     var sq: CGFloat = 0, vs: CGFloat = 0, rot: CGFloat = 0, stretch: CGFloat = 0
@@ -189,6 +191,7 @@ final class FrogView {
         n = frog.belly
         shown = CGFloat(frog.belly)
         left = frog.belly
+        told = frog.belly
         blinkIn = 0.8 + CGFloat.random(in: 0...3)
         seed = CGFloat.random(in: 0...6)
         reveal = frog.isMystery ? 0 : 1

@@ -24,5 +24,6 @@
   "gift.title": "A gift from the pond", "gift.double": "Double it", "gift.daily": "Your pass gift for today",
   "ad.title": "Ad plays here", "ad.inter": "Full screen ad between levels", "ad.reward": "Rewarded ad. Reward: {r}", "ad.banner": "Banner ad", "ad.close": "Close ad", "ad.open": "App open ad",
   "a11y.queue": "Line {n}: {c} frog, belly {b}, {k} more behind", "a11y.pad": "Pad {n}: {s}",
-  "set.reminder": "Daily reminder", "rem.note.title": "Today's candy picture is ready", "rem.note.body": "Gus is already drooling."
+  "set.reminder": "Daily reminder", "rem.note.title": "Today's candy picture is ready", "rem.note.body": "Gus is already drooling.",
+  "a11y.ate": "{c} frog ate {n}. Free pads: {f}", "a11y.empty": "Line {n}, empty", "a11y.chained": "chained", "a11y.asleep": "asleep, {n} more hops to wake up", "a11y.friends": "best friends, hops together with its neighbor", "a11y.snail": "snail"
 }
