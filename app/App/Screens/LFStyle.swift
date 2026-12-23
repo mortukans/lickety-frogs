@@ -190,6 +190,8 @@ struct LFButtonStyle: ButtonStyle {
             )
             .offset(y: down ? size.lip - 1 : 0)
             .background(shape.fill(tone.lip).offset(y: size.lip))
+            // One shadow for the whole button. Without this every dark copy of the outlined text casts its own.
+            .compositingGroup()
             .shadow(color: Color(lfHex: 0x05142D, alpha: 0.3), radius: 8, y: 8)
             .padding(.bottom, size.lip)
             .scaleEffect(down ? 0.985 : 1)
