@@ -21,7 +21,7 @@ struct LFPaywallView: View {
         _plan = State(initialValue: plan == "month" ? "month" : "year")
     }
 
-    private var preview: Bool { return app.launch.isPreview }
+    private var preview: Bool { return app.launch.isPreview && !app.launch.isOffline }
     private var yearPrice: String? { return money.displayPrice(.passYearly) }
     private var monthPrice: String? { return money.displayPrice(.passMonthly) }
     private var foreverPrice: String? { return money.displayPrice(.removeAds) }
@@ -75,7 +75,8 @@ struct LFPaywallView: View {
                         plans
                             .padding(.top, 12)
 
-                        Text(terms)
+                        // No price yet: no half sentence about it, the line below says why.
+                        Text(price(for: plan) == nil ? "" : terms)
                             .font(LF.body(13, 600))
                             .foregroundStyle(Color(lfHex: 0xE3D8FF))
                             .multilineTextAlignment(.center)
@@ -110,6 +111,7 @@ struct LFPaywallView: View {
                         .lfButton(.yellow, .normal, wide: true)
                         .frame(maxWidth: 360)
                         .disabled(price(for: plan) == nil || isBusy || store.isPurchasing)
+                        .opacity(price(for: plan) == nil ? 0.5 : 1)
                         .accessibilityIdentifier("button.subscribe")
 
                         if !money.hasRemoveAds, let forever = foreverPrice {

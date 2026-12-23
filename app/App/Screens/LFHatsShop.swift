@@ -128,7 +128,7 @@ struct LFShopView: View {
     ]
 
     var body: some View {
-        let preview = app.launch.isPreview
+        let preview = app.launch.isPreview && !app.launch.isOffline
         let amounts = packs.map { money.coinAmount($0.0) }
         LFSheetScreen(title: L("shop.title"), screenID: "screen.shop") {
             LFCoinPill(coins: economy.coins)
