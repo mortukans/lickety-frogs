@@ -4,14 +4,13 @@ import SwiftUI
 struct LFRootView: View {
     @ObservedObject var app: LFApp
     @Environment(\.scenePhase) private var scenePhase
-    @State private var routed = false
 
     var body: some View {
         ZStack {
             LF.pondBlue.ignoresSafeArea()
             switch app.route {
             case .splash:
-                LFSplashView()
+                Color.clear   // LFBootView shows the splash over this
             case .tabs:
                 LFTabsView()
             case .play(let run):
@@ -39,11 +38,6 @@ struct LFRootView: View {
         .environmentObject(app.services.consent)
         .environmentObject(app.services.save)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .onAppear {
-            guard !routed else { return }
-            routed = true
-            _ = app.routeForLaunch()
-        }
         .task {
             await app.services.start()
             app.money.start()
@@ -94,8 +88,8 @@ struct LFBackground: View {
 
 // MARK: - Splash
 
+/// Only the picture. LFBoot decides how long it stays, so it can stand there before anything is loaded (R01-06).
 struct LFSplashView: View {
-    @EnvironmentObject private var app: LFApp
     @State private var filled = false
     @State private var breathe = false
 
@@ -142,14 +136,9 @@ struct LFSplashView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.splash")
-        .task {
-            withAnimation(.easeOut(duration: 1.5)) { filled = true }
+        .onAppear {
+            withAnimation(.easeOut(duration: LFBoot.shortest)) { filled = true }
             withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { breathe = true }
-            // 1.7 s at most, never an ad here.
-            try? await Task.sleep(nanoseconds: 1_700_000_000)
-            if Task.isCancelled || app.launch.screen == "splash" { return }
-            guard case .splash = app.route else { return }
-            app.splashFinished()
         }
     }
 }

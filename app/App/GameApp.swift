@@ -4,12 +4,50 @@ import SwiftUI
 /// Launch arguments: docs/LAUNCH-ARGS.md.
 @main
 struct GameApp: App {
-    @StateObject private var services: GameServices
-    @StateObject private var money: MoneyFlow
-    @StateObject private var app: LFApp
+    @StateObject private var boot = LFBoot()
 
-    init() {
+    var body: some Scene {
+        WindowGroup {
+            LFBootView(boot: boot)
+                .preferredColorScheme(.light)
+                .statusBarHidden()
+        }
+    }
+}
+
+/// Reads the big files away from the main thread while the splash is already on screen, then builds the app (R01-06).
+@MainActor
+final class LFBoot: ObservableObject {
+    /// The splash stays at least this long, and never longer than loading takes.
+    static let shortest = 1.2
+
+    @Published private(set) var app: LFApp?
+    @Published private(set) var showsSplash = true
+    private var isRunning = false
+
+    func run() async {
+        guard !isRunning else { return }
+        isRunning = true
+        let began = Date()
         let launch = LFLaunch.current
+        let (levels, pictures) = await Task.detached(priority: .userInitiated) { LFBoot.readFiles() }.value
+        let services = GameServices(mode: launch.isPreview ? .preview : .live, gameSounds: SoundName.lickety)
+        let money = MoneyFlow(services: services, levels: levels, pictures: pictures)
+        let app = LFApp(services: services, money: money, levels: levels, pictures: pictures, launch: launch) { session, isPaused, onPause in
+            AnyView(FrogBoard(session: session, isPaused: isPaused, levels: levels, pictures: pictures, onPause: onPause))
+        }
+        let isRouted = app.routeForLaunch()
+        self.app = app
+        if launch.screen == "splash" { return }   // stays, for screenshots
+        if !isRouted {
+            let left = LFBoot.shortest - Date().timeIntervalSince(began)
+            if left > 0, !launch.skipSplash { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
+            app.splashFinished()
+        }
+        withAnimation(.easeOut(duration: 0.2)) { showsSplash = false }
+    }
+
+    nonisolated private static func readFiles() -> ([FrogLevel], [Picture]) {
         var levels: [FrogLevel] = []
         do {
             levels = try LevelStore<FrogLevel>().levels
@@ -23,22 +61,25 @@ struct GameApp: App {
         } else {
             assertionFailure("pictures.txt is missing")
         }
-        let services = GameServices(mode: launch.isPreview ? .preview : .live, gameSounds: SoundName.lickety)
-        let allLevels = levels
-        let allPictures = pictures
-        let money = MoneyFlow(services: services, levels: allLevels, pictures: allPictures)
-        _services = StateObject(wrappedValue: services)
-        _money = StateObject(wrappedValue: money)
-        _app = StateObject(wrappedValue: LFApp(services: services, money: money, levels: allLevels, pictures: allPictures, launch: launch) { session, isPaused, onPause in
-            AnyView(FrogBoard(session: session, isPaused: isPaused, levels: allLevels, pictures: allPictures, onPause: onPause))
-        })
+        return (levels, pictures)
     }
+}
 
-    var body: some Scene {
-        WindowGroup {
-            LFRootView(app: app)
-                .preferredColorScheme(.light)
-                .statusBarHidden()
+struct LFBootView: View {
+    @ObservedObject var boot: LFBoot
+
+    var body: some View {
+        ZStack {
+            LF.pondBlue.ignoresSafeArea()
+            if let app = boot.app {
+                LFRootView(app: app)
+            }
+            if boot.showsSplash {
+                LFSplashView()
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
         }
+        .task { await boot.run() }
     }
 }
