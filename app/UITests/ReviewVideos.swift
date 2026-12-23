@@ -164,21 +164,21 @@ final class ReviewVideos: XCTestCase {
         go("button.gus"); go("button.coins"); go("tab.pond")
         go("button.settings")
         for id in ["toggle.sound", "toggle.music", "toggle.haptics", "toggle.bold", "toggle.calm"] { go(id, 0.6) }
-        go("button.privacy", 2.5); go("button.restore", 2.5); UITestKit.shot("state-menu-after-restore", in: self)
+        go("button.privacy", 2.5); go("button.restore", 1); Review.cancelAppleWindow(app, shot: "state-settings-restore", in: self)
         go("button.support", 3)
         Review.fact("after Support the app state is \(app.state.rawValue) (4 = in front)"); UITestKit.shot("state-menu-support", in: self); app.activate()
         go("button.terms", 3); UITestKit.shot("state-menu-terms", in: self); app.activate(); Thread.sleep(forTimeInterval: 1)
         go("button.close")
         go("button.daily"); go("button.close"); go("button.rain"); go("button.close"); go("button.noads", 1.8)
-        go("plan.month"); go("plan.year"); go("button.subscribe", 2); go("button.restore", 2.5); go("button.close")
+        go("plan.month"); go("plan.year"); go("button.subscribe", 1); Review.cancelAppleWindow(app, shot: "state-paywall-subscribe", in: self); go("button.restore", 1); Review.cancelAppleWindow(app, shot: "state-paywall-restore", in: self); go("button.close")
         go("tab.map"); app.swipeUp(); app.swipeDown(); Thread.sleep(forTimeInterval: 1)
         go("tab.gallery"); for w in [2, 6, 1] { go("gallery.world.\(w)", 0.8) }
         go("gallery.pic.1", 1.5); go("button.replay", 2.5); go("button.pause"); go("button.resume"); go("button.pause"); go("button.restart", 2); go("button.pause"); go("button.leave")
         go("tab.hats"); go("hat.flower.buy"); go("hat.party.try", 3)
         if Review.ids(app).contains("screen.play") { go("button.pause"); go("button.leave") }
         go("tab.hats"); go("hat.crown.pass", 1.8); go("button.close")
-        go("tab.shop"); go("button.pass", 1.8); go("button.close"); go("shop.pack.1", 2); app.swipeUp(); Thread.sleep(forTimeInterval: 0.6)
-        go("shop.free", 3); go("shop.boosterbox", 1.5); go("shop.removeads", 2); go("tab.pond")
+        go("tab.shop"); go("button.pass", 1.8); go("button.close"); go("shop.pack.1", 1); Review.cancelAppleWindow(app, shot: "state-shop-buy", in: self); app.swipeUp(); Thread.sleep(forTimeInterval: 0.6)
+        go("shop.free", 3); go("shop.boosterbox", 1.5); go("shop.removeads", 1); Review.cancelAppleWindow(app, shot: "state-shop-removeads", in: self); go("tab.pond")
         Review.stopRecording()
     }
 

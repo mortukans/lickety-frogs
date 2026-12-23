@@ -96,6 +96,12 @@ final class ReviewShots: XCTestCase {
         }
     }
 
+    /// Again on a clean simulator: in the first run Apple's sign-in window covered these.
+    func testStarsAndSettings() {
+        for stars in 1...2 { open(["-screen", "win", "-level", "27", "-stars", "\(stars)"], "screen.win", "state-win-\(stars)-star").terminate() }
+        open(["-screen", "settings"], "screen.settings", "state-settings").terminate()
+    }
+
     func testStatesPlay() {
         // Tongues in the air: several frogs at work at once.
         var app = UITestKit.launch(["-screen", "play", "-level", "52", "-nointro"])

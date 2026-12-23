@@ -1,5 +1,2 @@
-shots-b iPhone-16e ReviewShots/testTourB ReviewShots/testLevelsB
-levels-a iPhone-16e ReviewShots/testLevelsA
-key-375 iPhone-SE-3rd-generation ReviewShots/testKeyScreens
-key-440 iPhone-17-Pro-Max ReviewShots/testKeyScreens
-video-03-04 iPhone-16e ReviewVideos/testNewRules ReviewVideos/testHardLevel
+stars iPhone-16e ReviewShots/testStarsAndSettings
+video-07 iPhone-16e ReviewVideos/testAllMenus

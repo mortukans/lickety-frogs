@@ -150,6 +150,20 @@ enum Review {
         return closed
     }
 
+    /// Restore and Subscribe open Apple's sign-in window in a simulator without an account. Take a picture and cancel it.
+    static func cancelAppleWindow(_ app: XCUIApplication, shot: String, in test: XCTestCase) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for host in [springboard, app] {
+            let cancel = host.buttons["Cancel"].firstMatch
+            if cancel.waitForExistence(timeout: 3) {
+                note("Apple window: cancelled"); UITestKit.shot(shot, in: test); cancel.tap(); Thread.sleep(forTimeInterval: 1.5)
+                UITestKit.shot(shot + "-after-cancel", in: test)
+                return
+            }
+        }
+        fact("\(shot): no Apple window")
+    }
+
     // MARK: Ads and system questions (live mode, Google test ads)
 
     private static let closeLabels = ["Close Advertisement", "Close Ad", "Close ad", "Close", "Dismiss", "Skip Ad", "Skip", "Close Interstitial", "Close button"]
