@@ -385,12 +385,17 @@ struct LFFinaleCard: View {
     var body: some View {
         let stars = save.data.stars.filter { $0.key >= 1 && $0.key <= app.levelCount }.values.reduce(0, +)
         LFPopup(sound: nil) {
-            LFCard(title: L("end.title"), tone: .purple, close: { app.sheet = nil }) {
+            LFCard(title: L("end.ribbon"), tone: .purple, close: { app.sheet = nil }) {
                 HStack(alignment: .bottom, spacing: -14) {
                     Image("gus_jump").resizable().scaledToFit().frame(width: 170)
                     Image("trophy").resizable().scaledToFit().frame(width: 96)
                 }
                 .accessibilityHidden(true)
+                // The long sentence stands in the card: in the ribbon it ran under the close button.
+                Text(L("end.title"))
+                    .font(LF.body(24, 800))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
                 Text(L("end.body"))
                     .font(LF.body(18, 600))
                     .fixedSize(horizontal: false, vertical: true)

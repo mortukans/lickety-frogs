@@ -793,6 +793,17 @@
         }
       }
     },
+    "end.ribbon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All eaten!"
+          }
+        }
+      }
+    },
     "end.stars": {
       "extractionState": "manual",
       "localizations": {
