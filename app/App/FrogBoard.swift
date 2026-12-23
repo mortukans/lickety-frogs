@@ -89,6 +89,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         scene.numberFontName = FontRegistry.postScriptName(file: "baloo-2-800")
         startProgress = services.save.data.highestLevelFinished + 1
         applyPrefs()
+        defer { scene.ambientWorld = world }
         switch session.mode {
         case .journey:
             var number = session.level

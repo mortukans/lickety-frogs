@@ -77,6 +77,9 @@ final class FrogScene: SKScene {
     var isHeld = false
     private var drawnFrames = 0
     private let backdrop = SKSpriteNode(texture: nil)
+    private let ambient = Ambient()
+    /// World 1 to 6: which small things float over the pond.
+    var ambientWorld = 0 { didSet { ambient.set(world: ambientWorld) } }
     /// The hat the frogs on pads wear ("" = none): `hat_<id>` from the asset catalog, as `opt.hat` in play.js.
     var hatName = ""
     /// Tutorial: only this line reacts.
@@ -166,6 +169,7 @@ final class FrogScene: SKScene {
             backdrop.zPosition = -1000
             addChild(backdrop)
         }
+        if ambient.root.parent == nil { addChild(ambient.root) }
         view.ignoresSiblingOrder = true
         view.preferredFramesPerSecond = 120
         if world.parent == nil { addChild(world) }
@@ -810,6 +814,7 @@ final class FrogScene: SKScene {
     private func step(_ dt: CGFloat) {
         now += dt
         let n = now
+        ambient.update(time: n, size: size, isCalm: isCalm)
 
         // Hops and pads.
         for i in 0..<FrogEngine.maxPads {
