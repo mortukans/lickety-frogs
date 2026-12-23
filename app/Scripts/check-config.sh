@@ -32,6 +32,10 @@ if [ "$force" != "0" ]; then
     echo "error: ForceTestAds is on. Set it to false, or set ALLOW_TEST_ADS=YES for a TestFlight build."; status=1
   fi
 fi
+# R01-13: the two switches belong together. Real ads with ALLOW_TEST_ADS still on would let every other finding pass.
+if [ "$force" = "0" ] && [ "$ALLOW_TEST_ADS" = "YES" ]; then
+  echo "error: ForceTestAds is off but ALLOW_TEST_ADS is still YES. Set it to NO in project.yml for the App Store build."; status=1
+fi
 if values "$config" | grep -q "3940256099942544"; then
   problem "a Google test ID is in Config.plist"
 fi
