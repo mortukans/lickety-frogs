@@ -284,7 +284,6 @@ struct LFRainStartCard: View {
 /// Shows a gift that MoneyFlow already paid. "Double it" pays the coins once more after a rewarded ad.
 struct LFGiftCard: View {
     @EnvironmentObject private var app: LFApp
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let gift: LFGift
     @State private var isBusy = false
     @State private var bob = false
@@ -352,7 +351,7 @@ struct LFGiftCard: View {
         .accessibilityIdentifier("screen.gift")
         .onAppear {
             app.services.audio.play(.win)
-            if !reduceMotion {
+            if !app.isCalm {
                 withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { bob = true }
             }
         }

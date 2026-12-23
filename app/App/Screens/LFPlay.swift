@@ -663,7 +663,6 @@ private struct LFCoachBubble: View {
 
 private struct LFWinView: View {
     @EnvironmentObject private var app: LFApp
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let end: LFEnd
     let level: FrogLevel?
     let mode: GameMode
@@ -716,7 +715,7 @@ private struct LFWinView: View {
                                 Image("star_empty").resizable().scaledToFit()
                                 if index <= end.stars {
                                     Image("star").resizable().scaledToFit()
-                                        .scaleEffect(appeared ? 1 : 2.4)
+                                        .scaleEffect(appeared || app.isCalm ? 1 : 2.4)
                                         .opacity(appeared ? 1 : 0)
                                         .animation(.spring(response: 0.5, dampingFraction: 0.6).delay(0.35 + Double(index) * 0.22), value: appeared)
                                 }
@@ -777,7 +776,7 @@ private struct LFWinView: View {
         .accessibilityIdentifier("screen.win")
         .onAppear {
             appeared = true
-            if !reduceMotion && !app.launch.isPreview {
+            if !app.isCalm && !app.launch.isPreview {
                 withAnimation(.linear(duration: 40).repeatForever(autoreverses: false)) { spin = true }
             }
             for index in 1...max(1, end.stars) where index <= end.stars {
@@ -794,6 +793,7 @@ private struct LFWinView: View {
 // MARK: - New booster (screen 27)
 
 struct LFUnlockCard: View {
+    @EnvironmentObject private var app: LFApp
     let kind: String
     let pieces: Int
     let done: () -> Void
@@ -818,6 +818,7 @@ struct LFUnlockCard: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.unlock")
         .onAppear {
+            guard !app.isCalm else { return }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { bob = true }
         }
     }

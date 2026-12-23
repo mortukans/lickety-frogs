@@ -127,6 +127,11 @@ final class LFApp: ObservableObject {
         return !data.tutorialDone && data.highestLevelFinished == 0
     }
 
+    /// The phone's Reduce Motion or the game's own switch: no turning, bobbing or popping (R01 B-040).
+    var isCalm: Bool {
+        return UIAccessibility.isReduceMotionEnabled || LFPrefs.read(services.save).calmMotion
+    }
+
     // MARK: Moves
 
     func splashFinished() {
