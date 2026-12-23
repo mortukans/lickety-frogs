@@ -30,7 +30,8 @@ while read -r NAME DEVICE TESTS <&3; do
   xcrun simctl spawn "$U" log stream --level default --style compact --predicate 'process == "LicketyFrogs" AND messageType >= 16' > "$O/logs/console-errors.log" 2>&1 & L2=$!
   bash ../tools/capture/recorder.sh "$U" "$O/shots" "$O/video" & R=$!
   PIDS=("$L1" "$L2" "$R")
-  ONLY=(); for T in $TESTS; do ONLY+=("-only-testing:LicketyFrogsUITests/$T"); done
+  # "-" = the unit tests, otherwise a list of UI tests.
+  ONLY=(); for T in $TESTS; do [ "$T" = "-" ] && ONLY+=("-only-testing:LicketyFrogsTests") || ONLY+=("-only-testing:LicketyFrogsUITests/$T"); done
   echo "== part $NAME $(date)"
   TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
