@@ -447,8 +447,7 @@ struct LFPlayView: View {
         case .won(let stars, _):
             await finishWin(stars: stars)
         case .failed:
-            services.audio.play(.fail)
-            services.haptics.mistake()
+            // The play field has played the fail sound and the "stuck" vibration already.
             // The play field has already waited 1.1 s (FrogTiming.stuckToFail).
             if let offer = money.rescueOffer(session: session, padCount: PlayOutcome.last?.padCount) {
                 rescueOffer = offer

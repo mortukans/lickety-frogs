@@ -417,6 +417,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     func sceneDidFail(_ stats: PlayStats, share: Double, left: Int) {
+        sound?.play(.fail)   // here, so that it lowers the music (R01 B-050)
         PlayOutcome.last = PlayOutcome(level: session.level, mode: session.mode, stars: 0, stats: stats,
                                        share: share, candiesLeft: left, padCount: scene.state.padCount,
                                        waves: rain?.waveCount ?? 1)

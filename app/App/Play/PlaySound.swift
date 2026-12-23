@@ -4,7 +4,7 @@ import UIKit
 /// Sound events of the play field (sound table of GAME-DESIGN.md section 8, mix levels from 09_AUDIO/sounds.json).
 enum PlaySound {
     case hop, splash, splashSoft, tongueFlick, tongueBack, candyPop(run: Int), iceCrack, burp, ribbit, ribbitLow
-    case coin, unlock, combo(Int), hint, win
+    case coin, unlock, combo(Int), hint, win, fail
 }
 
 enum PlayHaptic {
@@ -55,7 +55,7 @@ final class PlaySoundPlayer {
         case .splash: fire("splash", 0.70 * factor, gap: 0.04)
         case .splashSoft: fire("splash", 0.70 * 0.45 * factor, gap: 0.04)
         case .tongueFlick: fire("tongue_flick", 0.55 * factor, gap: 0.05)
-        case .tongueBack: fire("tongue_flick", 0.55 * 0.5 * factor, gap: 0.05)
+        case .tongueBack: fire("tongue_flick", 0.55 * 0.5 * factor, gap: 0.05, rate: 0.8)
         case .candyPop(let run):
             // audio.js: the pitch rises with the run; the five files are the five steps.
             let step = min(5, 1 + Int(Double(min(1.1, Double(run) * 0.022)) / 0.21))
@@ -65,7 +65,7 @@ final class PlaySoundPlayer {
         case .iceCrack: fire("ice_crack", 0.70 * factor)
         case .burp: fire("burp", 0.65 * factor)
         case .ribbit: fire("ribbit", 0.65 * factor)
-        case .ribbitLow: fire("ribbit", 0.65 * 0.8 * factor)
+        case .ribbitLow: fire("ribbit", 0.65 * 0.8 * factor, rate: 0.74)
         case .coin: fire("coin", 0.70 * factor, gap: 0.06)
         case .unlock: fire("unlock", 0.75 * factor, variants: false)
         case .combo(let step): fire("combo\(min(5, max(1, step)))", 0.70 * factor, variants: false)
@@ -73,11 +73,15 @@ final class PlaySoundPlayer {
         case .win:
             fire("win", 0.85 * factor, variants: false)
             duck(0.4, seconds: 2.1)
+        case .fail:
+            fire("fail", 0.85 * factor, variants: false)
+            duck(0.4, seconds: 2.1)
         }
     }
 
     @discardableResult
-    private func fire(_ name: String, _ volume: Float, gap: TimeInterval = 0, key: String? = nil, variants: Bool = true) -> Bool {
+    private func fire(_ name: String, _ volume: Float, gap: TimeInterval = 0, key: String? = nil, variants: Bool = true,
+                      rate: Float = 1) -> Bool {
         guard let audio = audio else { return false }
         let now = ProcessInfo.processInfo.systemUptime
         let gapKey = key ?? name
@@ -91,7 +95,7 @@ final class PlaySoundPlayer {
             lastVariant[name] = index
             file = "\(name)_\(index)"
         }
-        audio.play(SoundName(file), volume: volume)
+        audio.play(SoundName(file), volume: volume, rate: rate)
         return true
     }
 
