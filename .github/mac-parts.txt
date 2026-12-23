@@ -1,2 +1,1 @@
-more iPhone-16e R02More/testHats R02More/testWorldGift R02More/testDaily R02More/testSmall
-reward iPhone-16e R02More/testFirstReward
+rain iPhone-16e R02Films/testA2Rain

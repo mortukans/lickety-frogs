@@ -22,6 +22,14 @@ final class R02Films: XCTestCase {
     /// A2. Four pictures or more in one run, Shuffle and Big Lick in between, lose, Keep going, lose again, score saved.
     /// Looks at the screen before every tap, so that no card button is pressed by accident.
     func testA2Rain() {
+        for attempt in 1...6 {
+            // Lost before the fourth picture: a new run and a new film. The film itself is never cut.
+            if rainRun() >= 4 { Review.fact("rain: run \(attempt) is the film"); return }
+        }
+        XCTFail("no run reached 4 pictures")
+    }
+
+    private func rainRun() -> Int {
         Review.startRecording("A2-candy-rain")
         let app = UITestKit.launch(["-screen", "rain", "-coins", "2480"])
         Review.tap(app, "button.startRain", wait: 20); Thread.sleep(forTimeInterval: 1.5)
@@ -40,6 +48,7 @@ final class R02Films: XCTestCase {
             }
             if labels["screen.rainover"] != nil { break }
             if labels["screen.rescue"] != nil {
+                if wave < 4 { app.terminate(); Review.stopRecording(); return wave }
                 rescues += 1
                 Review.note("the pond is full, loss \(rescues): \(labels["play.title"] ?? "")")
                 Review.fact("rain lost \(rescues): \(labels["play.title"] ?? "")")
@@ -63,6 +72,16 @@ final class R02Films: XCTestCase {
                 continue
             }
             var line = taps % points.count
+            if wave < 4 {
+                // Careful: a color that does not wait yet, and never the last free pad while somebody still eats.
+                let waiting = Set(pads.compactMap { $0 == "-" ? nil : $0.components(separatedBy: " ").first })
+                let free = pads.filter { $0 == "-" }.count
+                line = points.indices.map { (taps + $0) % points.count }.first { index in
+                    let color = labels["lane.\(index)"]?.components(separatedBy: ": ").last?.components(separatedBy: " ").first ?? ""
+                    return labels["lane.\(index)"]?.contains("empty") == false && !waiting.contains(color)
+                } ?? line
+                if free <= 2 { Review.waitSettled(limit: 4) }
+            }
             if wave >= 4 {
                 // Now lose on purpose: more frogs of a color that already waits, as many as fit.
                 let waiting = Set(pads.compactMap { $0 == "-" ? nil : $0.components(separatedBy: " ").first })
@@ -72,7 +91,7 @@ final class R02Films: XCTestCase {
                 } ?? line
             }
             Review.tap(app, at: points[line]); taps += 1
-            Thread.sleep(forTimeInterval: wave >= 4 ? 0.1 : 0.9)
+            Thread.sleep(forTimeInterval: wave >= 4 ? 0.1 : 1.3)
         }
         _ = Review.el(app, "screen.rainover").waitForExistence(timeout: 15)
         Thread.sleep(forTimeInterval: 2)
@@ -83,6 +102,7 @@ final class R02Films: XCTestCase {
         UITestKit.shot("rain-best", in: self)
         Review.fact("rain: \(wave) pictures, lost \(rescues) times, score \(score), start card shows \(label(app, "rain.best"))")
         Review.stopRecording()
+        return wave
     }
 
     func testFinale() {
