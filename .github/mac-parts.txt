@@ -1,4 +1,5 @@
-live-01-02 iPhone-16e ReviewVideos/testFirstStartAndAds
-video-05-06-07 iPhone-16e ReviewVideos/testFailAndRevive ReviewVideos/testModes ReviewVideos/testAllMenus
-video-08-proofs iPhone-16e ReviewVideos/testStress ReviewVideos/testProofs
-adlog iPhone-16e ReviewVideos/testAdLog
+shots-b iPhone-16e ReviewShots/testTourB ReviewShots/testLevelsB
+levels-a iPhone-16e ReviewShots/testLevelsA
+key-375 iPhone-SE-3rd-generation ReviewShots/testKeyScreens
+key-440 iPhone-17-Pro-Max ReviewShots/testKeyScreens
+video-03-04 iPhone-16e ReviewVideos/testNewRules ReviewVideos/testHardLevel
