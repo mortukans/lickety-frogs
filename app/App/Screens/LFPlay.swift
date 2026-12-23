@@ -473,11 +473,12 @@ struct LFPlayView: View {
             }
             if session.level >= 3 { save.update { $0.tutorialDone = true } }
         }
-        // 0.85 s confetti (play), then MoneyFlow: coins, gifts, the ad if allowed, consent; then the result.
-        try? await Task.sleep(nanoseconds: 850_000_000)
+        // Coins, gifts and progress are saved at once. Then 0.85 s confetti (play), the ad if allowed, consent, the result.
         let end: LevelEnd = mode == .daily ? .dailyWon(stars: stars, goldCandies: gold)
             : .journeyWon(level: session.level, stars: stars, goldCandies: gold)
-        let input = await money.levelEnded(end, playedDay: mode == .daily ? Int(session.seed) : nil)
+        let paid = money.payEnd(end, playedDay: mode == .daily ? Int(session.seed) : nil)
+        try? await Task.sleep(nanoseconds: 850_000_000)
+        let input = await money.showEnd(paid)
         result = input
         shownCoins = input.coins
         let shown = LFEnd(didWin: true, stars: stars, coins: input.coins, score: 0, canDouble: input.canDoubleCoins)
@@ -527,6 +528,8 @@ struct LFPlayView: View {
     }
 
     private func rescueWithCoins() {
+        // A second tap while the card fades out: already paid, no "Not enough coins" (R01 B-046).
+        guard overlay == .rescue else { return }
         app.tapFeedback()
         if money.rescueWithCoins(session: session, padCount: PlayOutcome.last?.padCount) {
             overlay = .none
