@@ -32,28 +32,104 @@ struct SoundName: Hashable {
     ]
 }
 
-/// Sounds and music. The "ambient" session respects the silent switch and lets the player's own music go on.
-@MainActor
-final class AudioManager {
+/// The players and the audio session. Everything in here runs on one serial queue, never on the main thread:
+/// starting an AVAudioPlayer can block for some milliseconds, and iOS warns about it (R01 B-060).
+private final class AudioPlayers: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "game.audio", qos: .userInitiated)
     private let voicesPerSound = 4
-    private let extensions = ["m4a", "caf", "wav", "mp3"]
+    /// A sound that had to wait longer (files still loading) would come too late: leave it out.
+    private let longestWait: UInt64 = 200_000_000
 
     private var pools: [SoundName: [AVAudioPlayer]] = [:]
     private var nextVoice: [SoundName: Int] = [:]
     private var music: AVAudioPlayer?
+
+    func load(sounds: [(SoundName, URL)], music musicURL: URL?, musicVolume: Float) {
+        queue.async { [self] in
+            activateSession()
+            if let url = musicURL {
+                music = try? AVAudioPlayer(contentsOf: url)
+                music?.numberOfLoops = -1
+                music?.volume = musicVolume
+                music?.prepareToPlay()
+            }
+            for (sound, url) in sounds where pools[sound] == nil {
+                var pool: [AVAudioPlayer] = []
+                for _ in 0..<voicesPerSound {
+                    if let player = try? AVAudioPlayer(contentsOf: url) {
+                        player.enableRate = true
+                        player.prepareToPlay()
+                        pool.append(player)
+                    }
+                }
+                pools[sound] = pool
+            }
+        }
+    }
+
+    func play(_ sound: SoundName, volume: Float, rate: Float) {
+        let asked = DispatchTime.now().uptimeNanoseconds
+        queue.async { [self] in
+            guard DispatchTime.now().uptimeNanoseconds - asked < longestWait else { return }
+            guard let pool = pools[sound], !pool.isEmpty else { return }
+            let index = (nextVoice[sound] ?? 0) % pool.count
+            nextVoice[sound] = index + 1
+            let player = pool[index]
+            player.volume = volume
+            player.rate = rate
+            player.currentTime = 0
+            player.play()
+        }
+    }
+
+    func stopSounds() {
+        queue.async { [self] in
+            pools.values.forEach { pool in pool.forEach { if $0.isPlaying { $0.stop() } } }
+        }
+    }
+
+    func setMusicVolume(_ volume: Float) {
+        queue.async { [self] in music?.volume = volume }
+    }
+
+    /// The music runs when the game wants it and the player has no music of their own.
+    func setMusic(on isWanted: Bool, activate: Bool = false) {
+        queue.async { [self] in
+            if activate { activateSession() }
+            guard let music = music else { return }
+            if isWanted, !AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint {
+                if !music.isPlaying { music.play() }
+            } else {
+                music.pause()
+            }
+        }
+    }
+
+    private func activateSession() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.ambient, mode: .default, options: [])
+        try? session.setActive(true, options: [])
+    }
+}
+
+/// Sounds and music. The "ambient" session respects the silent switch and lets the player's own music go on.
+@MainActor
+final class AudioManager {
+    private let extensions = ["m4a", "caf", "wav", "mp3"]
+    private let players = AudioPlayers()
     private var isMusicOn = true
     private var isSoundOn = true
     private var isSuspended = false
     private var interruptionObserver: NSObjectProtocol?
 
     var musicVolume: Float = 0.45 {
-        didSet { music?.volume = musicVolume }
+        didSet { players.setMusicVolume(musicVolume) }
     }
 
     init() {
         interruptionObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
-            object: AVAudioSession.sharedInstance(),
+            object: nil,
             queue: .main
         ) { [weak self] note in
             let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
@@ -64,82 +140,42 @@ final class AudioManager {
         }
     }
 
-    /// Call once at launch with the game's own sounds added to the common ones.
+    /// Call once at launch with the game's own sounds added to the common ones. Loads in the background.
     func prepare(sounds: [SoundName], musicFile: String? = "music_loop") {
-        activateSession()
-        for sound in SoundName.common + sounds {
-            loadPool(sound)
-        }
-        if let musicFile = musicFile, let url = fileURL(musicFile) {
-            music = try? AVAudioPlayer(contentsOf: url)
-            music?.numberOfLoops = -1
-            music?.volume = musicVolume
-            music?.prepareToPlay()
-        }
+        let files = (SoundName.common + sounds).compactMap { sound in fileURL(sound.file).map { (sound, $0) } }
+        players.load(sounds: files, music: musicFile.flatMap { fileURL($0) }, musicVolume: musicVolume)
         updateMusic()
     }
 
     func apply(musicOn: Bool, soundOn: Bool) {
         isMusicOn = musicOn
         isSoundOn = soundOn
-        if !soundOn {
-            pools.values.forEach { pool in pool.forEach { $0.stop() } }
-        }
+        if !soundOn { players.stopSounds() }
         updateMusic()
     }
 
-    func play(_ sound: SoundName, volume: Float = 1) {
+    /// `rate` changes speed and pitch: 0.74 is a low ribbit.
+    func play(_ sound: SoundName, volume: Float = 1, rate: Float = 1) {
         guard isSoundOn, !isSuspended else { return }
-        guard let pool = pools[sound], !pool.isEmpty else { return }
-        let index = (nextVoice[sound] ?? 0) % pool.count
-        nextVoice[sound] = index + 1
-        let player = pool[index]
-        player.volume = volume
-        player.currentTime = 0
-        player.play()
+        players.play(sound, volume: volume, rate: rate)
     }
 
     /// While an ad is on screen or the app is in the background.
     func suspend() {
         isSuspended = true
-        music?.pause()
-        pools.values.forEach { pool in pool.forEach { $0.stop() } }
+        updateMusic()
+        players.stopSounds()
     }
 
     func resume() {
         isSuspended = false
-        activateSession()
-        updateMusic()
+        players.setMusic(on: isMusicOn, activate: true)
     }
 
     // MARK: Private
 
-    private func activateSession() {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.ambient, mode: .default, options: [])
-        try? session.setActive(true, options: [])
-    }
-
     private func updateMusic() {
-        guard let music = music else { return }
-        let playerHasOwnMusic = AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint
-        if isMusicOn, !isSuspended, !playerHasOwnMusic {
-            if !music.isPlaying { music.play() }
-        } else {
-            music.pause()
-        }
-    }
-
-    private func loadPool(_ sound: SoundName) {
-        guard pools[sound] == nil, let url = fileURL(sound.file) else { return }
-        var pool: [AVAudioPlayer] = []
-        for _ in 0..<voicesPerSound {
-            if let player = try? AVAudioPlayer(contentsOf: url) {
-                player.prepareToPlay()
-                pool.append(player)
-            }
-        }
-        pools[sound] = pool
+        players.setMusic(on: isMusicOn && !isSuspended)
     }
 
     private func fileURL(_ name: String) -> URL? {
