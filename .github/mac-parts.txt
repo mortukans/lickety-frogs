@@ -1,3 +1,2 @@
-video-03-04 iPhone-16e ReviewVideos/testNewRules ReviewVideos/testHardLevel
 live-01-02 iPhone-16e ReviewVideos/testFirstStartAndAds
-adlog iPhone-16e ReviewVideos/testAdLog
+adlog-replay iPhone-16e ReviewVideos/testAdLogReplay

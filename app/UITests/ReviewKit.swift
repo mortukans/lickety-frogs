@@ -170,11 +170,12 @@ enum Review {
 
     /// Waits for the result after a level: closes test ads (never taps inside one) and answers system questions.
     /// Returns the id of the card that came up, or nil.
-    static func waitForResult(_ app: XCUIApplication, limit: TimeInterval = 100, in test: XCTestCase) -> String? {
+    static func waitForResult(_ app: XCUIApplication, limit: TimeInterval = 100, consent: Bool = false, in test: XCTestCase) -> String? {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let results = ["screen.win", "screen.rescue", "screen.lost", "screen.rainover", "screen.reminder", "screen.paywall", "screen.gift"]
         let end = Date().addingTimeInterval(limit)
         var adSeen = false
+        var mayAsk = consent   // Google keeps an invisible copy of its form around, so look for it only when it is due
         while Date() < end {
             if app.state != .runningForeground { note("app left the foreground, coming back"); app.activate() }
             let alert = springboard.alerts.firstMatch
@@ -186,9 +187,9 @@ enum Review {
                 }
             }
             // Google's consent form (EU). Agree in this simulator, otherwise the test ads that must be recorded never load.
-            if let agree = ["Consent", "Accept all", "Agree"].lazy.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists && $0.isHittable }) {
+            if mayAsk, let agree = ["Consent", "Accept all", "Agree"].lazy.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists && $0.frame.minY > 0 && $0.frame.minX >= 0 }) {
                 note("consent form"); UITestKit.shot("live-consent-form", in: test); Thread.sleep(forTimeInterval: 2)
-                agree.tap(); note("consent form answered: \(agree.label)"); Thread.sleep(forTimeInterval: 1.5)
+                agree.tap(); mayAsk = false; note("consent form answered: \(agree.label)"); Thread.sleep(forTimeInterval: 1.5)
             }
             let now = ids(app)
             if let id = results.first(where: { now.contains($0) }) { note(id); return id }

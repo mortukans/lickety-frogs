@@ -9,7 +9,7 @@ final class ReviewVideos: XCTestCase {
     private func solution(_ n: Int) -> String { return ReviewSolutions.levels[n]?.taps ?? "" }
 
     /// Plays one level in a running app and leaves the result card closed. False when something got stuck.
-    private func playLevel(_ app: XCUIApplication, _ n: Int, next: Bool = true) -> Bool {
+    private func playLevel(_ app: XCUIApplication, _ n: Int, next: Bool = true, consent: Bool = false) -> Bool {
         // Really on level n? A result, gift or pass card of the level before may still be up.
         for _ in 0..<8 {
             let now = Review.ids(app)
@@ -25,7 +25,7 @@ final class ReviewVideos: XCTestCase {
         Review.closeIntroCards(app)
         Review.note("level \(n) starts (title: \(Review.el(app, "play.title").label))")
         Review.play(app, solution(n))
-        guard var card = Review.waitForResult(app, in: self) else { return false }
+        guard var card = Review.waitForResult(app, consent: consent, in: self) else { return false }
         if card == "screen.paywall" {
             Thread.sleep(forTimeInterval: 1.5); UITestKit.shot("paywall-by-itself", in: self); Review.tap(app, "button.close"); Thread.sleep(forTimeInterval: 1)
             card = Review.waitForResult(app, in: self) ?? ""
@@ -50,7 +50,7 @@ final class ReviewVideos: XCTestCase {
         app.launch(); Review.note("first start after install")
         _ = Review.el(app, "button.feed").waitForExistence(timeout: 25)
         Thread.sleep(forTimeInterval: 1.5)
-        for n in 1...3 where !playLevel(app, n, next: n < 3) { break }
+        for n in 1...3 where !playLevel(app, n, next: n < 3, consent: n == 3) { break }
         Review.stopRecording()
         Review.startRecording("02-ads-levels-4-to-8")
         if Review.ids(app).contains("button.next") { Review.tap(app, "button.next") }
@@ -277,6 +277,13 @@ final class ReviewVideos: XCTestCase {
         Thread.sleep(forTimeInterval: 1.5)
         Review.fact("adlog REPLAY of level 2 starts at \(ISO8601DateFormatter().string(from: Date()))")
         Review.fact("adlog replay level 2: \(playLevel(app, 2, next: false))")
+    }
+
+    /// Ad log, second part: a player who has finished level 20 replays level 2.
+    func testAdLogReplay() {
+        let app = UITestKit.launch(["-screen", "gallery", "-level", "21"])
+        Review.tap(app, "gallery.pic.2", wait: 20); Review.tap(app, "button.replay")
+        Review.fact("adlog replay of level 2 after level 20: \(playLevel(app, 2, next: false) ? "won" : "NOT finished")")
     }
 
     /// The recorder script samples memory and CPU; frames are counted later from these recordings.
