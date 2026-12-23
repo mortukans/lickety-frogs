@@ -23,6 +23,7 @@ final class LFBoot: ObservableObject {
 
     @Published private(set) var app: LFApp?
     @Published private(set) var showsSplash = true
+    @Published private(set) var isSplashFading = false
     private var isRunning = false
 
     func run() async {
@@ -48,7 +49,9 @@ final class LFBoot: ObservableObject {
             if left > 0, !launch.skipSplash { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
             app.splashFinished()
         }
-        withAnimation(.easeOut(duration: 0.2)) { showsSplash = false }
+        isSplashFading = true
+        try? await Task.sleep(nanoseconds: 220_000_000)
+        showsSplash = false
     }
 
     nonisolated private static func readFiles() -> ([FrogLevel], [Picture]) {
@@ -79,8 +82,13 @@ struct LFBootView: View {
                 LFRootView(app: app)
             }
             if boot.showsSplash {
+                // Fades by its own opacity and is then taken away without a transition: a removal transition can
+                // hang for good while something inside repeats forever (Gus breathes).
                 LFSplashView()
-                    .transition(.opacity)
+                    .opacity(boot.isSplashFading ? 0 : 1)
+                    .animation(.easeOut(duration: 0.2), value: boot.isSplashFading)
+                    .allowsHitTesting(!boot.isSplashFading)
+                    .transition(.identity)
                     .zIndex(1)
             }
         }

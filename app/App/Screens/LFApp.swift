@@ -252,6 +252,8 @@ final class LFApp: ObservableObject {
         let save = services.save
         let wanted = launch.level
         let screen = launch.screen ?? ""
+        var finishedLessons: [Int] = []
+        defer { LFPrefs.change(save) { $0.coachDone = finishedLessons } }
         save.update { data in
             if let coins = launch.coins { data.coins = coins } else if !screen.isEmpty { data.coins = 2480 }
             if !screen.isEmpty, !["splash", "onboarding", "tutorial1", "tutorial2", "tutorial3"].contains(screen) {
@@ -268,6 +270,7 @@ final class LFApp: ObservableObject {
                 data.highestLevelFinished = 27
                 for done in 1...27 { data.stars[done] = done % 7 == 3 ? 2 : 3 }
             }
+            for done in 1...3 where data.highestLevelFinished >= done { finishedLessons.append(done) }
             if screen == "daily" {
                 // A live 4-day streak: yesterday was solved.
                 data.dailyStreak = 4
