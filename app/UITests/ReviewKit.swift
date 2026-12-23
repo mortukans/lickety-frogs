@@ -171,6 +171,11 @@ enum Review {
                     alert.buttons[name].tap(); note("answered: \(name)"); break
                 }
             }
+            // Google's consent form (EU). Agree in this simulator, otherwise the test ads that must be recorded never load.
+            if let agree = ["Consent", "Accept all", "Agree"].lazy.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists }) {
+                note("consent form"); UITestKit.shot("live-consent-form", in: test); Thread.sleep(forTimeInterval: 2)
+                agree.tap(); note("consent form answered: \(agree.label)"); Thread.sleep(forTimeInterval: 1.5)
+            }
             let now = ids(app)
             if let id = results.first(where: { now.contains($0) }) { note(id); return id }
             if !now.contains("screen.play"), !now.contains("screen.rainplay") || adSeen || now.isEmpty {
@@ -178,6 +183,12 @@ enum Review {
                 if let button = closeLabels.lazy.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists && $0.isHittable }) {
                     button.tap(); note("ad closed")
                 }
+            }
+            // An ad whose close button has no name: try the two top corners, where Google puts it.
+            let late = limit - end.timeIntervalSinceNow
+            if limit > 60, late > 40, Int(late) % 9 == 0 {
+                let size = app.windows.firstMatch.frame.size
+                tap(app, at: CGPoint(x: Int(late) % 2 == 0 ? size.width - 28 : 28, y: 62)); note("tried a top corner to close the ad")
             }
             Thread.sleep(forTimeInterval: 0.6)
         }

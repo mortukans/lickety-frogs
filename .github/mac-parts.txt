@@ -1,1 +1,4 @@
-smoke iPhone-16e ReviewVideos/testSmoke
+live-01-02 iPhone-16e ReviewVideos/testFirstStartAndAds
+video-05-06-07 iPhone-16e ReviewVideos/testFailAndRevive ReviewVideos/testModes ReviewVideos/testAllMenus
+video-08-proofs iPhone-16e ReviewVideos/testStress ReviewVideos/testProofs
+adlog iPhone-16e ReviewVideos/testAdLog
