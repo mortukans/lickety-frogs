@@ -1,5 +1,4 @@
 import XCTest
-@testable import LicketyFrogs
 
 /// One test for each R01 fix that can be checked without a screen.
 @MainActor

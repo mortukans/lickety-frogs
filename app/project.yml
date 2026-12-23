@@ -142,6 +142,9 @@ targets:
       - path: App/PictureGenerator.swift
       - path: App/FrogLevel.swift
       - path: App/FrogRules.swift
+      - path: App/FrogTiming.swift         # R01FixTests: springs
+      - path: App/Screens/LFPrefs.swift    # R01FixTests: the crown needs the pass
+      - path: App/Screens/LFStrings.swift
       - path: App/Modes                    # money: Candy Rain + Daily Picture models (pure)
       - path: App/Money/Logic              # money: pure rules
       - path: GameTests
