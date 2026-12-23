@@ -7,6 +7,9 @@ final class Haptics {
 
     private let light = UIImpactFeedbackGenerator(style: .light)
     private let medium = UIImpactFeedbackGenerator(style: .medium)
+    private let soft = UIImpactFeedbackGenerator(style: .soft)
+    private let rigid = UIImpactFeedbackGenerator(style: .rigid)
+    private var lastSoft: TimeInterval = 0
     private let heavy = UIImpactFeedbackGenerator(style: .heavy)
     private let selection = UISelectionFeedbackGenerator()
     private let notice = UINotificationFeedbackGenerator()
@@ -24,6 +27,20 @@ final class Haptics {
         guard isOn else { return }
         light.impactOccurred()
         light.prepare()
+    }
+
+    /// Very many small things, one candy each. At most every 60 ms.
+    func brush() {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard isOn, now - lastSoft >= 0.06 else { return }
+        lastSoft = now
+        soft.impactOccurred(intensity: 0.4)
+    }
+
+    /// "That does not work": a hard, dry knock.
+    func knock() {
+        guard isOn else { return }
+        rigid.impactOccurred()
     }
 
     /// Placing, landing, a normal clear.

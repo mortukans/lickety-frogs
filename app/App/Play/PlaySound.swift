@@ -124,9 +124,9 @@ struct PlayHaptics {
         guard let haptics = haptics else { return }
         switch kind {
         case .light: haptics.tap()
-        case .soft: break
+        case .soft: haptics.brush()
         case .medium: haptics.thump()
-        case .rigid: haptics.tick()
+        case .rigid: haptics.knock()
         case .error: haptics.mistake()
         case .success: haptics.success()
         }

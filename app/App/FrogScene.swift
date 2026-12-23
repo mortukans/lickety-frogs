@@ -915,6 +915,7 @@ final class FrogScene: SKScene {
                     if f.reveal == 0 {
                         squash(f, 0.4)
                         host?.scenePlay(.unlock, volume: 0.5)
+                        host?.sceneHaptic(.light)
                         burst(f.x, f.y - layout.frog * 0.4, .spark, PlayColor.gold, 8)
                     }
                     f.reveal = min(1, f.reveal + dt / 0.26)
@@ -1082,6 +1083,7 @@ final class FrogScene: SKScene {
             let last = max(0, definition.pads - 1)
             snailOut = (0, padX[last], layout.padYs[last])
             host?.scenePlay(.unlock, volume: 1)
+            host?.sceneHaptic(.light)
         }
     }
 
@@ -1154,7 +1156,9 @@ final class FrogScene: SKScene {
                 shake = isCalm ? 0 : 2 + CGFloat(lv)
             }
         }
-        host?.sceneHaptic(candyRun % 3 == 0 ? .light : .soft)
+        // Ice, gold and key are always felt, plain candies softly (GAME-DESIGN 8, R01 B-049).
+        let isSpecial = lick.kind == .ice || lick.kind == .gold || lick.kind == .key
+        host?.sceneHaptic(isSpecial || candyRun % 3 == 0 ? .light : .soft)
         host?.scenePlay(.tongueFlick, volume: 0.35)
         host?.sceneProgress(Double(state.eaten) / Double(max(1, definition.total)))
         guard let frog = f, frog.phase != .leave else { return }
