@@ -3,3 +3,6 @@ r02-390 iPhone-16e R02Pictures/testPictures
 checks iPhone-16e R02Films/testA3SevenPads R02Films/testA6TwistBanner R02Films/testA7Offline R02Films/testChecks R02Films/testWorlds R02Films/testStart R02Films/testA4FastTaps
 r02-375 iPhone-SE-3rd-generation R02Pictures/testPictures
 r02-440 iPhone-17-Pro-Max R02Pictures/testPictures
+live iPhone-16e ReviewVideos/testFirstStartAndAds
+rain iPhone-16e R02Films/testA2Rain
+adlog iPhone-16e ReviewVideos/testAdLog
