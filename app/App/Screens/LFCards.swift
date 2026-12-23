@@ -315,7 +315,7 @@ struct LFGiftCard: View {
     }
 
     var body: some View {
-        LFPopup {
+        LFPopup(sound: nil) {
             LFCard(title: L(isPass ? "gift.daily" : "gift.title"), tone: .purple) {
                 Image("gift")
                     .resizable()

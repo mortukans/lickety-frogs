@@ -258,7 +258,6 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         }
         if count(booster) <= 0 {
             card = .offer(booster)
-            services.audio.play(.popup, volume: 0.55)
             return
         }
         // Hint and Shuffle need tongues at home. Wait for the next gap instead of doing nothing (R01 B-055).
@@ -750,6 +749,7 @@ struct FrogBoard: View {
                 // Down to the bottom of the phone. The banner is hidden meanwhile (LFPlayView).
                 LF.scrim.padding(.bottom, -400).ignoresSafeArea()
                 PlayCardView(card: card, model: model)
+                    .modifier(LFPopIn(sound: cardSound(card)))
                 if let toast = model.toast {
                     LFToast(text: toast)
                         .frame(maxHeight: .infinity, alignment: .bottom)
@@ -761,6 +761,11 @@ struct FrogBoard: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(cardID(card))
         }
+    }
+
+    private func cardSound(_ card: PlayCard) -> SoundName {
+        if case .offer = card { return .popup }
+        return .unlock
     }
 
     private func cardID(_ card: PlayCard) -> String {

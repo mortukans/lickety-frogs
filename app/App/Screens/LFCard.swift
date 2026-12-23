@@ -76,9 +76,12 @@ struct LFRibbon: View {
 
 /// Dark scrim with a card in the middle. Used for every popup.
 struct LFPopup<Content: View>: View {
+    /// nil: the card brings its own sound.
+    let sound: SoundName?
     let content: Content
 
-    init(@ViewBuilder content: () -> Content) {
+    init(sound: SoundName? = .popup, @ViewBuilder content: () -> Content) {
+        self.sound = sound
         self.content = content()
     }
 
@@ -89,6 +92,7 @@ struct LFPopup<Content: View>: View {
                     .accessibilityHidden(true)
                 ScrollView(.vertical, showsIndicators: false) {
                     content
+                        .modifier(LFPopIn(sound: sound))
                         .padding(.vertical, 16)
                         .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
@@ -96,6 +100,25 @@ struct LFPopup<Content: View>: View {
             }
         }
         .transition(.opacity)
+    }
+}
+
+/// How every card arrives: from 0.72 of its size, 40 pt up, on a spring of 380 ms, with a sound (GAME-DESIGN 7, R01 B-048).
+struct LFPopIn: ViewModifier {
+    @EnvironmentObject private var app: LFApp
+    let sound: SoundName?
+    @State private var isIn = false
+
+    func body(content: Content) -> some View {
+        let isThere = isIn || app.isCalm
+        content
+            .scaleEffect(isThere ? 1 : 0.72)
+            .offset(y: isThere ? 0 : 40)
+            .onAppear {
+                guard !isIn else { return }
+                if let sound = sound { app.services.audio.play(sound, volume: 0.55) }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.62)) { isIn = true }
+            }
     }
 }
 

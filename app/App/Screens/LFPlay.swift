@@ -439,7 +439,6 @@ struct LFPlayView: View {
             overlay = .rainOver(LFEnd(didWin: false, stars: 0, coins: min(app.rules.rainMaxCoins, score / max(1, app.rules.rainPointsPerCoin)),
                                       score: score, best: score))
         case .unlock(let kind):
-            services.audio.play(.unlock)
             overlay = .unlock(kind)
         case .booster(let kind):
             overlay = .booster(kind)
@@ -801,7 +800,7 @@ struct LFUnlockCard: View {
 
     var body: some View {
         let booster = FrogBooster(rawValue: kind) ?? .shuffle
-        LFPopup {
+        LFPopup(sound: .unlock) {
             LFCard(title: L("boost.new"), tone: .purple) {
                 Image(booster.imageName).resizable().scaledToFit().frame(width: 140)
                     .offset(y: bob ? -6 : 0)
