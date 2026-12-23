@@ -97,6 +97,8 @@ struct LFLaunch {
     /// No twist or new-booster card before the level.
     let noIntro: Bool
     let fresh: Bool
+    /// Debug builds only: behaves like flight mode for the store and the stand-in ads.
+    let isOffline: Bool
 
     static let current = LFLaunch()
 
@@ -125,5 +127,6 @@ struct LFLaunch {
         mode = value("mode")?.lowercased()
         noIntro = arguments.contains("-nointro")
         fresh = arguments.contains("-fresh")
+        isOffline = arguments.contains("-offline")
     }
 }

@@ -32,6 +32,10 @@ final class LFBoot: ObservableObject {
         let launch = LFLaunch.current
         let (levels, pictures) = await Task.detached(priority: .userInitiated) { LFBoot.readFiles() }.value
         let services = GameServices(mode: launch.isPreview ? .preview : .live, gameSounds: SoundName.lickety)
+        if launch.isOffline {
+            services.store.isOffline = true
+            (services.director.ads as? MockAdsManager)?.isAdAvailable = false
+        }
         let money = MoneyFlow(services: services, levels: levels, pictures: pictures)
         let app = LFApp(services: services, money: money, levels: levels, pictures: pictures, launch: launch) { session, isPaused, onPause in
             AnyView(FrogBoard(session: session, isPaused: isPaused, levels: levels, pictures: pictures, onPause: onPause))

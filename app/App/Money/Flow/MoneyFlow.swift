@@ -456,7 +456,7 @@ final class MoneyFlow: ObservableObject {
     func displayPrice(_ kind: ProductKind) -> String? {
         if let product = services.store.products[kind] { return product.displayPrice }
         // Design screenshots only.
-        guard LFLaunch.current.isPreview else { return nil }
+        guard LFLaunch.current.isPreview, !LFLaunch.current.isOffline else { return nil }
         switch kind {
         case .passYearly: return "€19.99"
         case .passMonthly: return "€3.99"

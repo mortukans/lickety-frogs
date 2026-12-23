@@ -31,6 +31,8 @@ enum PurchaseOutcome: Equatable {
 /// StoreKit 2: products, purchases, entitlements and restore. No server needed.
 @MainActor
 final class Store: ObservableObject {
+    /// Tests only: no answer from the store, as in flight mode.
+    var isOffline = false
     @Published private(set) var products: [ProductKind: Product] = [:]
     @Published private(set) var isLoadingProducts = false
     @Published private(set) var isPass: Bool
@@ -85,6 +87,7 @@ final class Store: ObservableObject {
     // MARK: Products
 
     func loadProducts() async {
+        guard !isOffline else { return }
         guard !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }

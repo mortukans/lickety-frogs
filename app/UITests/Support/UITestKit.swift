@@ -79,7 +79,8 @@ enum UITestKit {
             let scrolls = inScroll || [.scrollView, .collectionView, .table].contains(node.elementType)
             let id = node.identifier
             let frame = node.frame
-            if !id.isEmpty, !frame.isEmpty, !id.hasPrefix("screen.") {
+            // The board carries the pond picture, which runs past the screen edges on purpose.
+            if !id.isEmpty, !frame.isEmpty, !id.hasPrefix("screen."), id != "play.board" {
                 if !inScroll, !bounds.contains(frame) {
                     problems.append(LayoutProblem(id: id, frame: frame, what: "is cut off / off-screen"))
                 }
