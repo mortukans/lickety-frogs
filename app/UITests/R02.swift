@@ -20,46 +20,59 @@ final class R02Films: XCTestCase {
     }
 
     /// A2. Four pictures or more in one run, Shuffle and Big Lick in between, lose, Keep going, lose again, score saved.
+    /// Looks at the screen before every tap, so that no card button is pressed by accident.
     func testA2Rain() {
         Review.startRecording("A2-candy-rain")
-        let app = UITestKit.launch(["-screen", "rain", "-coins", "9000"])
+        let app = UITestKit.launch(["-screen", "rain", "-coins", "2480"])
         Review.tap(app, "button.startRain", wait: 20); Thread.sleep(forTimeInterval: 1.5)
-        var points = Review.lanePoints(app)
+        let points = Review.lanePoints(app)
         var wave = 1, taps = 0, didShuffle = false, didLick = false, rescues = 0
-        let end = Date().addingTimeInterval(1_380)
-        while Date() < end {
-            guard !points.isEmpty else { break }
-            Review.tap(app, at: points[taps % points.count]); taps += 1
-            Thread.sleep(forTimeInterval: 1.1)
-            guard taps % 3 == 0 else { continue }
-            let now = Review.ids(app)
-            if now.contains("screen.rainover") { break }
-            if now.contains("screen.rescue") {
+        let end = Date().addingTimeInterval(1_200)
+        while Date() < end, !points.isEmpty {
+            // One picture of the screen answers everything: cards, title, lines and pads.
+            var labels: [String: String] = [:]
+            if let root = try? app.snapshot() {
+                func walk(_ node: XCUIElementSnapshot) {
+                    if !node.identifier.isEmpty { labels[node.identifier] = node.label }
+                    node.children.forEach(walk)
+                }
+                walk(root)
+            }
+            if labels["screen.rainover"] != nil { break }
+            if labels["screen.rescue"] != nil {
                 rescues += 1
-                Review.note("pond is full (\(rescues)), \(label(app, "play.title"))")
-                Review.fact("rain lost at: \(label(app, "play.title")), rescue card \(rescues)")
-                UITestKit.shot("rain-lost-\(rescues)", in: self); Thread.sleep(forTimeInterval: 1)
-                if !Review.tap(app, "button.rescueAd", wait: 2) { Review.tap(app, "button.giveup", wait: 2) }
-                Thread.sleep(forTimeInterval: 3.5)
-                points = Review.lanePoints(app)
+                Review.note("the pond is full, loss \(rescues): \(labels["play.title"] ?? "")")
+                Review.fact("rain lost \(rescues): \(labels["play.title"] ?? "")")
+                Thread.sleep(forTimeInterval: 1.2); UITestKit.shot("rain-lost-\(rescues)", in: self)
+                Review.tap(app, labels["button.rescueAd"] != nil ? "button.rescueAd" : "button.giveup")
+                Thread.sleep(forTimeInterval: 4)
                 continue
             }
-            let title = label(app, "play.title")
+            let title = labels["play.title"] ?? ""
             if let shown = title.components(separatedBy: "Wave ").last.flatMap({ Int($0.prefix(while: { $0.isNumber })) }), shown != wave {
                 wave = shown; Review.note(title); Review.fact("rain: \(title)")
                 UITestKit.shot("rain-wave-\(wave)", in: self)
-                if wave == 2, !didShuffle { didShuffle = true; buy(app, "shuffle") }
-                if wave == 3, !didLick {
-                    didLick = true
-                    Review.tap(app, at: points[0]); Thread.sleep(forTimeInterval: 1)
-                    buy(app, "lick")
-                    for pad in 0..<5 where !label(app, "pad.\(pad)").hasSuffix("-") {
-                        Review.el(app, "pad.\(pad)").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-                        break
-                    }
-                    Thread.sleep(forTimeInterval: 2)
-                }
             }
+            if wave == 2, !didShuffle { didShuffle = true; buy(app, "shuffle"); continue }
+            let pads = (0..<7).compactMap { labels["pad.\($0)"] }.map { $0.components(separatedBy: ": ").last ?? "-" }
+            if wave == 3, !didLick, let pad = pads.firstIndex(where: { $0 != "-" }) {
+                didLick = true
+                buy(app, "lick")
+                Review.el(app, "pad.\(pad)").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                Thread.sleep(forTimeInterval: 2)
+                continue
+            }
+            var line = taps % points.count
+            if wave >= 4 {
+                // Now lose on purpose: more frogs of a color that already waits, as many as fit.
+                let waiting = Set(pads.compactMap { $0 == "-" ? nil : $0.components(separatedBy: " ").first })
+                line = points.indices.first { index in
+                    let color = labels["lane.\(index)"]?.components(separatedBy: ": ").last?.components(separatedBy: " ").first ?? ""
+                    return waiting.contains(color)
+                } ?? line
+            }
+            Review.tap(app, at: points[line]); taps += 1
+            Thread.sleep(forTimeInterval: wave >= 4 ? 0.1 : 0.9)
         }
         _ = Review.el(app, "screen.rainover").waitForExistence(timeout: 15)
         Thread.sleep(forTimeInterval: 2)
@@ -68,8 +81,14 @@ final class R02Films: XCTestCase {
         Review.tap(app, "button.home"); Thread.sleep(forTimeInterval: 1.5)
         Review.tap(app, "button.rain"); Thread.sleep(forTimeInterval: 1.5)
         UITestKit.shot("rain-best", in: self)
-        Review.fact("rain: \(wave) pictures, score \(score), start card shows \(label(app, "rain.best"))")
+        Review.fact("rain: \(wave) pictures, lost \(rescues) times, score \(score), start card shows \(label(app, "rain.best"))")
         Review.stopRecording()
+    }
+
+    func testFinale() {
+        let app = UITestKit.launch(["-level", "301"])
+        _ = Review.el(app, "screen.finale").waitForExistence(timeout: 20); Thread.sleep(forTimeInterval: 1.5)
+        UITestKit.shot("finale", in: self)
     }
 
     /// A3. 7 pads: no rescue is sold, no coins are taken.
