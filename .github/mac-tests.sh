@@ -1,0 +1,49 @@
+#!/bin/bash
+# R01 review captures on the owner's Mac mini. .github/mac-parts.txt: one line per part: <name> <device type> <UI tests...>
+# Only simulators created here are used (by ID); they are deleted at the end, also on failure.
+set -uo pipefail
+cd "$(dirname "$0")/../app"
+U=""; PIDS=()
+cleanup() {
+  for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done
+  [ -n "$U" ] && { xcrun simctl shutdown "$U"; xcrun simctl delete "$U"; } > /dev/null 2>&1
+  return 0
+}
+trap cleanup EXIT
+RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('isAvailable') and x.get('platform')=='iOS']; r.sort(key=lambda x:[int(p) for p in x['version'].split('.')]); print(r[-1]['identifier'])")
+mkdir -p "$RESULTS_DIR/build"
+{ xcodebuild -version; sw_vers; echo "runtime $RT"; echo "commit $(git rev-parse HEAD)"; echo "app code tree $(git rev-parse HEAD:app/App)"; echo "owner's Mac mini, shared with other jobs"; } | tee "$RESULTS_DIR/build/machine.txt"
+xcodegen generate || exit 1
+XC=(-project LicketyFrogs.xcodeproj -scheme LicketyFrogs -configuration Debug -derivedDataPath "$DERIVED_DATA"
+    -clonedSourcePackagesDirPath "$PACKAGES_DIR" CODE_SIGNING_ALLOWED=NO)
+xcodebuild build-for-testing "${XC[@]}" -destination "id=$SIMULATOR_ID" 2>&1 | tee "$RESULTS_DIR/build/build.txt" || exit 1
+
+FAILED=0
+while read -r NAME DEVICE TESTS <&3; do
+  [ -z "$NAME" ] && continue
+  O="$RESULTS_DIR/$NAME"; mkdir -p "$O/shots" "$O/video" "$O/logs/crashes"; START="$O/logs/machine.txt"; cp "$RESULTS_DIR/build/machine.txt" "$START"
+  U=$(xcrun simctl create "LF-R01-$NAME-$$" "com.apple.CoreSimulator.SimDeviceType.$DEVICE" "$RT") || { echo "error: no $DEVICE on $RT"; U=""; FAILED=1; continue; }
+  echo "device $DEVICE" >> "$START"
+  xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
+  xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100
+  xcrun simctl spawn "$U" log stream --level info --style compact --predicate 'subsystem == "lv.licketyfrogs.app"' > "$O/logs/app.log" 2>&1 & L1=$!
+  xcrun simctl spawn "$U" log stream --level default --style compact --predicate 'process == "LicketyFrogs" AND messageType >= 16' > "$O/logs/console-errors.log" 2>&1 & L2=$!
+  bash ../tools/capture/recorder.sh "$U" "$O/shots" "$O/video" & R=$!
+  PIDS=("$L1" "$L2" "$R")
+  ONLY=(); for T in $TESTS; do ONLY+=("-only-testing:LicketyFrogsUITests/$T"); done
+  echo "== part $NAME $(date)"
+  TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
+  touch "$O/shots/quit"; wait "$R"; kill "$L1" "$L2" 2>/dev/null; PIDS=()
+  xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""
+  for f in "$O"/video/*.mp4; do
+    [ -f "$f" ] || continue
+    ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 "$f" | sort -n > "${f%.mp4}.frames.txt"
+    ffmpeg -v error -y -i "$f" -vf scale=720:-2 -fps_mode passthrough -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p -movflags +faststart "$f.small.mp4" < /dev/null && mv "$f.small.mp4" "$f"
+  done
+  for f in ~/Library/Logs/DiagnosticReports/LicketyFrogs*.ips; do [ -f "$f" ] && [ "$f" -nt "$START" ] && cp "$f" "$O/logs/crashes/"; done
+  [ -z "$(ls -A "$O/logs/crashes")" ] && echo "none during this part" > "$O/logs/crashes/none.txt"
+  rm -f "$O"/shots/quit "$O"/shots/rec-want "$O"/shots/rec-on-*
+  echo "== part $NAME done $(date): $(ls "$O/shots" | grep -c png) pictures, $(ls "$O/video" | grep -c mp4) videos"
+done 3< ../.github/mac-parts.txt
+exit $FAILED

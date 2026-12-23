@@ -1,0 +1,85 @@
+name: Review captures
+
+# Pictures, recordings and logs for the review zip. Runs only on review/* branches; tools/capture/jobs.json lists the parts.
+on:
+  push:
+    branches: ["review/**"]
+    paths: ["app/UITests/**", "tools/capture/**", ".github/workflows/review.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "jobs=$(jq -c . tools/capture/jobs.json)" >> "$GITHUB_OUTPUT"
+
+  capture:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: ${{ matrix.job.name }}
+    runs-on: ${{ matrix.job.runner }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode + project
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"
+          mkdir -p "$RUNNER_TEMP/out/logs" "$RUNNER_TEMP/out/shots" "$RUNNER_TEMP/out/video"
+          { xcodebuild -version; sw_vers; sysctl -n machdep.cpu.brand_string hw.ncpu; git rev-parse HEAD; } | tee "$RUNNER_TEMP/out/logs/machine.txt"
+          brew install xcodegen > /dev/null; cd app; xcodegen generate
+      - name: Simulator
+        run: |
+          RT=$(xcrun simctl list runtimes available | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-26[0-9-]*" | sort -V | tail -1)
+          U=$(xcrun simctl create "Review" "com.apple.CoreSimulator.SimDeviceType.${{ matrix.job.device }}" "$RT")
+          echo "U=$U" >> "$GITHUB_ENV"; echo "$RT ${{ matrix.job.device }}" >> "$RUNNER_TEMP/out/logs/machine.txt"
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
+          xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100
+      - name: Build
+        working-directory: app
+        run: |
+          xcodebuild build-for-testing -project LicketyFrogs.xcodeproj -scheme LicketyFrogs -configuration Debug \
+            -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/out/logs/build.txt" 2>&1 \
+            || { grep -E "error:" "$RUNNER_TEMP/out/logs/build.txt" | sort -u | head -40; exit 1; }
+      - name: Capture
+        working-directory: app
+        timeout-minutes: 55
+        run: |
+          O="$RUNNER_TEMP/out"
+          xcrun simctl spawn "$U" log stream --level info --style compact --predicate 'subsystem == "lv.licketyfrogs.app"' > "$O/logs/app.log" 2>&1 & L1=$!
+          xcrun simctl spawn "$U" log stream --level default --style compact --predicate 'process == "LicketyFrogs" AND messageType >= 16' > "$O/logs/console-errors.log" 2>&1 & L2=$!
+          bash ../tools/capture/recorder.sh "$U" "$O/shots" "$O/video" & R=$!
+          ONLY=""; for T in ${{ matrix.job.tests }}; do ONLY="$ONLY -only-testing:LicketyFrogsUITests/$T"; done
+          TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building -project LicketyFrogs.xcodeproj -scheme LicketyFrogs \
+            -destination "id=$U" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO $ONLY > "$O/logs/ui-test.txt" 2>&1 || true
+          touch "$O/shots/quit"; wait $R || true; kill $L1 $L2 || true
+          grep -E "error:|Test Case .*(passed|failed)|\[REVIEW\]|measured" "$O/logs/ui-test.txt" | cut -c1-300 || true
+      - name: Compress videos (720 wide, every recorded frame kept at its own time)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/out/video"; ls *.mp4 > /dev/null 2>&1 || exit 0
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg > /dev/null 2>&1
+          for f in *.mp4; do
+            ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 "$f" | sort -n > "${f%.mp4}.frames.txt"
+            ffmpeg -v error -y -i "$f" -vf scale=720:-2 -fps_mode passthrough -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p -movflags +faststart "small-$f" < /dev/null && mv "small-$f" "$f"
+          done
+      - name: Crashes
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/logs/crashes"
+          cp ~/Library/Logs/DiagnosticReports/LicketyFrogs*.ips "$RUNNER_TEMP/out/logs/crashes/" 2>/dev/null || echo "none on this machine" > "$RUNNER_TEMP/out/logs/crashes/none.txt"
+          rm -f "$RUNNER_TEMP"/out/shots/{quit,rec-want}; ls -la "$RUNNER_TEMP/out/video" "$RUNNER_TEMP/out/shots" | head -120
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-${{ matrix.job.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 7

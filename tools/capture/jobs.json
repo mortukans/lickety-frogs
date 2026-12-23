@@ -1,0 +1,20 @@
+[
+ {
+  "name": "live-01-02",
+  "runner": "macos-15",
+  "device": "iPhone-16e",
+  "tests": "ReviewVideos/testFirstStartAndAds"
+ },
+ {
+  "name": "video-03-04",
+  "runner": "macos-15",
+  "device": "iPhone-16e",
+  "tests": "ReviewVideos/testNewRules ReviewVideos/testHardLevel"
+ },
+ {
+  "name": "adlog",
+  "runner": "macos-15",
+  "device": "iPhone-16e",
+  "tests": "ReviewVideos/testAdLog"
+ }
+]
