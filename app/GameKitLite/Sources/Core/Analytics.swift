@@ -34,28 +34,28 @@ enum AnalyticsEvent {
 
     var name: String {
         switch self {
-        case .appOpened: return "app_opened"
+        case .appOpened: return "session_start"
         case .tutorialStep: return "tutorial_step"
-        case .levelStarted: return "level_started"
-        case .levelWon: return "level_won"
-        case .levelFailed: return "level_failed"
-        case .levelRevived: return "level_revived"
+        case .levelStarted: return "level_start"
+        case .levelWon: return "level_win"
+        case .levelFailed: return "level_fail"
+        case .levelRevived: return "rescue_used"
         case .endlessFinished: return "endless_finished"
-        case .dailyFinished: return "daily_finished"
-        case .hintUsed: return "hint_used"
+        case .dailyFinished: return "daily_win"
+        case .hintUsed: return "booster_used"
         case .boosterUsed: return "booster_used"
         case .coinsEarned: return "coins_earned"
         case .coinsSpent: return "coins_spent"
         case .adShown: return "ad_shown"
         case .adSkipped: return "ad_skipped"
-        case .adNotReady: return "ad_not_ready"
-        case .adLoadFailed: return "ad_load_failed"
+        case .adNotReady: return "ad_failed"
+        case .adLoadFailed: return "ad_failed"
         case .adPaid: return "ad_paid"
         case .rewardedOffered: return "rewarded_offered"
-        case .rewardedFinished: return "rewarded_finished"
-        case .paywallShown: return "paywall_shown"
+        case .rewardedFinished(_, let earned): return earned ? "ad_reward" : "ad_closed_early"
+        case .paywallShown: return "paywall_open"
         case .purchaseStarted: return "purchase_started"
-        case .purchaseFinished: return "purchase_finished"
+        case .purchaseFinished: return "purchase"
         case .consentFinished: return "consent_finished"
         case .reminderAsked: return "reminder_asked"
         case .reviewAsked: return "review_asked"
@@ -68,7 +68,7 @@ enum AnalyticsEvent {
         case .appOpened(let day):
             return ["day": String(day)]
         case .tutorialStep(let step):
-            return ["step": String(step)]
+            return ["n": String(step)]
         case .levelStarted(let mode, let level):
             return ["mode": mode, "level": String(level)]
         case .levelWon(let mode, let level, let stars, let seconds):
@@ -82,27 +82,27 @@ enum AnalyticsEvent {
         case .dailyFinished(let streak):
             return ["streak": String(streak)]
         case .hintUsed(let level, let source):
-            return ["level": String(level), "source": source]
+            return ["kind": "hint", "level": String(level), "source": source]
         case .boosterUsed(let name, let level):
-            return ["name": name, "level": String(level)]
+            return ["kind": name, "level": String(level)]
         case .coinsEarned(let amount, let source):
             return ["amount": String(amount), "source": source]
         case .coinsSpent(let amount, let item):
             return ["amount": String(amount), "item": item]
         case .adShown(let kind, let placement):
-            return ["kind": kind, "placement": placement]
+            return ["kind": kind, "place": placement]
         case .adSkipped(let kind, let reason):
             return ["kind": kind, "reason": reason]
         case .adNotReady(let kind):
-            return ["kind": kind]
+            return ["kind": kind, "reason": "not_ready"]
         case .adLoadFailed(let kind, let message):
-            return ["kind": kind, "message": message]
+            return ["kind": kind, "reason": "load", "message": message]
         case .adPaid(let kind, let value, let currency):
             return ["kind": kind, "value": String(value), "currency": currency]
         case .rewardedOffered(let placement):
-            return ["placement": placement]
+            return ["place": placement]
         case .rewardedFinished(let placement, let earned):
-            return ["placement": placement, "earned": String(earned)]
+            return ["place": placement, "earned": String(earned)]
         case .paywallShown(let from):
             return ["from": from]
         case .purchaseStarted(let product):

@@ -8,6 +8,7 @@ enum PaywallSource: String, Identifiable {
     case home
     case removeAds = "remove_ads"
     case afterAds = "after_ads"
+    case hats
     case settings
 
     var id: String { return rawValue }
@@ -288,6 +289,7 @@ final class MoneyFlow: ObservableObject {
         let result = await watch(booster == .hint ? .hint : .booster)
         if result == .earned {
             economy.addBooster(booster.rawValue, count: 1)
+            trackBought(booster, way: "ad")
         }
         return result
     }
@@ -309,7 +311,7 @@ final class MoneyFlow: ObservableObject {
         guard rescueOffer(session: session, padCount: padCount)?.canWatchAd == true else { return .notAvailable }
         let result = await watch(session.mode == .endless ? .endlessContinue : .revive)
         if result == .earned {
-            services.analytics.log(.levelRevived(mode: session.mode.rawValue, level: session.level))
+            services.analytics.log(.custom(name: "rescue_used", params: ["way": "ad", "mode": session.mode.rawValue, "level": String(session.level)]))
             session.revive()
         }
         return result
@@ -321,7 +323,7 @@ final class MoneyFlow: ObservableObject {
         guard case .some(.failed) = session.report else { return false }
         guard let price = rescueOffer(session: session, padCount: padCount)?.coinPrice,
               economy.spendCoins(price, item: "rescue") else { return false }
-        services.analytics.log(.levelRevived(mode: session.mode.rawValue, level: session.level))
+        services.analytics.log(.custom(name: "rescue_used", params: ["way": "coins", "mode": session.mode.rawValue, "level": String(session.level)]))
         session.revive()
         return true
     }
@@ -346,7 +348,12 @@ final class MoneyFlow: ObservableObject {
     func buyBooster(_ booster: FrogBooster) -> Bool {
         guard economy.spendCoins(price(of: booster), item: "booster_\(booster.rawValue)") else { return false }
         economy.addBooster(booster.rawValue, count: 1)
+        trackBought(booster, way: "coins")
         return true
+    }
+
+    private func trackBought(_ booster: FrogBooster, way: String) {
+        services.analytics.log(.custom(name: "booster_bought", params: ["kind": booster.rawValue, "way": way]))
     }
 
     /// The booster box: 2 of each, 900 coins.
@@ -354,6 +361,7 @@ final class MoneyFlow: ObservableObject {
         guard economy.spendCoins(game.boosterBoxPrice, item: "booster_box") else { return false }
         for booster in FrogBooster.allCases {
             economy.addBooster(booster.rawValue, count: 2)
+            trackBought(booster, way: "box")
         }
         return true
     }
@@ -473,7 +481,9 @@ final class MoneyFlow: ObservableObject {
     /// `.cancelled`: stay on the screen, no error window (IAP-08). Coins are paid by the kit, exactly once.
     func buy(_ kind: ProductKind) async -> PurchaseOutcome {
         if services.store.products.isEmpty { await services.store.loadProducts() }
+        let startsTrial = kind == .passYearly && isTrialAvailable
         let outcome = await services.store.buy(kind)
+        if outcome == .success, startsTrial { services.analytics.log(.custom(name: "trial_start", params: [:])) }
         if outcome == .success, !kind.isCoinPack, services.store.isAdFree, paywallRequest != nil {
             paywallRequest = nil
         }

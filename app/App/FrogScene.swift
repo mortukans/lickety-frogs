@@ -27,6 +27,8 @@ struct PlayStats {
     var revives = 0
     var gold = 0
     var taps = 0
+    /// Most frogs on pads at the same time.
+    var peakPads = 0
     var eaten = 0
     var score = 0
 }
@@ -652,6 +654,7 @@ final class FrogScene: SKScene {
                 f.tongue = tongue
             }
         }
+        stats.peakPads = max(stats.peakPads, padFrog.filter { $0 != nil }.count)
         host?.scenePlay(.hop, volume: 1)
         host?.sceneHaptic(.light)
         host?.sceneDidMove(line: q)

@@ -397,7 +397,7 @@ struct LFPlayView: View {
             hud?.moves += 1
         }
         services.haptics.prepare()
-        services.analytics.log(.levelStarted(mode: mode.rawValue, level: session.level))
+        app.track("level_start", ["mode": mode.rawValue, "level": String(session.level), "try": String(app.tries[session.level] ?? 1)])
         if mode == .daily {
             // The picture of the day that is played, also when midnight passes meanwhile.
             if let made = money.daily.level, money.daily.day == Int(session.seed) {
@@ -455,6 +455,7 @@ struct LFPlayView: View {
             // The play field has already waited 1.1 s (FrogTiming.stuckToFail).
             if let offer = money.rescueOffer(session: session, padCount: PlayOutcome.last?.padCount) {
                 rescueOffer = offer
+                app.track("rescue_offer", ["mode": mode.rawValue, "level": String(session.level)])
                 overlay = .rescue
             } else {
                 await finishFail()
@@ -464,8 +465,12 @@ struct LFPlayView: View {
 
     private func finishWin(stars: Int) async {
         // Sound and vibration of the win come from the play field.
-        services.analytics.log(.levelWon(mode: mode.rawValue, level: session.level, stars: stars, seconds: session.secondsPlayed))
-        let gold = PlayOutcome.last?.goldCandies ?? 0
+        let stats = PlayOutcome.last?.stats ?? PlayStats()
+        app.track("level_win", ["mode": mode.rawValue, "level": String(session.level), "stars": String(stars),
+                                "seconds": String(session.secondsPlayed), "taps": String(stats.taps), "boosters": String(stats.boosters),
+                                "rescues": String(stats.revives), "peak_pads": String(stats.peakPads)])
+        if mode == .journey, session.level <= 3 { services.analytics.log(.tutorialStep(session.level)) }
+        let gold = stats.gold
         if mode == .journey {
             LFPrefs.change(save) { prefs in
                 prefs.firstTryStreak = session.revives == 0 ? prefs.firstTryStreak + 1 : 0
@@ -497,7 +502,9 @@ struct LFPlayView: View {
         var reported = 0
         if case .some(.failed(let value)) = session.report { reported = value }
         let score = max(reported, PlayOutcome.last?.stats.score ?? 0)
-        services.analytics.log(.levelFailed(mode: mode.rawValue, level: session.level, seconds: session.secondsPlayed))
+        app.track("level_fail", ["mode": mode.rawValue, "level": String(session.level), "seconds": String(session.secondsPlayed),
+                                 "part_eaten": String(Int(((PlayOutcome.last?.share ?? 0) * 100).rounded())),
+                                 "candies_left": String(PlayOutcome.last?.candiesLeft ?? 0)])
         if mode == .journey { LFPrefs.change(save) { $0.firstTryStreak = 0 } }
         let end: LevelEnd
         switch mode {

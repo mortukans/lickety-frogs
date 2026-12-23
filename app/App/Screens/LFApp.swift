@@ -90,6 +90,8 @@ final class LFApp: ObservableObject {
     let board: (PlaySession, Bool, @escaping () -> Void) -> AnyView
     let thumbnails = LFThumbnails()
 
+    /// Tries of each level since the app started, for level_start.
+    private(set) var tries: [Int: Int] = [:]
     private var toastTask: Task<Void, Never>?
 
     init(services: GameServices, money: MoneyFlow, levels: [FrogLevel], pictures: [Picture], launch: LFLaunch = .current,
@@ -154,7 +156,13 @@ final class LFApp: ObservableObject {
         }
     }
 
+    /// Game events of GAME-DESIGN 12 that the kit does not have.
+    func track(_ name: String, _ params: [String: String] = [:]) {
+        services.analytics.log(.custom(name: name, params: params))
+    }
+
     func open(_ tab: LFTab) {
+        if tab == .gallery { track("gallery_open") }
         sheet = nil
         self.tab = tab
         route = .tabs
@@ -177,6 +185,7 @@ final class LFApp: ObservableObject {
     func play(level requested: Int, startCard: LFStartCard = .none) {
         let number = max(1, min(levelCount, requested))
         sheet = nil
+        tries[number, default: 0] += 1
         let session = money.journeySession(level: number)
         route = .play(LFRun(session: session, level: level(number), startCard: startCard))
     }
@@ -189,6 +198,7 @@ final class LFApp: ObservableObject {
         sheet = nil
         let session = money.dailySession() ?? PlaySession(mode: .daily, level: 0, seed: UInt32(truncatingIfNeeded: PictureGenerator.dayNumber()))
         route = .play(LFRun(session: session, level: nil, startCard: startCard))
+        track("daily_start")
     }
 
     func playRain(startCard: LFStartCard = .none) {

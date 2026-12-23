@@ -53,7 +53,7 @@ struct LFHatsView: View {
                     .lfButton(.green, .small, wide: true)
                     .accessibilityIdentifier("hat.\(hat.id).wear")
             } else if hat.isPassOnly {
-                Button(L("hats.pass")) { app.tapFeedback(); app.openPaywall(from: .shop) }
+                Button(L("hats.pass")) { app.tapFeedback(); app.openPaywall(from: .hats) }
                     .lfButton(.purple, .small, wide: true)
                     .accessibilityIdentifier("hat.\(hat.id).pass")
             } else {
@@ -90,6 +90,7 @@ struct LFHatsView: View {
             app.say(L("common.nocoins"))
             return
         }
+        app.track("hat_bought", ["hat": hat.id])
         app.services.audio.play(.unlock)
         save.update { data in
             if !data.ownedSkins.contains(hat.id) { data.ownedSkins.append(hat.id) }

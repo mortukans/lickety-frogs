@@ -189,6 +189,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         let seen = self.seen()
         if let intro = level.intro, !seen.contains("t_" + intro) {
             markSeen("t_" + intro)
+            track("twist_seen", ["kind": intro])
             if !isNoIntro { card = .twist(intro) }
             return
         }
@@ -289,6 +290,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
                 if let path = path, path.isEmpty { return }
                 guard let line = path?.first else {
                     show("play.nohint")   // costs nothing when there is no way through
+                    track("hint_no_solution", ["level": String(session.level)])
                     return
                 }
                 guard scene.isCurrent(snap.version),
@@ -336,6 +338,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             isWatchingAd = false
             if result == .earned {
                 services.economy.addBooster(booster.rawValue, count: 1)
+                track("booster_bought", ["kind": booster.rawValue, "way": "ad"])
                 card = nil
             } else if let key = result.messageKey {
                 showText(L(key))
@@ -347,12 +350,17 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         guard let services = services, card == .offer(booster), !isWatchingAd else { return }
         if services.economy.spendCoins(price(booster), item: booster.rawValue) {
             services.economy.addBooster(booster.rawValue, count: 1)
+            track("booster_bought", ["kind": booster.rawValue, "way": "coins"])
             services.audio.play(.coin, volume: 0.7)
             card = nil
             objectWillChange.send()
         } else {
             show("common.nocoins")
         }
+    }
+
+    private func track(_ name: String, _ params: [String: String]) {
+        services?.analytics.log(.custom(name: name, params: params))
     }
 
     private func show(_ key: String, n: Int? = nil) {
