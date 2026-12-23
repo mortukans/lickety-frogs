@@ -1,2 +1,3 @@
-stars iPhone-16e ReviewShots/testStarsAndSettings
-video-07 iPhone-16e ReviewVideos/testAllMenus
+video-03-04 iPhone-16e ReviewVideos/testNewRules ReviewVideos/testHardLevel
+live-01-02 iPhone-16e ReviewVideos/testFirstStartAndAds
+adlog iPhone-16e ReviewVideos/testAdLog

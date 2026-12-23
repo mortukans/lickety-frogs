@@ -10,10 +10,20 @@ final class ReviewVideos: XCTestCase {
 
     /// Plays one level in a running app and leaves the result card closed. False when something got stuck.
     private func playLevel(_ app: XCUIApplication, _ n: Int, next: Bool = true) -> Bool {
-        _ = Review.el(app, "lane.0").waitForExistence(timeout: 15)
+        // Really on level n? A result, gift or pass card of the level before may still be up.
+        for _ in 0..<8 {
+            let now = Review.ids(app)
+            if now.contains("screen.paywall") { Review.tap(app, "button.close"); Thread.sleep(forTimeInterval: 1); continue }
+            if now.contains("screen.gift") { Review.tap(app, "button.claim"); Thread.sleep(forTimeInterval: 1); continue }
+            if now.contains("screen.win") { Review.tap(app, "button.next"); Thread.sleep(forTimeInterval: 1.5); continue }
+            if now.contains("screen.home") { Review.tap(app, "button.play"); Thread.sleep(forTimeInterval: 1.5); continue }
+            let title = Review.el(app, "play.title").label
+            if now.contains("lane.0"), title.range(of: "Level \(n)\\b", options: .regularExpression) != nil { break }
+            Thread.sleep(forTimeInterval: 1)
+        }
         Thread.sleep(forTimeInterval: 1)
         Review.closeIntroCards(app)
-        Review.note("level \(n) starts")
+        Review.note("level \(n) starts (title: \(Review.el(app, "play.title").label))")
         Review.play(app, solution(n))
         guard var card = Review.waitForResult(app, in: self) else { return false }
         if card == "screen.paywall" {

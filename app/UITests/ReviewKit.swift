@@ -181,12 +181,12 @@ enum Review {
             if alert.exists {
                 note("system question: \(alert.label)")
                 UITestKit.shot("system-question", in: test)
-                for name in ["Ask App Not to Track", "Don’t Allow", "Don't Allow", "Not Now", "Allow"] where alert.buttons[name].exists {
-                    alert.buttons[name].tap(); note("answered: \(name)"); break
+                for name in ["Ask App Not to Track", "Don’t Allow", "Don't Allow", "Not Now", "Allow"] where alert.buttons[name].firstMatch.exists {
+                    alert.buttons[name].firstMatch.tap(); note("answered: \(name)"); break
                 }
             }
             // Google's consent form (EU). Agree in this simulator, otherwise the test ads that must be recorded never load.
-            if let agree = ["Consent", "Accept all", "Agree"].lazy.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists }) {
+            if let agree = ["Consent", "Accept all", "Agree"].lazy.map({ app.buttons[$0].firstMatch }).first(where: { $0.exists && $0.isHittable }) {
                 note("consent form"); UITestKit.shot("live-consent-form", in: test); Thread.sleep(forTimeInterval: 2)
                 agree.tap(); note("consent form answered: \(agree.label)"); Thread.sleep(forTimeInterval: 1.5)
             }
@@ -200,7 +200,7 @@ enum Review {
             }
             // An ad whose close button has no name: try the two top corners, where Google puts it.
             let late = limit - end.timeIntervalSinceNow
-            if limit > 60, late > 40, Int(late) % 9 == 0 {
+            if limit > 60, late > 40, Int(late) % 9 == 0, !now.contains("lane.0") {
                 let size = app.windows.firstMatch.frame.size
                 tap(app, at: CGPoint(x: Int(late) % 2 == 0 ? size.width - 28 : 28, y: 62)); note("tried a top corner to close the ad")
             }
