@@ -54,6 +54,16 @@ final class ReviewVideos: XCTestCase {
         Review.stopRecording()
     }
 
+    /// Checks the capture chain: one picture and one short recording.
+    func testSmoke() {
+        let app = UITestKit.launch(["-screen", "play", "-level", "52", "-nointro"])
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 20)
+        Review.startRecording("smoke")
+        Review.play(app, String(solution(51).prefix(3)))
+        UITestKit.shot("smoke", in: self)
+        Review.stopRecording()
+    }
+
     func testNewRules() {
         Review.startRecording("03-new-rules")
         for (level, kind) in [(9, "gold"), (21, "ice"), (36, "mystery"), (51, "pair"), (101, "sleepy"), (151, "snail"), (201, "key")] {

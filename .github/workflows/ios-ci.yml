@@ -4,7 +4,7 @@ name: iOS CI
 # Optional: UI screenshot pass on 3 phone sizes (workflow_dispatch input `shots`).
 on:
   push:
-    branches-ignore: ["review/**"]  # review captures have their own workflow
+    branches-ignore: ["review/**", "mac-test/**"]  # review captures have their own workflow
     paths-ignore:
       - "handoff/**"
       - "review/**"
