@@ -452,14 +452,19 @@ struct LFGain: View {
     let image: String
     let text: String
     var size: CGFloat = 30
+    /// Shares a row evenly with its neighbors; the text shrinks before anything touches the card's edge (R01 B-034).
+    var isWide = false
 
     var body: some View {
-        HStack(spacing: 7) {
-            Image(image).resizable().scaledToFit().frame(height: size * 1.33)
+        HStack(spacing: isWide ? 4 : 7) {
+            Image(image).resizable().scaledToFit().frame(height: size * (isWide ? 1.15 : 1.33))
             Text(text).font(LF.font(size)).foregroundStyle(Color(lfHex: 0x8A4A00)).monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(isWide ? 0.7 : 1)
         }
-        .padding(.leading, 8)
-        .padding(.trailing, 20)
+        .padding(.leading, isWide ? 6 : 8)
+        .padding(.trailing, isWide ? 8 : 20)
+        .frame(maxWidth: isWide ? .infinity : nil)
         .padding(.vertical, 2)
         .background(RoundedRectangle(cornerRadius: 22).fill(Color(lfHex: 0xFFF3C8)).overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Color(lfHex: 0xF2D98A), lineWidth: 2)))
         .accessibilityElement(children: .combine)

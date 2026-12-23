@@ -325,13 +325,12 @@ struct LFGiftCard: View {
                     .padding(.top, -8)
                     .accessibilityHidden(true)
                 HStack(spacing: 8) {
-                    LFGain(image: "coin", text: "+\(coins)", size: 26)
+                    LFGain(image: "coin", text: "+\(coins)", size: 26, isWide: true)
                     ForEach(Array(boosters.enumerated()), id: \.offset) { _, item in
-                        LFGain(image: item.0, text: "x\(item.1)", size: 26)
+                        LFGain(image: item.0, text: "x\(item.1)", size: 26, isWide: true)
                     }
                 }
                 .padding(.vertical, 8)
-                .fixedSize()
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("gift.contents")
                 if !isPass && !doubled {
