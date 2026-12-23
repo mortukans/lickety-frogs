@@ -19,6 +19,7 @@ struct LFSettingsCard: View {
                     LFToggleRow(title: L("set.sound"), isOn: setting(\.soundOn), id: "toggle.sound")
                     LFToggleRow(title: L("set.music"), isOn: setting(\.musicOn), id: "toggle.music")
                     LFToggleRow(title: L("set.haptics"), isOn: setting(\.hapticsOn), id: "toggle.haptics")
+                    LFToggleRow(title: L("set.reminder"), isOn: reminder, id: "toggle.reminder")
                     LFToggleRow(title: L("set.stamps"), detail: L("set.stamps.d"), isOn: pref(\.boldCandy), id: "toggle.bold")
                     LFToggleRow(title: L("set.motion"), detail: L("set.motion.d"), isOn: pref(\.calmMotion), id: "toggle.calm")
                 }
@@ -81,6 +82,23 @@ struct LFSettingsCard: View {
             set: { isOn in
                 save.update { $0.settings[keyPath: path] = isOn }
                 app.tapFeedback()
+            }
+        )
+    }
+
+    /// iOS may say no: then the switch stays off and the way to change that is shown (R01 B-032).
+    private var reminder: Binding<Bool> {
+        return Binding(
+            get: { save.data.settings.reminderOn },
+            set: { isOn in
+                app.tapFeedback()
+                guard isOn else {
+                    app.services.notifications.turnOff()
+                    return
+                }
+                Task {
+                    if await !app.services.notifications.turnOn() { app.say(L("rem.denied")) }
+                }
             }
         )
     }

@@ -1959,6 +1959,28 @@
         }
       }
     },
+    "rem.note.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gus is already drooling."
+          }
+        }
+      }
+    },
+    "rem.note.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's candy picture is ready"
+          }
+        }
+      }
+    },
     "rem.title": {
       "extractionState": "manual",
       "localizations": {
@@ -2054,6 +2076,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privacy choices"
+          }
+        }
+      }
+    },
+    "set.reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily reminder"
           }
         }
       }

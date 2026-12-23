@@ -331,8 +331,9 @@ struct LFPlayView: View {
                 Text(L("rem.title")).font(LF.body(18, 600)).padding(.vertical, 8)
                 Button(L("rem.yes")) {
                     Task {
-                        _ = await services.notifications.turnOn()
+                        let isAllowed = await services.notifications.turnOn()
                         overlay = .win(end)
+                        if !isAllowed { app.say(L("rem.denied")) }
                     }
                 }
                 .lfButton(.green, .normal, wide: true)

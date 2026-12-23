@@ -98,6 +98,8 @@ final class LFApp: ObservableObject {
         self.pictures = pictures
         self.launch = launch
         self.board = board
+        services.notifications.title = L("rem.note.title")
+        services.notifications.body = L("rem.note.body")
         if launch.isPreview { applyPreviewSave() }
     }
 

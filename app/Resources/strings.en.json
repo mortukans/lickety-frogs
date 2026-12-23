@@ -23,5 +23,6 @@
   "set.title": "Settings", "set.sound": "Sound", "set.music": "Music", "set.haptics": "Vibration", "set.stamps": "Bold candy shapes", "set.stamps.d": "Stronger shapes on candy, easier to tell apart", "set.motion": "Calm motion", "set.motion.d": "Less shaking and fewer particles", "set.restore": "Restore purchases", "set.privacy": "Privacy choices", "set.support": "Help and contact", "set.terms": "Terms of use", "set.version": "Version {v}",
   "gift.title": "A gift from the pond", "gift.double": "Double it", "gift.daily": "Your pass gift for today",
   "ad.title": "Ad plays here", "ad.inter": "Full screen ad between levels", "ad.reward": "Rewarded ad. Reward: {r}", "ad.banner": "Banner ad", "ad.close": "Close ad", "ad.open": "App open ad",
-  "a11y.queue": "Line {n}: {c} frog, belly {b}, {k} more behind", "a11y.pad": "Pad {n}: {s}"
+  "a11y.queue": "Line {n}: {c} frog, belly {b}, {k} more behind", "a11y.pad": "Pad {n}: {s}",
+  "set.reminder": "Daily reminder", "rem.note.title": "Today's candy picture is ready", "rem.note.body": "Gus is already drooling."
 }
