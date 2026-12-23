@@ -308,12 +308,12 @@ struct PaywallView: View {
 
     private func restore() async {
         isRestoring = true
-        let found = await store.restore()
+        let outcome = await store.restore()
         isRestoring = false
-        if found {
-            dismiss()
-        } else {
-            message = "No earlier purchase was found for this Apple Account."
+        switch outcome {
+        case .found: dismiss()
+        case .nothing: message = "No earlier purchase was found for this Apple Account."
+        case .cancelled: break
         }
     }
 }

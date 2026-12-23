@@ -469,7 +469,7 @@ final class MoneyFlow: ObservableObject {
         return outcome
     }
 
-    func restore() async -> Bool {
+    func restore() async -> Store.RestoreOutcome {
         return await services.store.restore()
     }
 }

@@ -608,8 +608,11 @@ struct SettingsScreen: View {
 
                 row("Restore purchases") {
                     Task {
-                        let found = await store.restore()
-                        note = found ? "Your purchase is active again." : "No earlier purchase was found."
+                        switch await store.restore() {
+                        case .found: note = "Your purchase is active again."
+                        case .nothing: note = "No earlier purchase was found."
+                        case .cancelled: break
+                        }
                     }
                 }
                 if store.isPass {

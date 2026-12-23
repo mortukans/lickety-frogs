@@ -141,16 +141,26 @@ final class Store: ObservableObject {
         return outcome
     }
 
-    /// For the Restore button. Apple may ask for the password. Returns true if something was found.
-    func restore() async -> Bool {
+    enum RestoreOutcome {
+        case found, nothing
+        /// The player closed Apple's window: say nothing.
+        case cancelled
+    }
+
+    /// For the Restore button. Apple may ask for the password.
+    func restore() async -> RestoreOutcome {
+        var isCancelled = false
         do {
             try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            isCancelled = true
         } catch {
-            // The player closed the password window. Still check what this phone knows.
+            // No network, for example. Still check what this phone knows.
         }
         await finishOpenTransactions()
         await refreshEntitlements()
-        return isAdFree
+        if isAdFree { return .found }
+        return isCancelled ? .cancelled : .nothing
     }
 
     // MARK: Transactions

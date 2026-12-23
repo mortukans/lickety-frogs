@@ -269,9 +269,13 @@ struct LFPaywallView: View {
         guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
-        let found = await money.restore()
-        app.say(L(found ? "buy.restored" : "buy.notfound"))
-        if found { app.closePaywall() }
+        switch await money.restore() {
+        case .found:
+            app.say(L("buy.restored"))
+            app.closePaywall()
+        case .nothing: app.say(L("buy.notfound"))
+        case .cancelled: break
+        }
     }
 }
 

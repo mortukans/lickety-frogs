@@ -96,8 +96,11 @@ struct LFSettingsCard: View {
     }
 
     private func restore() async {
-        let found = await money.restore()
-        app.say(L(found ? "buy.restored" : "buy.notfound"))
+        switch await money.restore() {
+        case .found: app.say(L("buy.restored"))
+        case .nothing: app.say(L("buy.notfound"))
+        case .cancelled: break
+        }
     }
 }
 
