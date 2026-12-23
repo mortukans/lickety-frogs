@@ -1,4 +1,2 @@
-unit iPhone-16e -
-rain iPhone-16e R02Films/testA2Rain R02Films/testFinale ReviewVideos/testAdLogReplay
-f375 iPhone-SE-3rd-generation R02Films/testFinale
-f440 iPhone-17-Pro-Max R02Films/testFinale
+more iPhone-16e R02More/testHats R02More/testWorldGift R02More/testDaily R02More/testSmall
+reward iPhone-16e R02More/testFirstReward

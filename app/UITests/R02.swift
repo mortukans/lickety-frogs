@@ -249,6 +249,152 @@ final class R02Films: XCTestCase {
     }
 }
 
+/// Checks for fixes that the films of RETEST.md do not show.
+@MainActor
+final class R02More: XCTestCase {
+    override func setUp() async throws { continueAfterFailure = true }
+    override func tearDown() async throws { Review.stopRecording() }
+
+    private func label(_ app: XCUIApplication, _ id: String) -> String {
+        let element = Review.el(app, id)
+        return element.exists ? element.label : "-"
+    }
+
+    private func win(_ app: XCUIApplication, _ level: Int) -> String? {
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 15); Thread.sleep(forTimeInterval: 1)
+        Review.closeIntroCards(app)
+        Review.play(app, ReviewSolutions.levels[level]!.taps)
+        return Review.waitForResult(app, limit: 30, in: self)
+    }
+
+    func testHats() {
+        Review.startRecording("more-hats")
+        // B-010: tried hat for one level only.
+        let app = UITestKit.launch(["-screen", "hats", "-level", "28", "-coins", "100"])
+        Review.tap(app, "hat.party.try", wait: 15); Thread.sleep(forTimeInterval: 3)
+        UITestKit.shot("hat-after-try", in: self)
+        if !Review.ids(app).contains("lane.0") { Review.tap(app, "tab.pond"); Thread.sleep(forTimeInterval: 1); UITestKit.shot("hat-tried-home", in: self); Review.tap(app, "button.play") }
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 10); Thread.sleep(forTimeInterval: 1.5)
+        let points = Review.lanePoints(app); if let first = points.first { Review.tap(app, at: first) }
+        Thread.sleep(forTimeInterval: 0.9); UITestKit.shot("hat-level-28", in: self)
+        Review.waitSettled()
+        // The first tap was line 0; go on with whatever wins: the stored solution starts with its own first line.
+        Review.tap(app, "button.pause"); Review.tap(app, "button.restart"); Thread.sleep(forTimeInterval: 1.5)
+        Review.fact("try once, level 28: \(win(app, 28) ?? "none")")
+        Thread.sleep(forTimeInterval: 1.5); Review.tap(app, "button.next"); Thread.sleep(forTimeInterval: 2.5)
+        Review.closeIntroCards(app)
+        let next = Review.lanePoints(app); if let first = next.first { Review.tap(app, at: first) }
+        Thread.sleep(forTimeInterval: 0.9); UITestKit.shot("hat-level-29", in: self)
+        app.terminate()
+        // B-030: all 8 hats.
+        let hats = UITestKit.launch(["-screen", "hats"])
+        _ = Review.el(hats, "screen.hats").waitForExistence(timeout: 15); Thread.sleep(forTimeInterval: 1)
+        hats.swipeUp(); Thread.sleep(forTimeInterval: 1); UITestKit.shot("hats-5-to-8", in: self)
+        Review.stopRecording()
+    }
+
+    func testWorldGift() {
+        Review.startRecording("more-level-50")
+        let app = UITestKit.launch(["-screen", "play", "-level", "50"])
+        Review.fact("level 50: \(win(app, 50) ?? "none")")
+        Thread.sleep(forTimeInterval: 1.5); Review.tap(app, "button.next"); Thread.sleep(forTimeInterval: 1.5)
+        UITestKit.shot("level-50-gift", in: self)
+        Review.fact("after level 50: gift \(Review.el(app, "screen.gift").exists), map behind \(Review.el(app, "screen.map").exists)")
+        Review.tap(app, "button.claim"); Thread.sleep(forTimeInterval: 1.5); UITestKit.shot("level-50-map", in: self)
+        Review.stopRecording()
+    }
+
+    func testDaily() {
+        Review.startRecording("more-daily")
+        let app = UITestKit.launch(["-screen", "home", "-level", "60"])
+        _ = Review.el(app, "button.daily").waitForExistence(timeout: 15); Thread.sleep(forTimeInterval: 3)
+        Review.tap(app, "button.daily"); Review.tap(app, "button.playDaily"); let from = Date()
+        let there = Review.el(app, "lane.0").waitForExistence(timeout: 15)
+        Review.fact("daily: field \(there) after \(String(format: "%.1f", Date().timeIntervalSince(from))) s, loading text \(Review.el(app, "play.loading").exists)")
+        Thread.sleep(forTimeInterval: 1.5); UITestKit.shot("daily-world-2", in: self)
+        let day = Int((Date().timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT())) / 86400)
+        Review.play(app, ReviewSolutions.daily[day] ?? "")
+        Review.fact("daily \(day): \(Review.waitForResult(app, limit: 30, in: self) ?? "none")")
+        Thread.sleep(forTimeInterval: 1.5); UITestKit.shot("daily-result", in: self)
+        Review.stopRecording()
+    }
+
+    func testSmall() {
+        Review.startRecording("more-small")
+        // B-046: two very fast taps on the 250-coin rescue pay once. B-016: from the last lick to the card.
+        var app = UITestKit.launch(["-screen", "play", "-level", "30", "-nointro", "-coins", "2480"])
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 15)
+        Review.play(app, ReviewSolutions.losing[30]!.first)
+        _ = Review.waitForResult(app, limit: 20, in: self); Thread.sleep(forTimeInterval: 1)
+        Review.el(app, "button.rescueCoins").doubleTap(); Thread.sleep(forTimeInterval: 0.4)
+        let points = Review.lanePoints(app); if points.count > 3 { Review.tap(app, at: points[3]) }   // R01-03: a tap right away
+        Thread.sleep(forTimeInterval: 3)
+        Review.fact("double tap on the rescue: coins \(label(app, "play.coins")), text \(label(app, "toast")), pads \(Review.ids(app).filter { $0.hasPrefix("pad.") }.count)")
+        UITestKit.shot("rescue-after-double-tap", in: self)
+        app.terminate()
+        // B-055: Hint while frogs eat.
+        app = UITestKit.launch(["-screen", "play", "-level", "28", "-nointro", "-coins", "2480"])
+        _ = Review.el(app, "lane.0").waitForExistence(timeout: 15)
+        Review.tap(app, "booster.hint"); Review.tap(app, "button.coins", wait: 2); Thread.sleep(forTimeInterval: 0.6)
+        for point in Review.lanePoints(app) { Review.tap(app, at: point) }
+        Review.tap(app, "booster.hint"); Thread.sleep(forTimeInterval: 1.6)
+        UITestKit.shot("hint-while-eating", in: self)
+        Review.fact("hint while eating: pieces left \(Review.el(app, "booster.hint").value ?? "-")")
+        app.terminate()
+        // B-036: three rains.
+        for run in 1...3 {
+            app = UITestKit.launch(["-screen", "rainplay"])
+            _ = Review.el(app, "lane.0").waitForExistence(timeout: 15); Thread.sleep(forTimeInterval: 1)
+            UITestKit.shot("rain-world-\(run)", in: self); app.terminate(); Thread.sleep(forTimeInterval: 1)
+        }
+        // B-032: the reminder switch, refused.
+        app = UITestKit.launch(["-screen", "settings"])
+        Review.tap(app, "toggle.reminder", wait: 15); Thread.sleep(forTimeInterval: 1.5)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        UITestKit.shot("reminder-question", in: self)
+        for name in ["Don’t Allow", "Don't Allow"] where springboard.buttons[name].firstMatch.exists { springboard.buttons[name].firstMatch.tap(); break }
+        let answer = Review.el(app, "toast").waitForExistence(timeout: 5)
+        Review.fact("reminder refused: answer \(answer) \(label(app, "toast")), switch \(Review.el(app, "toggle.reminder").value ?? "-")")
+        UITestKit.shot("reminder-refused", in: self)
+        app.terminate()
+        // B-040: Calm motion, the gift stands still.
+        app = UITestKit.launch(["-screen", "settings"])
+        Review.tap(app, "toggle.calm", wait: 15); Review.tap(app, "button.close"); Thread.sleep(forTimeInterval: 0.6)
+        app.terminate()
+        Review.stopRecording()
+    }
+
+    /// B-041 on a new install with a real Google test ad: Shop, Watch ad, consent, ad.
+    func testFirstReward() {
+        Review.startRecording("more-first-reward")
+        let app = XCUIApplication(); app.launch()
+        Review.tap(app, "button.feed", wait: 25); Thread.sleep(forTimeInterval: 1.5)
+        Review.tap(app, "button.pause"); Review.tap(app, "button.leave"); Thread.sleep(forTimeInterval: 1)
+        Review.tap(app, "tab.shop"); Thread.sleep(forTimeInterval: 1.5)
+        let before = label(app, "button.coins")
+        Review.tap(app, "shop.free"); Thread.sleep(forTimeInterval: 3)
+        UITestKit.shot("reward-consent", in: self)
+        let agree = app.buttons["Consent"].firstMatch
+        if agree.waitForExistence(timeout: 5) { agree.tap(); Review.note("consent form answered") }
+        Thread.sleep(forTimeInterval: 2.5)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deny = springboard.buttons["Ask App Not to Track"].firstMatch
+        if deny.waitForExistence(timeout: 4) { deny.tap(); Review.note("tracking question answered") }
+        Thread.sleep(forTimeInterval: 8)
+        UITestKit.shot("reward-ad", in: self)
+        Review.fact("first reward: shop still in front \(Review.ids(app).contains("screen.shop")), text \(label(app, "toast"))")
+        // Test ads run for a few seconds, then a close button appears.
+        let end = Date().addingTimeInterval(50)
+        while Date() < end, !Review.ids(app).contains("screen.shop") {
+            for name in ["Close Advertisement", "Close Ad", "Close ad", "Close", "Close button"] where app.buttons[name].firstMatch.exists { app.buttons[name].firstMatch.tap(); break }
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        Thread.sleep(forTimeInterval: 1.5); UITestKit.shot("reward-after", in: self)
+        Review.fact("first reward: coins before \(before), after \(label(app, "button.coins")) / \(app.staticTexts["360"].exists)")
+        Review.stopRecording()
+    }
+}
+
 /// RETEST.md part B, on every phone size.
 @MainActor
 final class R02Pictures: XCTestCase {
