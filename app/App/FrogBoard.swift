@@ -39,6 +39,8 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     @Published var laneFrames: [CGRect] = []
     @Published var padFrames: [CGRect] = []
     @Published private(set) var title = ""
+    /// Hard or Super hard: the coloured tag next to the title.
+    @Published private(set) var hardTag: (text: String, isSuper: Bool)?
     @Published private(set) var world = 1 { didSet { placeBackdrop() } }
     /// Where the field and the pond picture are, both in the board's own space.
     var fieldFrame = CGRect.zero { didSet { placeBackdrop() } }
@@ -116,7 +118,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             world = max(1, min(6, level.world))
             title = PlayText.t("common.level", n: number)
             if let tag = level.hard {
-                title += " · " + PlayText.t(tag == .superHard ? "play.super" : "play.hard")
+                hardTag = (PlayText.t(tag == .superHard ? "play.super" : "play.hard"), tag == .superHard)
             }
             scene.load(level.definition, mode: .journey)
             showIntroCards(level)
@@ -554,11 +556,24 @@ struct FrogBoard: View {
                 }
             }
             VStack(spacing: 4) {
-                Text(model.title)
-                    .font(font(19))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                HStack(spacing: 7) {
+                    Text(model.title)
+                        .font(font(19))
+                        .foregroundStyle(Color.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if let tag = model.hardTag {
+                        Text(tag.text)
+                            .font(font(13))
+                            .foregroundStyle(Color.white)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(PlayUI.hex(tag.isSuper ? "#D42452" : "#A81FB8")))
+                            .overlay(Capsule().strokeBorder(Color.white, lineWidth: 2))
+                    }
+                }
                 GeometryReader { bar in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.black.opacity(0.35))
