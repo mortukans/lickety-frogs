@@ -50,6 +50,8 @@ struct LFHomeView: View {
         .onChange(of: money.pendingPassGift) { _, gift in
             if let gift = gift, app.sheet == nil { app.sheet = .gift(.pass(gift)) }
         }
+        // After the gift of level 300 is closed.
+        .onChange(of: app.sheet) { _, sheet in if sheet == nil { app.showFinaleIfDue() } }
     }
 
     private var topBar: some View {
@@ -158,7 +160,7 @@ struct LFHomeView: View {
         let done = progress.done
         let next = progress.nextGiftLevel
         let allDone = save.data.highestLevelFinished >= app.levelCount
-        let tone: LFTone = level?.hard == .superHard ? .pink : (level?.hard == .hard ? .purple : .green)
+        let tone: LFTone = allDone ? .green : level?.hard == .superHard ? .pink : (level?.hard == .hard ? .purple : .green)
         return VStack(spacing: 12) {
             if !allDone {
                 HStack(spacing: 8) {
@@ -181,11 +183,11 @@ struct LFHomeView: View {
             }
             Button {
                 app.tapFeedback()
-                app.playNext()
+                if allDone { app.open(.map) } else { app.playNext() }
             } label: {
                 VStack(spacing: 0) {
-                    Text(L("common.level", ["n": number]))
-                    if let tag = level?.hard {
+                    Text(allDone ? L("home.pick") : L("common.level", ["n": number]))
+                    if !allDone, let tag = level?.hard {
                         Text(L(tag == .superHard ? "home.super" : "home.hard"))
                             .font(LF.font(17))
                     }
@@ -210,6 +212,7 @@ struct LFHomeView: View {
         if app.sheet == nil, let gift = money.pendingPassGift {
             app.sheet = .gift(.pass(gift))
         }
+        app.showFinaleIfDue()
     }
 
     private func tapGus() {

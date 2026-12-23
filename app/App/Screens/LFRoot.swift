@@ -192,6 +192,7 @@ struct LFTabsView: View {
         case .rain: LFRainStartCard()
         case .gift(let gift): LFGiftCard(gift: gift)
         case .picture(let number): LFPictureCard(number: number)
+        case .finale: LFFinaleCard()
         }
     }
 }

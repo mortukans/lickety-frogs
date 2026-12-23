@@ -375,3 +375,40 @@ struct LFGiftCard: View {
         }
     }
 }
+
+// MARK: - After level 300
+
+struct LFFinaleCard: View {
+    @EnvironmentObject private var app: LFApp
+    @EnvironmentObject private var save: SaveStore
+
+    var body: some View {
+        let stars = save.data.stars.filter { $0.key >= 1 && $0.key <= app.levelCount }.values.reduce(0, +)
+        LFPopup(sound: nil) {
+            LFCard(title: L("end.title"), tone: .purple, close: { app.sheet = nil }) {
+                HStack(alignment: .bottom, spacing: -14) {
+                    Image("gus_jump").resizable().scaledToFit().frame(width: 170)
+                    Image("trophy").resizable().scaledToFit().frame(width: 96)
+                }
+                .accessibilityHidden(true)
+                Text(L("end.body"))
+                    .font(LF.body(18, 600))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 8)
+                LFGain(image: "star", text: L("end.stars", ["n": stars, "m": app.levelCount * 3]), size: 22)
+                    .accessibilityIdentifier("end.stars")
+                Button(L("home.rain")) { app.tapFeedback(); app.sheet = .rain }
+                    .lfButton(.purple, .normal, wide: true)
+                    .padding(.top, 14)
+                    .accessibilityIdentifier("button.endRain")
+                Button(L("daily.title")) { app.tapFeedback(); app.sheet = .daily }
+                    .lfButton(.blue, .normal, wide: true)
+                    .padding(.top, 6)
+                    .accessibilityIdentifier("button.endDaily")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.finale")
+        .onAppear { app.services.audio.play(.win) }
+    }
+}

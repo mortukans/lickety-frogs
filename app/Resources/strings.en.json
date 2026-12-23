@@ -25,5 +25,6 @@
   "ad.title": "Ad plays here", "ad.inter": "Full screen ad between levels", "ad.reward": "Rewarded ad. Reward: {r}", "ad.banner": "Banner ad", "ad.close": "Close ad", "ad.open": "App open ad",
   "a11y.queue": "Line {n}: {c} frog, belly {b}, {k} more behind", "a11y.pad": "Pad {n}: {s}",
   "set.reminder": "Daily reminder", "rem.note.title": "Today's candy picture is ready", "rem.note.body": "Gus is already drooling.",
-  "a11y.ate": "{c} frog ate {n}. Free pads: {f}", "a11y.empty": "Line {n}, empty", "a11y.chained": "chained", "a11y.asleep": "asleep, {n} more hops to wake up", "a11y.friends": "best friends, hops together with its neighbor", "a11y.snail": "snail"
+  "a11y.ate": "{c} frog ate {n}. Free pads: {f}", "a11y.empty": "Line {n}, empty", "a11y.chained": "chained", "a11y.asleep": "asleep, {n} more hops to wake up", "a11y.friends": "best friends, hops together with its neighbor", "a11y.snail": "snail",
+  "home.pick": "Pick a level", "end.title": "You ate all 300 pictures!", "end.body": "Gus has never been this full. Every picture hangs in your gallery.", "end.stars": "{n} of {m} stars"
 }

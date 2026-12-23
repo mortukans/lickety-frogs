@@ -21,6 +21,8 @@ struct LFPrefs: Codable, Equatable {
     var coachDone: [Int] = []
     /// Full screen ads seen, for the paywall that comes by itself once after the third.
     var paywallShownAlone = false
+    /// The card after level 300 was shown.
+    var finaleShown = false
 
     init() {}
 
@@ -35,6 +37,7 @@ struct LFPrefs: Codable, Equatable {
         firstTryStreak = try box.decodeIfPresent(Int.self, forKey: .firstTryStreak) ?? 0
         coachDone = try box.decodeIfPresent([Int].self, forKey: .coachDone) ?? []
         paywallShownAlone = try box.decodeIfPresent(Bool.self, forKey: .paywallShownAlone) ?? false
+        finaleShown = try box.decodeIfPresent(Bool.self, forKey: .finaleShown) ?? false
     }
 
     @MainActor

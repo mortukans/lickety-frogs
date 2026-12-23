@@ -33,6 +33,8 @@ enum LFSheet: Equatable {
     case rain
     case gift(LFGift)
     case picture(Int)
+    /// All levels are won.
+    case finale
 }
 
 /// A gift popup. Both kinds are already paid by MoneyFlow; the card only shows them (and can double a level gift).
@@ -130,6 +132,15 @@ final class LFApp: ObservableObject {
     /// The phone's Reduce Motion or the game's own switch: no turning, bobbing or popping (R01 B-040).
     var isCalm: Bool {
         return UIAccessibility.isReduceMotionEnabled || LFPrefs.read(services.save).calmMotion
+    }
+
+    var isEverythingEaten: Bool { return !levels.isEmpty && services.save.data.highestLevelFinished >= levelCount }
+
+    /// Once, on Home, when no other card is open (R01 B-038).
+    func showFinaleIfDue() {
+        guard isEverythingEaten, sheet == nil, !LFPrefs.read(services.save).finaleShown else { return }
+        LFPrefs.change(services.save) { $0.finaleShown = true }
+        sheet = .finale
     }
 
     // MARK: Moves

@@ -782,6 +782,39 @@
         }
       }
     },
+    "end.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gus has never been this full. Every picture hangs in your gallery."
+          }
+        }
+      }
+    },
+    "end.stars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{n} of {m} stars"
+          }
+        }
+      }
+    },
+    "end.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You ate all 300 pictures!"
+          }
+        }
+      }
+    },
     "fail.body": {
       "extractionState": "manual",
       "localizations": {
@@ -1196,6 +1229,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No ads"
+          }
+        }
+      }
+    },
+    "home.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a level"
           }
         }
       }
