@@ -45,3 +45,6 @@
 - play → qa | UITests | merge/move PlayFieldShotsTests.swift as you like; lanes/pads are overlays with hit testing off — tap by coordinate.
 
 - screens (merged): all screens wired to MoneyFlow + FrogBoard; run 51182286127 green (build, 70 unit tests, qa tour screenshots). Open: play card ids (screen.twist not found), play.board frame cut off at top, Journey level-2 pause id, paywall trial not shown with Products.storekit (money).
+
+## R02 (branch r02, merged to main 2026-12-23)
+Reviewer's R01 fixes and the open issues are in: 54 of 74 PASS in simulators, 20 NOT TESTED (phone, sound, purchases, waiting times). TestFlight build 2 = 7025a92. Re-tests run on the owner's Mac mini: push to `mac-test/<name>`, parts in `.github/mac-parts.txt`. Store build: ForceTestAds false + ALLOW_TEST_ADS NO (R01-13).
