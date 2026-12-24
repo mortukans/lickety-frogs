@@ -98,12 +98,14 @@ struct LFPlayView: View {
                         .allowsHitTesting(!isBannerHidden)
                 }
                 // Over the board, under the cards: the result fades in on the curtain, then the curtain goes (R02-03).
-                if showsCurtain {
-                    LF.pondBlue
-                        .ignoresSafeArea()
-                        .transition(.asymmetric(insertion: .identity, removal: .opacity))
-                        .zIndex(4)
-                }
+                // Always in place: an inserted view fades in, and that fade then plays while the ad goes away.
+                LF.pondBlue
+                    .ignoresSafeArea()
+                    .opacity(showsCurtain ? 1 : 0)
+                    .animation(showsCurtain ? nil : .easeOut(duration: 0.25), value: showsCurtain)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .zIndex(4)
                 if overlay != .none {
                     overlayView
                         .zIndex(5)
@@ -566,7 +568,7 @@ struct LFPlayView: View {
     /// and a curtain put up during the ad would only fade in when the ad is already going away.
     private func drawCurtain() async {
         showsCurtain = true
-        try? await Task.sleep(nanoseconds: 70_000_000)
+        try? await Task.sleep(nanoseconds: 120_000_000)
     }
 
     /// The result fades in (0.18 s) over the curtain. Then the curtain can go.
@@ -574,7 +576,7 @@ struct LFPlayView: View {
         guard showsCurtain else { return }
         Task {
             try? await Task.sleep(nanoseconds: 300_000_000)
-            withAnimation(.easeOut(duration: 0.25)) { showsCurtain = false }
+            showsCurtain = false
         }
     }
 
