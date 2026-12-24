@@ -98,6 +98,14 @@ private final class AudioPlayers: @unchecked Sendable {
             busyUntil[index] = now + UInt64(Double(buffer.frameLength) / buffer.format.sampleRate * 1_000_000_000)
             voices[index].volume = volume
             voices[index].scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-soundProbe") {
+                var peak: Float = 0
+                if let data = buffer.floatChannelData?[0] { for i in 0..<Int(buffer.frameLength) { peak = max(peak, abs(data[i])) } }
+                let text = "PLAY \(sound.file) voice \(index) volume \(volume) frames \(buffer.frameLength) clip peak \(peak) playing \(voices[index].isPlaying) time \(String(describing: voices[index].lastRenderTime?.sampleTime)) out \(engine.mainMixerNode.outputVolume)"
+                Logger(subsystem: "lv.licketyfrogs.app", category: "probe").notice("\(text, privacy: .public)")
+            }
+            #endif
         }
     }
 
@@ -161,7 +169,11 @@ private final class AudioPlayers: @unchecked Sendable {
             engine.prepare()
             guard (try? engine.start()) != nil else { return }
         }
-        voices.forEach { $0.play() }
+        for voice in voices {
+            voice.stop()   // a voice that was playing when iOS stopped the engine does not play again without this
+            voice.play()
+        }
+        busyUntil = Array(repeating: 0, count: busyUntil.count)
         areVoicesOn = true
     }
 
