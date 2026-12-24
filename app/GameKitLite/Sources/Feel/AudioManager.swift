@@ -32,17 +32,42 @@ struct SoundName: Hashable {
     ]
 }
 
-/// The players and the audio session. Everything in here runs on one serial queue, never on the main thread:
-/// starting an AVAudioPlayer can block for some milliseconds, and iOS warns about it (R01 B-060).
+/// The sounds, the music and the audio session. Everything in here runs on one serial queue, never on the main thread
+/// (R01 B-060).
+/// Sounds: one engine that keeps running, with every file unpacked in memory. Starting an AVAudioPlayer opens a new
+/// audio queue in iOS each time; with 25 sounds a second that made the whole phone stutter (R04).
 private final class AudioPlayers: @unchecked Sendable {
+    private struct Clip: Hashable {
+        let sound: SoundName
+        let rate: Float
+    }
+
     private let queue = DispatchQueue(label: "game.audio", qos: .userInitiated)
-    private let voicesPerSound = 4
     /// A sound that had to wait longer (files still loading) would come too late: leave it out.
     private let longestWait: UInt64 = 200_000_000
 
-    private var pools: [SoundName: [AVAudioPlayer]] = [:]
-    private var nextVoice: [SoundName: Int] = [:]
+    private let engine = AVAudioEngine()
+    private let voices = (0..<14).map { _ in AVAudioPlayerNode() }
+    /// When each voice is done, in uptime nanoseconds.
+    private var busyUntil = Array(repeating: UInt64(0), count: 14)
+    private var isWired = false
+    private var areVoicesOn = false
+    private var isSuspended = false
+    private var nextStart: UInt64 = 0
+    private var clips: [Clip: AVAudioPCMBuffer] = [:]
     private var music: AVAudioPlayer?
+    private var observer: NSObjectProtocol?
+
+    init() {
+        // Headphones in or out: iOS stops the engine. The next sound starts it again.
+        observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
+            self?.queue.async { self?.areVoicesOn = false }
+        }
+    }
+
+    deinit {
+        if let observer = observer { NotificationCenter.default.removeObserver(observer) }
+    }
 
     func load(sounds: [(SoundName, URL)], music musicURL: URL?, musicVolume: Float) {
         queue.async { [self] in
@@ -53,43 +78,52 @@ private final class AudioPlayers: @unchecked Sendable {
                 music?.volume = musicVolume
                 music?.prepareToPlay()
             }
-            for (sound, url) in sounds where pools[sound] == nil {
-                var pool: [AVAudioPlayer] = []
-                for _ in 0..<voicesPerSound {
-                    if let player = try? AVAudioPlayer(contentsOf: url) {
-                        player.enableRate = true
-                        player.prepareToPlay()
-                        pool.append(player)
-                    }
-                }
-                pools[sound] = pool
+            for (sound, url) in sounds where clips[Clip(sound: sound, rate: 1)] == nil {
+                clips[Clip(sound: sound, rate: 1)] = AudioPlayers.read(url)
             }
+            startEngine()
         }
     }
 
     func play(_ sound: SoundName, volume: Float, rate: Float) {
         let asked = DispatchTime.now().uptimeNanoseconds
         queue.async { [self] in
-            guard DispatchTime.now().uptimeNanoseconds - asked < longestWait else { return }
-            guard let pool = pools[sound], !pool.isEmpty else { return }
-            let index = (nextVoice[sound] ?? 0) % pool.count
-            nextVoice[sound] = index + 1
-            let player = pool[index]
-            player.volume = volume
-            player.rate = rate
-            player.currentTime = 0
-            player.play()
+            let now = DispatchTime.now().uptimeNanoseconds
+            guard now - asked < longestWait, !isSuspended, let buffer = buffer(sound, rate: rate) else { return }
+            if !areVoicesOn || !engine.isRunning { startEngine() }
+            guard areVoicesOn, engine.isRunning else { return }
+            // A free voice, or the one that is nearly done.
+            guard let index = busyUntil.indices.min(by: { busyUntil[$0] < busyUntil[$1] }) else { return }
+            busyUntil[index] = now + UInt64(Double(buffer.frameLength) / buffer.format.sampleRate * 1_000_000_000)
+            voices[index].volume = volume
+            voices[index].scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
         }
     }
 
     func stopSounds() {
         queue.async { [self] in
-            pools.values.forEach { pool in pool.forEach { if $0.isPlaying { $0.stop() } } }
+            stopVoices()
+        }
+    }
+
+    /// While an ad is on screen or the app is in the background the engine rests.
+    func setSuspended(_ isSuspended: Bool) {
+        queue.async { [self] in
+            self.isSuspended = isSuspended
+            if isSuspended {
+                stopVoices()
+                engine.pause()
+            } else {
+                nextStart = 0
+                startEngine()
+            }
         }
     }
 
     func setMusicVolume(_ volume: Float) {
-        queue.async { [self] in music?.volume = volume }
+        queue.async { [self] in
+            if let music = music, music.volume != volume { music.volume = volume }
+        }
     }
 
     /// The music runs when the game wants it and the player has no music of their own.
@@ -103,6 +137,75 @@ private final class AudioPlayers: @unchecked Sendable {
                 music.pause()
             }
         }
+    }
+
+    // MARK: On the queue
+
+    /// Tries at most once a second: during a phone call iOS says no.
+    private func startEngine() {
+        let now = DispatchTime.now().uptimeNanoseconds
+        guard !isSuspended, let format = clips.values.first?.format, now >= nextStart else { return }
+        nextStart = now + 1_000_000_000
+        if !isWired {
+            for voice in voices {
+                engine.attach(voice)
+                engine.connect(voice, to: engine.mainMixerNode, format: format)
+            }
+            isWired = true
+        }
+        if !engine.isRunning {
+            engine.prepare()
+            guard (try? engine.start()) != nil else { return }
+        }
+        voices.forEach { $0.play() }
+        areVoicesOn = true
+    }
+
+    private func stopVoices() {
+        guard areVoicesOn else { return }
+        voices.forEach { $0.stop() }
+        areVoicesOn = false
+        nextStart = 0
+        busyUntil = Array(repeating: 0, count: busyUntil.count)
+    }
+
+    private static let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
+
+    /// The whole file as 44.1 kHz mono, the one format of all voices.
+    private static func read(_ url: URL) -> AVAudioPCMBuffer? {
+        guard let format = format, let file = try? AVAudioFile(forReading: url), file.length > 0,
+              let raw = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+              (try? file.read(into: raw)) != nil else { return nil }
+        if file.processingFormat == format { return raw }
+        let room = AVAudioFrameCount(Double(raw.frameLength) * format.sampleRate / file.processingFormat.sampleRate) + 1024
+        guard let converter = AVAudioConverter(from: file.processingFormat, to: format),
+              let result = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: room) else { return nil }
+        var isGiven = false
+        var error: NSError?
+        converter.convert(to: result, error: &error) { _, status in
+            status.pointee = isGiven ? .endOfStream : .haveData
+            isGiven = true
+            return raw
+        }
+        return error == nil ? result : nil
+    }
+
+    /// The clip at another speed is made once and kept. Slower is also lower, as in the prototype.
+    private func buffer(_ sound: SoundName, rate: Float) -> AVAudioPCMBuffer? {
+        if let clip = clips[Clip(sound: sound, rate: rate)] { return clip }
+        guard rate > 0.1, let plain = clips[Clip(sound: sound, rate: 1)], let from = plain.floatChannelData?[0] else { return nil }
+        let last = Int(plain.frameLength) - 1
+        let count = Int(Float(plain.frameLength) / rate)
+        guard last > 0, count > 0, let made = AVAudioPCMBuffer(pcmFormat: plain.format, frameCapacity: AVAudioFrameCount(count)),
+              let to = made.floatChannelData?[0] else { return nil }
+        for i in 0..<count {
+            let place = Double(i) * Double(rate)
+            let k = min(last, Int(place)), part = Float(place - Double(k))
+            to[i] = from[k] + (from[min(last, k + 1)] - from[k]) * part
+        }
+        made.frameLength = AVAudioFrameCount(count)
+        clips[Clip(sound: sound, rate: rate)] = made
+        return made
     }
 
     private func activateSession() {
@@ -164,12 +267,13 @@ final class AudioManager {
     func suspend() {
         isSuspended = true
         updateMusic()
-        players.stopSounds()
+        players.setSuspended(true)
     }
 
     func resume() {
         isSuspended = false
         players.setMusic(on: isMusicOn, activate: true)
+        players.setSuspended(false)
     }
 
     // MARK: Private
