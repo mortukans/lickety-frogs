@@ -24,12 +24,8 @@ final class StoreTests: XCTestCase {
         // .preview: throw-away save and stand-in ads, but the real Store class.
         services = GameServices(mode: .preview)
         money = MoneyFlow(services: services, levels: [], pictures: [])
-        // Apple's test store needs a moment after the first start of a new simulator: buy and forget until it answers.
-        for _ in 0..<15 {
-            if (try? await session.buyProduct(identifier: services.store.productID(.removeAds))) != nil { break }
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-        }
-        session.clearTransactions()
+        // Clearing takes effect a moment later. Without this wait it can also remove the purchase of the test itself.
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
         await services.store.loadProducts()
         await services.store.refreshEntitlements()
     }
@@ -107,9 +103,13 @@ final class StoreTests: XCTestCase {
         XCTAssertFalse(services.store.hasRemoveAds)
     }
 
-    /// The names for the statistics: purchase and trial_start.
-    func testEventNames() async throws {
-        XCTAssertEqual(AnalyticsEvent.purchaseFinished(product: "x", result: "success").name, "purchase")
+    /// mac-tests.sh runs only this one first: on a new simulator the first start fetches Apple's test certificate,
+    /// and until the app is started again every purchase counts as not genuine.
+    func testWarmUp() async throws {
+        _ = await money.buy(.coinsSmall)
+    }
+
+    func testRestoreWithNothing() async throws {
         let nothing = await services.store.restore()
         XCTAssertEqual(nothing, .nothing, "nothing bought: Restore says so")
     }

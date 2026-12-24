@@ -45,6 +45,8 @@ while read -r NAME DEVICE TESTS <&3; do
   ONLY=(); for T in $TESTS; do case "$T" in -) ONLY+=("-only-testing:LicketyFrogsTests");; store) ONLY+=("-only-testing:LicketyFrogsStoreTests");; *) ONLY+=("-only-testing:LicketyFrogsUITests/$T");; esac; done
   LIMIT=1800; [ "$NAME" = store ] && LIMIT=180
   echo "== part $NAME $(date)"
+  [ "$NAME" = store ] && xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
+    "-only-testing:LicketyFrogsStoreTests/StoreTests/testWarmUp" > "$O/logs/warm-up.txt" 2>&1
   TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance $LIMIT -maximum-test-execution-time-allowance $LIMIT "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
   touch "$O/shots/quit"; wait "$R"; kill "$L1" "$L2" 2>/dev/null; PIDS=()
