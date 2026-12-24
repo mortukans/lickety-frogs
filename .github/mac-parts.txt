@@ -1,3 +1,3 @@
-lag iPhone-17-Pro-Max R04/testSelf
-sample iPhone-17-Pro-Max R04/testSelf
-unit iPhone-17-Pro-Max -
+look iPhone-17-Pro-Max R04/testLook
+sound iPhone-17-Pro-Max R04/testSound
+film iPhone-16e R03/testFilm

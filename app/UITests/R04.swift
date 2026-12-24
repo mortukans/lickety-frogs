@@ -38,6 +38,16 @@ final class R04: XCTestCase {
         }
     }
 
+    /// Is there sound, also after a trip to the background? The answer is in logs/app.log, lines with SOUND.
+    func testSound() {
+        let app = UITestKit.launch(["-screen", "play", "-level", "13", "-nointro", "-soundProbe", "-autoTap"])
+        Thread.sleep(forTimeInterval: 6)
+        XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 4); app.activate(); Thread.sleep(forTimeInterval: 2)
+        Review.tap(app, "button.resume"); Thread.sleep(forTimeInterval: 7)
+        UITestKit.shot("sound-after-return", in: self)
+        app.terminate()
+    }
+
     /// Film and pictures of tongues, numbers and combo words, to compare the look.
     func testLook() {
         Review.startRecording("look")

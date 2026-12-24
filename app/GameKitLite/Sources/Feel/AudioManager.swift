@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import os
 
 /// The sound names shared by all games. A game adds its own in an extension:
 ///     extension SoundName { static let slurpShort = SoundName("slurp_short") }
@@ -152,6 +153,9 @@ private final class AudioPlayers: @unchecked Sendable {
                 engine.connect(voice, to: engine.mainMixerNode, format: format)
             }
             isWired = true
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-soundProbe") { listen() }
+            #endif
         }
         if !engine.isRunning {
             engine.prepare()
@@ -160,6 +164,19 @@ private final class AudioPlayers: @unchecked Sendable {
         voices.forEach { $0.play() }
         areVoicesOn = true
     }
+
+    #if DEBUG
+    /// `-soundProbe`: writes how loud the engine's own output is, because nobody can hear a simulator in a test.
+    private func listen() {
+        let log = Logger(subsystem: "lv.licketyfrogs.app", category: "probe")
+        engine.mainMixerNode.installTap(onBus: 0, bufferSize: 22_050, format: nil) { buffer, _ in
+            guard let data = buffer.floatChannelData?[0] else { return }
+            var peak: Float = 0
+            for i in 0..<Int(buffer.frameLength) { peak = max(peak, abs(data[i])) }
+            log.notice("SOUND peak \(peak, privacy: .public)")
+        }
+    }
+    #endif
 
     private func stopVoices() {
         guard areVoicesOn else { return }
