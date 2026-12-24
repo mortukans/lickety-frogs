@@ -51,8 +51,8 @@ struct LFPlayView: View {
     @State private var started = false
     /// True for a moment after a card came up by itself.
     @State private var ignoresTaps = false
-    /// A plain curtain between the finished board and an ad (R02-03).
-    @State private var showsCurtain = false
+    /// The finished board is gone before an ad opens, so it cannot flash up between the ad and the result (R02-03).
+    @State private var hidesBoard = false
     @State private var isLeaving = false
     /// Where the player goes when the pass screen after the third ad is closed (R02-02).
     @State private var afterPaywall: (() -> Void)?
@@ -97,15 +97,10 @@ struct LFPlayView: View {
                         .opacity(isBannerHidden ? 0 : 1)
                         .allowsHitTesting(!isBannerHidden)
                 }
-                // Over the board, under the cards: the result fades in on the curtain, then the curtain goes (R02-03).
-                // Always in place: an inserted view fades in, and that fade then plays while the ad goes away.
-                LF.pondBlue
-                    .ignoresSafeArea()
-                    .opacity(showsCurtain ? 1 : 0)
-                    .animation(showsCurtain ? nil : .easeOut(duration: 0.25), value: showsCurtain)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-                    .zIndex(4)
+                // R02-03. Hidden, not covered: while a full-screen ad fades in or out, iOS makes every layer of this
+                // screen see-through by itself, so a board under a cover would shine through it.
+                .opacity(hidesBoard ? 0 : 1)
+                .animation(hidesBoard ? nil : .easeOut(duration: 0.25), value: hidesBoard)
                 if overlay != .none {
                     overlayView
                         .zIndex(5)
@@ -523,7 +518,7 @@ struct LFPlayView: View {
             : .journeyWon(level: session.level, stars: stars, goldCandies: gold)
         let paid = money.payEnd(end, playedDay: mode == .daily ? Int(session.seed) : nil)
         try? await Task.sleep(nanoseconds: 850_000_000)
-        let input = await money.showEnd(paid, willShowAd: drawCurtain)
+        let input = await money.showEnd(paid, willShowAd: hideBoard)
         result = input
         shownCoins = input.coins
         let shown = LFEnd(didWin: true, stars: stars, coins: input.coins, score: 0, canDouble: input.canDoubleCoins)
@@ -553,7 +548,7 @@ struct LFPlayView: View {
         case .daily: end = .dailyLost
         case .endless: end = .rainOver(score: score, waves: PlayOutcome.last?.waves ?? 1)
         }
-        let input = await money.levelEnded(end, willShowAd: drawCurtain)
+        let input = await money.levelEnded(end, willShowAd: hideBoard)
         result = input
         if mode == .endless {
             overlay = .rainOver(LFEnd(didWin: false, stars: 0, coins: input.coins, score: score,
@@ -564,19 +559,18 @@ struct LFPlayView: View {
         endingShown()
     }
 
-    /// Right before an ad opens. The curtain must be on screen by then: while an ad covers the app nothing is drawn,
-    /// and a curtain put up during the ad would only fade in when the ad is already going away.
-    private func drawCurtain() async {
-        showsCurtain = true
+    /// Right before an ad opens. It needs a moment to be drawn: nothing changes on screen while an ad covers the app.
+    private func hideBoard() async {
+        hidesBoard = true
         try? await Task.sleep(nanoseconds: 120_000_000)
     }
 
-    /// The result fades in (0.18 s) over the curtain. Then the curtain can go.
+    /// The result fades in (0.18 s) on the plain background. Then the board can come back behind it.
     private func endingShown() {
-        guard showsCurtain else { return }
+        guard hidesBoard else { return }
         Task {
             try? await Task.sleep(nanoseconds: 300_000_000)
-            showsCurtain = false
+            hidesBoard = false
         }
     }
 
