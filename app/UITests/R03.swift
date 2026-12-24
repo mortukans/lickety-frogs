@@ -1,4 +1,3 @@
-import StoreKitTest
 import XCTest
 
 /// Round R03: the uncut film and everything RETEST.md calls "possible without a phone".
@@ -70,56 +69,6 @@ final class R03: XCTestCase {
         }
         _ = Review.el(app, "lane.0").waitForExistence(timeout: 15); Thread.sleep(forTimeInterval: 2)
         Review.fact("film ends in: \(label(app, "play.title"))")
-        Review.stopRecording()
-    }
-
-    // MARK: Store (Products.storekit, no account needed)
-
-    func testStore() throws {
-        let session = try SKTestSession(configurationFileNamed: "Products")
-        session.resetToDefaultState(); session.clearTransactions(); session.disableDialogs = true
-        Review.startRecording("store")
-        let pass = "lv.licketyfrogs.app.pass.yearly"
-        var app = live(["-finished", "20"])
-        Review.tap(app, "tab.shop", wait: 25); Thread.sleep(forTimeInterval: 3)
-        UITestKit.shot("store-before", in: self)
-        Review.fact("shop: badge Free 7d \(has(app, "Free 7d")), pack 1 \(label(app, "shop.pack.1")), coins \(label(app, "button.coins"))")
-        Review.tap(app, "shop.pack.1"); Thread.sleep(forTimeInterval: 3)
-        UITestKit.shot("store-coins-bought", in: self)
-        Review.fact("coins bought: text \(label(app, "toast")), transactions \(session.allTransactions().count)")
-        Review.tap(app, "button.pass"); Thread.sleep(forTimeInterval: 2)
-        UITestKit.shot("store-pass", in: self)
-        Review.fact("pass screen: button \(label(app, "button.subscribe")), badge 58 \(has(app, "58")), badge 62 \(has(app, "62"))")
-        Review.tap(app, "button.subscribe"); Thread.sleep(forTimeInterval: 4)
-        UITestKit.shot("store-pass-bought", in: self)
-        Review.fact("pass bought: transactions \(session.allTransactions().map { $0.productIdentifier }), text \(label(app, "toast"))")
-        if Review.ids(app).contains("screen.gift") { UITestKit.shot("store-pass-gift", in: self); Review.tap(app, "button.claim"); Thread.sleep(forTimeInterval: 1) }
-        Review.tap(app, "tab.hats"); Thread.sleep(forTimeInterval: 1); app.swipeUp(); Thread.sleep(forTimeInterval: 0.8)
-        Review.tap(app, "hat.crown.wear"); Thread.sleep(forTimeInterval: 0.8); UITestKit.shot("store-crown", in: self)
-        Review.tap(app, "tab.pond"); Thread.sleep(forTimeInterval: 1.5)
-        if Review.ids(app).contains("screen.gift") { Review.tap(app, "button.claim"); Thread.sleep(forTimeInterval: 1) }
-        UITestKit.shot("store-home-with-pass", in: self)
-        Review.fact("home with pass: No ads tile \(Review.el(app, "button.noads").exists)")
-        // The pass ends.
-        try session.expireSubscription(productIdentifier: pass)
-        Thread.sleep(forTimeInterval: 1); app.terminate(); app = live()
-        _ = Review.el(app, "screen.home").waitForExistence(timeout: 25); Thread.sleep(forTimeInterval: 3)
-        UITestKit.shot("store-home-pass-ended", in: self)
-        Review.fact("pass ended: No ads tile \(Review.el(app, "button.noads").exists)")
-        Review.tap(app, "tab.shop"); Thread.sleep(forTimeInterval: 2.5); UITestKit.shot("store-shop-pass-ended", in: self)
-        Review.fact("shop after the trial is used up: badge Free 7d \(has(app, "Free 7d"))")
-        Review.tap(app, "button.pass"); Thread.sleep(forTimeInterval: 1.5)
-        Review.fact("pass screen after the trial: button \(label(app, "button.subscribe"))"); UITestKit.shot("store-pass-again", in: self)
-        Review.tap(app, "button.close"); Thread.sleep(forTimeInterval: 0.8)
-        Review.tap(app, "tab.hats"); Thread.sleep(forTimeInterval: 1); app.swipeUp(); Thread.sleep(forTimeInterval: 0.8)
-        UITestKit.shot("store-crown-pass-ended", in: self)
-        Review.fact("crown after the pass: worn \(Review.el(app, "hat.crown.worn").exists), needs pass \(Review.el(app, "hat.crown.pass").exists)")
-        // Remove ads forever, then Restore on a "new phone" (new save is not possible here, so only that Restore answers).
-        Review.tap(app, "tab.shop"); Thread.sleep(forTimeInterval: 1); app.swipeUp()
-        Review.tap(app, "shop.removeads"); Thread.sleep(forTimeInterval: 3)
-        Review.fact("remove ads: text \(label(app, "toast")), No ads row left \(Review.el(app, "shop.removeads").exists)")
-        Review.tap(app, "tab.pond"); Review.tap(app, "button.settings"); Review.tap(app, "button.restore"); Thread.sleep(forTimeInterval: 2.5)
-        Review.fact("restore: \(label(app, "toast"))"); UITestKit.shot("store-restore", in: self)
         Review.stopRecording()
     }
 
@@ -216,7 +165,9 @@ final class R03: XCTestCase {
             loseRain(app)
             UITestKit.shot("rain-player-\(run)", in: self)
             Review.tap(app, "button.retry")
-            Review.fact("rain run \(run), Try again: questions \(answerQuestions(app, wait: run == 3 ? 12 : 3))")
+            // Google keeps an invisible copy of its form around, so only a picture proves that nothing came after runs 1 and 2.
+            if run < 3 { Thread.sleep(forTimeInterval: 2.5); UITestKit.shot("rain-player-after-\(run)", in: self); continue }
+            Review.fact("rain run 3, Try again: questions \(answerQuestions(app, wait: 12))")
         }
         Review.stopRecording()
     }
@@ -233,7 +184,8 @@ final class R03: XCTestCase {
             }
             if labels["screen.rainover"] != nil { return }
             if labels["screen.rescue"] != nil {
-                if turn % 1 == 0 { UITestKit.shot("rain-keep-going", in: self) }
+                Thread.sleep(forTimeInterval: 1.3)   // the card is still popping in
+                UITestKit.shot("rain-keep-going", in: self)
                 Review.tap(app, "button.giveup"); _ = Review.waitForResult(app, limit: 40, in: self); return
             }
             let waiting = Set((0..<7).compactMap { labels["pad.\($0)"]?.components(separatedBy: ": ").last }.filter { $0 != "-" }.compactMap { $0.components(separatedBy: " ").first })
@@ -307,7 +259,8 @@ final class R03: XCTestCase {
         var app = UITestKit.launch(["-screen", "play", "-level", "30", "-nointro", "-coins", "2480"])
         _ = Review.el(app, "lane.0").waitForExistence(timeout: 15)
         Review.tap(app, "booster.hint"); Review.tap(app, "button.coins", wait: 2); Thread.sleep(forTimeInterval: 0.6)
-        Review.play(app, "22332"); Review.tap(app, "booster.hint"); Thread.sleep(forTimeInterval: 0.9)
+        Review.play(app, "10100"); Review.play(app, "0"); Review.tap(app, "booster.hint")
+        _ = Review.el(app, "play.toast").waitForExistence(timeout: 5)
         Review.fact("hint before the loss: \(label(app, "play.toast"))"); UITestKit.shot("hint-no-way", in: self)
         app.terminate()
         app = UITestKit.launch(["-screen", "hats", "-coins", "2480"])

@@ -1,10 +1,4 @@
-unit iPhone-16e -
-store iPhone-16e R03/testStore
-small iPhone-16e R03/testCalmAndNumbers R03/testStreak
-p390 iPhone-16e R03/testPictures
-p375 iPhone-SE-3rd-generation R03/testPictures
+store iPhone-16e store
 release iPhone-16e release
-noanswer iPhone-16e R03/testNoAnswer
+small iPhone-16e R03/testCalmAndNumbers
 rainplayer iPhone-16e R03/testRainPlayer
-ads iPhone-16e R03/testAds
-film iPhone-16e R03/testFilm

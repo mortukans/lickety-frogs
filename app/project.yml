@@ -171,8 +171,6 @@ targets:
     platform: iOS
     sources:
       - path: UITests
-      - path: Products.storekit            # SKTestSession: buying without an account
-        buildPhase: resources
     dependencies:
       - target: LicketyFrogs
     settings:
@@ -182,6 +180,21 @@ targets:
         TEST_TARGET_NAME: LicketyFrogs
         TARGETED_DEVICE_FAMILY: "1"
 
+  # Apple's local test store works only from inside the app, so these tests have the app as their host.
+  LicketyFrogsStoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: StoreTests
+      - path: Products.storekit
+        buildPhase: resources
+    dependencies:
+      - target: LicketyFrogs
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: lv.licketyfrogs.app.storetests
+
 schemes:
   LicketyFrogs:
     build:
@@ -189,6 +202,7 @@ schemes:
         LicketyFrogs: all
         LicketyFrogsTests: [test]
         LicketyFrogsUITests: [test]
+        LicketyFrogsStoreTests: [test]
     run:
       config: Debug
       storeKitConfiguration: Products.storekit
@@ -197,5 +211,6 @@ schemes:
       targets:
         - LicketyFrogsTests
         - LicketyFrogsUITests
+        - LicketyFrogsStoreTests
     archive:
       config: Release

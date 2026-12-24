@@ -34,13 +34,15 @@ while read -r NAME DEVICE TESTS <&3; do
     # R01-12: a Release build must ignore the test switches.
     kill "${PIDS[@]}" 2>/dev/null; touch "$O/shots/quit"; PIDS=()
     xcodebuild build "${XC[@]/Debug/Release}" -destination "id=$U" 2>&1 | tee "$O/logs/build-release.txt" | tail -3
+    xcrun simctl delete "$U" > /dev/null 2>&1
+    U=$(xcrun simctl create "LF-REL-$$" "com.apple.CoreSimulator.SimDeviceType.$DEVICE" "$RT"); xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
     xcrun simctl install "$U" "$DERIVED_DATA/Build/Products/Release-iphonesimulator/LicketyFrogs.app" || FAILED=1
     xcrun simctl launch "$U" lv.licketyfrogs.app -preview -screen shop -level 200 -finished 50; sleep 9
     xcrun simctl io "$U" screenshot "$O/shots/release-with-switches.png"
-    xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""; continue
+    xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""; rm -f "$O/shots/quit"; continue
   fi
   # "-" = the unit tests, otherwise a list of UI tests.
-  ONLY=(); for T in $TESTS; do [ "$T" = "-" ] && ONLY+=("-only-testing:LicketyFrogsTests") || ONLY+=("-only-testing:LicketyFrogsUITests/$T"); done
+  ONLY=(); for T in $TESTS; do case "$T" in -) ONLY+=("-only-testing:LicketyFrogsTests");; store) ONLY+=("-only-testing:LicketyFrogsStoreTests");; *) ONLY+=("-only-testing:LicketyFrogsUITests/$T");; esac; done
   echo "== part $NAME $(date)"
   TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
