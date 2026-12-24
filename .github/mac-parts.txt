@@ -1,4 +1,2 @@
-store iPhone-16e store
-release iPhone-16e release
-small iPhone-16e R03/testCalmAndNumbers
-rainplayer iPhone-16e R03/testRainPlayer
+unit iPhone-16e -
+film iPhone-16e R03/testFilm
