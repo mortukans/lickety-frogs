@@ -30,6 +30,15 @@ while read -r NAME DEVICE TESTS <&3; do
   xcrun simctl spawn "$U" log stream --level default --style compact --predicate 'process == "LicketyFrogs" AND messageType >= 16' > "$O/logs/console-errors.log" 2>&1 & L2=$!
   bash ../tools/capture/recorder.sh "$U" "$O/shots" "$O/video" & R=$!
   PIDS=("$L1" "$L2" "$R")
+  if [ "$TESTS" = "release" ]; then
+    # R01-12: a Release build must ignore the test switches.
+    kill "${PIDS[@]}" 2>/dev/null; touch "$O/shots/quit"; PIDS=()
+    xcodebuild build "${XC[@]/Debug/Release}" -destination "id=$U" 2>&1 | tee "$O/logs/build-release.txt" | tail -3
+    xcrun simctl install "$U" "$DERIVED_DATA/Build/Products/Release-iphonesimulator/LicketyFrogs.app" || FAILED=1
+    xcrun simctl launch "$U" lv.licketyfrogs.app -preview -screen shop -level 200 -finished 50; sleep 9
+    xcrun simctl io "$U" screenshot "$O/shots/release-with-switches.png"
+    xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""; continue
+  fi
   # "-" = the unit tests, otherwise a list of UI tests.
   ONLY=(); for T in $TESTS; do [ "$T" = "-" ] && ONLY+=("-only-testing:LicketyFrogsTests") || ONLY+=("-only-testing:LicketyFrogsUITests/$T"); done
   echo "== part $NAME $(date)"

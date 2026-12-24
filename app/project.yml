@@ -171,6 +171,8 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+      - path: Products.storekit            # SKTestSession: buying without an account
+        buildPhase: resources
     dependencies:
       - target: LicketyFrogs
     settings:
