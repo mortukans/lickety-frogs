@@ -47,6 +47,14 @@ while read -r NAME DEVICE TESTS <&3; do
   echo "== part $NAME $(date)"
   [ "$NAME" = store ] && xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
     "-only-testing:LicketyFrogsStoreTests/StoreTests/testWarmUp" > "$O/logs/warm-up.txt" 2>&1
+  # Stack samples of the app (simulator apps are plain Mac processes): what runs on the main thread, every millisecond.
+  if [ "$NAME" = sample ]; then
+    ( for k in 1 2 3; do
+        for w in $(seq 1 600); do P=$(pgrep -n -f "$U.*LicketyFrogs.app/LicketyFrogs"); [ -n "$P" ] && break; sleep 0.2; done
+        [ -n "$P" ] || exit; sleep 4; sample "$P" 7 1 -file "$O/logs/sample-$k.txt" > /dev/null 2>&1
+        while kill -0 "$P" 2>/dev/null; do sleep 0.3; done
+      done ) & PIDS+=("$!")
+  fi
   TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
     -test-timeouts-enabled YES -default-test-execution-time-allowance $LIMIT -maximum-test-execution-time-allowance $LIMIT "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
   touch "$O/shots/quit"; wait "$R"; kill "$L1" "$L2" 2>/dev/null; PIDS=()

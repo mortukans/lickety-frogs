@@ -418,8 +418,13 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
 
     // MARK: FrogSceneHost
 
+    #if DEBUG
+    func scenePlay(_ sound: PlaySound, volume: Float) { FrameProbe.part("sound") { self.sound?.play(sound, volume: volume) } }
+    func sceneHaptic(_ kind: PlayHaptic) { FrameProbe.part("haptic") { haptics.fire(kind) } }
+    #else
     func scenePlay(_ sound: PlaySound, volume: Float) { self.sound?.play(sound, volume: volume) }
     func sceneHaptic(_ kind: PlayHaptic) { haptics.fire(kind) }
+    #endif
     func sceneToast(_ key: String, n: Int?) { show(key, n: n) }
 
     func sceneDidMove(line: Int) {

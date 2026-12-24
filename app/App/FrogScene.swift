@@ -843,9 +843,13 @@ final class FrogScene: SKScene {
         drawnFrames += 1
         #if DEBUG
         FrameProbe.frame(eating: !licks.isEmpty || isInFlight || !leavers.isEmpty)
-        #endif
+        if FrameProbe.isAutoTap, drawnFrames > 60, drawnFrames % 30 == 0, !lines.isEmpty { _ = tapLine((drawnFrames / 30) % lines.count) }
+        FrameProbe.part("step") { step(dt) }
+        FrameProbe.part("render") { render() }
+        #else
         step(dt)
         render()
+        #endif
     }
 
     private func step(_ dt: CGFloat) {

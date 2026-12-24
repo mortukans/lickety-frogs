@@ -29,6 +29,15 @@ final class R04: XCTestCase {
         }
     }
 
+    /// The game taps itself: only the app's own work is counted. mac-tests.sh takes stack samples meanwhile.
+    func testSelf() {
+        for args in [["-screen", "play", "-level", "13"], ["-screen", "play", "-level", "140"], ["-screen", "rainplay"]] {
+            let app = UITestKit.launch(args + ["-nointro", "-frameProbe", "-autoTap"])
+            Thread.sleep(forTimeInterval: 16)
+            app.terminate()
+        }
+    }
+
     /// Film and pictures of tongues, numbers and combo words, to compare the look.
     func testLook() {
         Review.startRecording("look")
