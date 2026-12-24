@@ -1,34 +1,22 @@
+import CoreText
 import SpriteKit
 import UIKit
 
 /// White text with a dark edge (`text()` in play.js): a fat dark copy behind a plain white one.
+/// Every word is drawn once into a small picture and kept (`WordArt`). The belly numbers change with every candy, and
+/// drawing two SKLabelNodes anew each time cost the phone whole frames.
 @MainActor
 final class OutlinedLabel: SKNode {
-    private let back: SKLabelNode
-    private let front: SKLabelNode
+    private let sprite = SKSpriteNode(texture: nil)
     private(set) var text = ""
-    private var fontName: String
-    private var size: CGFloat
-    private var edgeWidth: CGFloat
+    private let look: WordArt.Look
     private var fill: UIColor
-    private var edge: UIColor
 
     init(fontName: String?, size: CGFloat, fill: UIColor = .white, edge: UIColor, edgeShare: CGFloat = 0.24) {
-        self.fontName = fontName ?? "AvenirNext-Heavy"
-        self.size = size
+        look = WordArt.Look(font: fontName ?? "AvenirNext-Heavy", size: size, edge: edge, edgeShare: edgeShare)
         self.fill = fill
-        self.edge = edge
-        edgeWidth = edgeShare
-        back = SKLabelNode()
-        front = SKLabelNode()
         super.init()
-        for label in [back, front] {
-            label.verticalAlignmentMode = .center
-            label.horizontalAlignmentMode = .center
-            addChild(label)
-        }
-        back.zPosition = 0
-        front.zPosition = 0.01
+        addChild(sprite)
     }
 
     required init?(coder aDecoder: NSCoder) { return nil }
@@ -36,19 +24,93 @@ final class OutlinedLabel: SKNode {
     func set(_ value: String) {
         guard value != text else { return }
         text = value
-        let font = UIFont(name: fontName, size: size) ?? UIFont.systemFont(ofSize: size, weight: .black)
-        // strokeWidth is a share of the font size in percent; the canvas line is centred, so half of it shows.
-        back.attributedText = NSAttributedString(string: value, attributes: [
-            .font: font, .foregroundColor: edge, .strokeColor: edge, .strokeWidth: -edgeWidth * 100
-        ])
-        front.attributedText = NSAttributedString(string: value, attributes: [.font: font, .foregroundColor: fill])
+        show()
     }
 
-    func recolor(fill: UIColor) {
+    func set(_ value: String, fill: UIColor) {
+        guard value != text || fill != self.fill else { return }
+        text = value
         self.fill = fill
-        let old = text
-        text = ""
-        set(old)
+        show()
+    }
+
+    /// Draws words before they are needed.
+    func warmUp(_ words: [String], fill: UIColor = .white) {
+        SKTexture.preload(words.map { WordArt.texture($0, look, fill) }) {}
+    }
+
+    private func show() {
+        guard !text.isEmpty else {
+            sprite.isHidden = true
+            return
+        }
+        let texture = WordArt.texture(text, look, fill)
+        sprite.isHidden = false
+        sprite.texture = texture
+        sprite.size = texture.size()
+    }
+}
+
+/// The pictures of all words and numbers on the play field.
+@MainActor
+enum WordArt {
+    struct Look: Hashable {
+        let font: String
+        let size: CGFloat
+        let edge: UIColor
+        let edgeShare: CGFloat
+    }
+
+    private struct Key: Hashable {
+        let text: String
+        let look: Look
+        let fill: UIColor
+    }
+
+    private static var textures: [Key: SKTexture] = [:]
+
+    static func texture(_ text: String, _ look: Look, _ fill: UIColor) -> SKTexture {
+        let key = Key(text: text, look: look, fill: fill)
+        if let texture = textures[key] { return texture }
+        // The rain score never comes here, so this only grows with words that repeat. A net all the same.
+        if textures.count > 600 { textures.removeAll() }
+        let texture = draw(text, look, fill)
+        textures[key] = texture
+        return texture
+    }
+
+    private static func draw(_ text: String, _ look: Look, _ fill: UIColor) -> SKTexture {
+        let font = UIFont(name: look.font, size: look.size) ?? UIFont.systemFont(ofSize: look.size, weight: .black)
+        // strokeWidth is a share of the font size in percent; the canvas line is centred, so half of it shows.
+        // Core Text has its own names for the colours and wants CGColor.
+        func line(_ color: UIColor, stroke: CGFloat?) -> CTLine {
+            var looks: [NSAttributedString.Key: Any] = [
+                .font: font, NSAttributedString.Key(kCTForegroundColorAttributeName as String): color.cgColor
+            ]
+            if let stroke = stroke {
+                looks[NSAttributedString.Key(kCTStrokeColorAttributeName as String)] = color.cgColor
+                looks[NSAttributedString.Key(kCTStrokeWidthAttributeName as String)] = stroke
+            }
+            return CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: looks))
+        }
+        let back = line(look.edge, stroke: -look.edgeShare * 100)
+        let front = line(fill, stroke: nil)
+        // Centred on the letters themselves, as SKLabelNode does with `.center`.
+        let ink = CTLineGetBoundsWithOptions(front, .useGlyphPathBounds)
+        guard ink.width > 0, ink.height > 0 else { return SKTexture() }
+        let margin = look.size * look.edgeShare / 2 + 2
+        let size = CGSize(width: ceil(ink.width + margin * 2), height: ceil(ink.height + margin * 2))
+        return PlayArt.make(size) { g in
+            g.textMatrix = .identity
+            g.translateBy(x: 0, y: size.height)
+            g.scaleBy(x: 1, y: -1)
+            let start = CGPoint(x: size.width / 2 - ink.midX, y: size.height / 2 - ink.midY)
+            g.setLineJoin(.round)
+            for line in [back, front] {
+                g.textPosition = start
+                CTLineDraw(line, g)
+            }
+        }
     }
 }
 
@@ -63,6 +125,9 @@ final class CandyCell {
     var isClaimed = false
     var scale: CGFloat = 1
     var isIntro = false
+    /// Where and how big the node was last drawn. A candy that lies still costs nothing.
+    var drawnY: CGFloat = -.greatestFiniteMagnitude
+    var drawnScale: CGFloat = 1
     let node: SKSpriteNode
     var ice: SKSpriteNode?
     var spark: SKSpriteNode?
@@ -92,6 +157,7 @@ final class CandyCell {
     }
 
     func resize(_ size: CGFloat) {
+        drawnY = -.greatestFiniteMagnitude
         node.size = CGSize(width: size, height: size)
         ice?.size = node.size
         spark?.size = CGSize(width: size * 0.7, height: size * 0.7)
@@ -228,32 +294,43 @@ final class FrogView {
     }
 }
 
-/// The tongue of one frog: a filled curve with an edge, a light stripe, a sticky tip and the candies riding down.
+/// The tongue of one frog: a picture of a straight tongue (edge, pink, light stripe) that is bent along the curve by the
+/// graphics chip, a sticky tip and the candies riding down. Before, two SKShapeNodes were built anew in every frame for
+/// every tongue, which was the most expensive thing on the field.
 @MainActor
 final class TongueNode {
-    let shape: SKShapeNode
-    let stripe: SKShapeNode
+    static let steps = 18
+    /// Width of the dark edge on each side, in points.
+    static let edge: CGFloat = 1.7
+
+    let strip: SKSpriteNode
+    let root: SKSpriteNode
     let tip: SKSpriteNode
     var rides: [SKSpriteNode] = []
     var isFree = true
 
+    private static let side: CGFloat = 100
+    private static let flat: [SIMD2<Float>] = (0...steps).flatMap { row -> [SIMD2<Float>] in
+        let v = Float(row) / Float(steps)
+        return [SIMD2(0, v), SIMD2(1, v)]
+    }
+    private var bent = TongueNode.flat
+
     init(parent: SKNode) {
-        shape = SKShapeNode()
-        stripe = SKShapeNode()
-        tip = SKSpriteNode(texture: PlayArt.shared.tip)
-        shape.fillColor = PlayColor.tongue
-        shape.strokeColor = PlayColor.tongueEdge
-        shape.lineWidth = 3.4
-        shape.lineJoin = .round
-        shape.isAntialiased = true
-        shape.zPosition = 30
-        stripe.strokeColor = PlayColor.tongueStripe
-        stripe.lineCap = .round
-        stripe.lineJoin = .round
-        stripe.fillColor = .clear
-        stripe.zPosition = 30.1
+        let art = PlayArt.shared
+        strip = SKSpriteNode(texture: art.tongue)
+        root = SKSpriteNode(texture: art.dot)
+        tip = SKSpriteNode(texture: art.tip)
+        strip.size = CGSize(width: TongueNode.side, height: TongueNode.side)
+        strip.anchorPoint = .zero
+        strip.position = .zero
+        strip.subdivisionLevels = 1
+        strip.zPosition = 30
+        root.color = PlayColor.tongueEdge
+        root.colorBlendFactor = 1
+        root.zPosition = 29.9
         tip.zPosition = 30.2
-        for node in [shape, stripe, tip] as [SKNode] {
+        for node in [strip, root, tip] {
             node.isHidden = true
             parent.addChild(node)
         }
@@ -266,9 +343,25 @@ final class TongueNode {
         }
     }
 
+    /// Both sides of the tongue at `row` (0 = mouth), in the parent's points.
+    func bend(row: Int, left: CGPoint, right: CGPoint) {
+        let s = TongueNode.side
+        bent[row * 2] = SIMD2(Float(left.x / s), Float(left.y / s))
+        bent[row * 2 + 1] = SIMD2(Float(right.x / s), Float(right.y / s))
+    }
+
+    func show() {
+        strip.warpGeometry = SKWarpGeometryGrid(columns: 1, rows: TongueNode.steps,
+                                                sourcePositions: TongueNode.flat, destinationPositions: bent)
+        strip.isHidden = false
+        root.isHidden = false
+        tip.isHidden = false
+    }
+
     func hide() {
-        shape.isHidden = true
-        stripe.isHidden = true
+        guard !strip.isHidden else { return }
+        strip.isHidden = true
+        root.isHidden = true
         tip.isHidden = true
         for ride in rides { ride.isHidden = true }
     }

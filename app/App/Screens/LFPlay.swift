@@ -429,7 +429,8 @@ struct LFPlayView: View {
         let hud = self.hud
         session.onMove = { [weak hud] in
             counted?()
-            hud?.moves += 1
+            // Only the coach reads this, up to move 6: counting on would build the whole screen anew at every tap.
+            if let hud = hud, hud.moves <= 5 { hud.moves += 1 }
         }
         services.haptics.prepare()
         app.track("level_start", ["mode": mode.rawValue, "level": String(session.level), "try": String(app.tries[session.level] ?? 1)])

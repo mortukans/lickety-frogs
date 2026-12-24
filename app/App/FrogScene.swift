@@ -179,7 +179,7 @@ final class FrogScene: SKScene {
         }
         if ambient.root.parent == nil { addChild(ambient.root) }
         view.ignoresSiblingOrder = true
-        view.preferredFramesPerSecond = 120
+        view.preferredFramesPerSecond = 60
         if world.parent == nil { addChild(world) }
         if isLoaded { relayout() }
     }
@@ -402,6 +402,23 @@ final class FrogScene: SKScene {
             return pop
         }
         relayout()
+        warmUp()
+    }
+
+    /// Everything this level can show, ready before the first tap.
+    private func warmUp() {
+        let frogs = definition.lines.flatMap { $0 }
+        var names = ["pad", "pad_gold", "lock"]
+        if definition.snail > 0 { names.append("snail") }
+        if frogs.contains(where: { $0.isMystery }) { names.append("sack") }
+        if !hatName.isEmpty { names.append("hat_" + hatName) }
+        PlayArt.shared.preload(colors: Set(frogs.map { $0.color }), sprites: names)
+        let most = frogs.map { $0.belly }.max() ?? 0
+        if most > 0 { lines.first?.first?.number.warmUp((0...most).map { "\($0)" } + ["?"]) }
+        for (index, color) in PlayColor.combo.enumerated() {
+            pops.first?.label.warmUp([PlayText.t("combo.\(index + 1)")], fill: color)
+        }
+        pops.first?.label.warmUp(["+5"], fill: PlayColor.gold)
     }
 
     private func addSleepParts(_ f: FrogView) {
@@ -922,7 +939,7 @@ final class FrogScene: SKScene {
                         }
                     }
                 }
-                c.scale += (1 - c.scale) * min(1, dt / 0.08)
+                if c.scale != 1 { c.scale += (1 - c.scale) * min(1, dt / 0.08) }
             }
         }
 
@@ -1336,6 +1353,7 @@ final class FrogScene: SKScene {
         version += 1
         stuckAt = -1
         isWaveAsked = false
+        warmUp()
         pop(text, layout.width / 2, layout.topY + 90, PlayColor.combo[1], 38, big: true)
         host?.scenePlay(.unlock, volume: 1)
         host?.sceneLayoutChanged()
@@ -1496,8 +1514,7 @@ final class FrogScene: SKScene {
         pop.z = size
         pop.isBig = big
         pop.isAlive = true
-        pop.label.recolor(fill: color)
-        pop.label.set(text)
+        pop.label.set(text, fill: color)
         pop.label.isHidden = false
     }
 
@@ -1516,8 +1533,16 @@ final class FrogScene: SKScene {
             let cx = layout.pictureLeft + (CGFloat(x) + 0.5) * z
             for (i, c) in cols[x].enumerated() {
                 let y = layout.baseY - (CGFloat(i) + 0.5 + c.off) * z
-                c.node.position = CGPoint(x: cx, y: Y(y))
-                c.node.setScale(c.scale)
+                if y != c.drawnY {
+                    c.drawnY = y
+                    c.node.position = CGPoint(x: cx, y: Y(y))
+                }
+                // The scale only creeps towards 1: the last bit is not visible.
+                if abs(c.scale - 1) < 0.002 { c.scale = 1 }
+                if c.scale != c.drawnScale {
+                    c.drawnScale = c.scale
+                    c.node.setScale(c.scale)
+                }
             }
         }
         for c in specials where c.node.parent != nil {
@@ -1870,7 +1895,7 @@ final class FrogScene: SKScene {
         }
         let m = mouth(f)
         let w = layout.frog * (f.isBig ? 0.19 : 0.135)
-        let steps = 18
+        let steps = TongueNode.steps
         var px = [CGFloat](repeating: 0, count: steps + 1)
         var py = [CGFloat](repeating: 0, count: steps + 1)
         for i in 0...steps {
@@ -1888,32 +1913,20 @@ final class FrogScene: SKScene {
             }
             return r
         }
-        let shape = CGMutablePath()
-        let stripe = CGMutablePath()
-        var right: [CGPoint] = []
-        right.reserveCapacity(steps + 1)
         for i in 0...steps {
             let j = min(steps, i + 1), o = max(0, i - 1)
             let dx = px[j] - px[o], dy = py[j] - py[o]
             let l = max(0.0001, (dx * dx + dy * dy).squareRoot())
-            let r = radius(CGFloat(i) / CGFloat(steps))
+            let r = radius(CGFloat(i) / CGFloat(steps)) + TongueNode.edge
             let left = CGPoint(x: px[i] - dy / l * r, y: Y(py[i] + dx / l * r))
             let rightPoint = CGPoint(x: px[i] + dy / l * r, y: Y(py[i] - dx / l * r))
-            if i == 0 { shape.move(to: left) } else { shape.addLine(to: left) }
-            right.append(rightPoint)
-            if i >= 1 && i < steps {
-                let s = CGPoint(x: lerp(rightPoint.x, left.x, 0.28), y: lerp(rightPoint.y, left.y, 0.28))
-                if i == 1 { stripe.move(to: s) } else { stripe.addLine(to: s) }
-            }
+            tongue.bend(row: i, left: left, right: rightPoint)
         }
-        for point in right.reversed() { shape.addLine(to: point) }
-        shape.closeSubpath()
-        tongue.shape.path = shape
-        tongue.shape.isHidden = false
-        tongue.stripe.path = stripe
-        tongue.stripe.lineWidth = w * 0.24
-        tongue.stripe.isHidden = false
-        tongue.tip.isHidden = false
+        tongue.show()
+        // The dark round end in the mouth.
+        let end = (radius(0) + TongueNode.edge) * 2
+        tongue.root.size = CGSize(width: end, height: end * 0.5)
+        tongue.root.position = CGPoint(x: m.x, y: Y(m.y))
         tongue.tip.size = CGSize(width: w * 1.64 * 64 / 58, height: w * 1.64 * 64 / 58)
         tongue.tip.position = CGPoint(x: k.x, y: Y(k.y))
         // Candies riding down the tongue.

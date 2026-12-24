@@ -28,19 +28,48 @@ enum PlayCard: Equatable {
     case offer(FrogBooster)
 }
 
+/// The parts of the board that change with every candy. They have their own small views (`PlayTitle`), because a change
+/// in FrogBoardModel builds the whole board anew, and that many times a second made the frogs stutter.
+@MainActor
+final class PlayMeter: ObservableObject {
+    @Published private(set) var progress = 0.0
+    @Published var title = ""
+    /// Candy Rain: "Wave 3", in yellow next to the score (R02-07).
+    @Published var waveText: String?
+
+    /// Steps smaller than a point of the bar are left out.
+    func show(_ share: Double) {
+        if abs(share - progress) >= 0.005 || (share >= 1 && progress < 1) || (share <= 0 && progress > 0) { progress = share }
+    }
+}
+
+/// Lines and pads for VoiceOver and the UI tests: where they are and what they say.
+@MainActor
+final class PlayLabels: ObservableObject {
+    struct Item: Equatable {
+        let frame: CGRect
+        let text: String
+    }
+    @Published private(set) var lanes: [Item] = []
+    @Published private(set) var pads: [Item] = []
+
+    func read(_ scene: FrogScene) {
+        let newLanes = scene.laneFrames().enumerated().map { Item(frame: $0.element, text: scene.laneDescription($0.offset)) }
+        let newPads = scene.padFrames().enumerated().map { Item(frame: $0.element, text: scene.padDescription($0.offset)) }
+        if newLanes != lanes { lanes = newLanes }
+        if newPads != pads { pads = newPads }
+    }
+}
+
 /// Connects the scene with sound, vibration, boosters, the save file and PlaySession.
 @MainActor
 final class FrogBoardModel: ObservableObject, FrogSceneHost {
     let scene: FrogScene
-    @Published var progress = 0.0
+    let meter = PlayMeter()
+    let labels = PlayLabels()
     @Published var toast: String?
     @Published var card: PlayCard?
     @Published var isSelecting = false
-    @Published var laneFrames: [CGRect] = []
-    @Published var padFrames: [CGRect] = []
-    @Published private(set) var title = ""
-    /// Candy Rain: "Wave 3", in yellow next to the score (R02-07).
-    @Published private(set) var waveText: String?
     /// Hard or Super hard: the coloured tag next to the title.
     @Published private(set) var hardTag: (text: String, isSuper: Bool)?
     @Published private(set) var world = 1 { didSet { placeBackdrop() } }
@@ -120,7 +149,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             let level = levels[number - 1]
             self.level = level
             world = max(1, min(6, level.world))
-            title = PlayText.t("common.level", n: number)
+            meter.title = PlayText.t("common.level", n: number)
             if let tag = level.hard {
                 hardTag = (PlayText.t(tag == .superHard ? "play.super" : "play.hard"), tag == .superHard)
             }
@@ -128,7 +157,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             showIntroCards(level)
             updateGuide()
         case .daily:
-            title = PlayText.t("play.daily")
+            meter.title = PlayText.t("play.daily")
             let day = Int(session.seed)
             // The player's own world, as in the prototype (R01 B-036).
             let next = min(levels.count, startProgress) - 1
@@ -153,6 +182,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
             world = 1 + seed % 6
             updateRainTitle()
             scene.load(run.definition, mode: .endless)
+            run.prepareNext()
         }
     }
 
@@ -161,8 +191,8 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     /// "1 240 · Wave 3" in the HUD.
     private func updateRainTitle() {
         let wave = PlayText.t("play.wave", n: (rain?.wave ?? 0) + 1)
-        title = LFText.number(scene.stats.score)
-        waveText = wave
+        meter.title = LFText.number(scene.stats.score)
+        if meter.waveText != wave { meter.waveText = wave }
     }
 
     func sceneNeedsWave() {
@@ -170,6 +200,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
         let next = rain.addWave(scene.state, to: scene.definition)
         scene.appendWave(next.0, next.1, text: PlayText.t("play.wave", n: rain.wave + 1))
         updateRainTitle()
+        rain.prepareNext()
     }
 
     // MARK: Cards (twist card once per twist, new booster with 2 free pieces)
@@ -371,7 +402,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     private func showText(_ text: String) {
-        toast = text
+        if toast != text { toast = text }   // tapping on full pads must not build the board anew each time
         UIAccessibility.post(notification: .announcement, argument: text)
         toastTask?.cancel()
         toastTask = Task { @MainActor [weak self] in
@@ -422,7 +453,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     func sceneProgress(_ share: Double) {
-        progress = share
+        meter.show(share)
         if rain != nil { updateRainTitle() }
     }
 
@@ -439,6 +470,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     func sceneFrogAte(color: Int, count: Int, freePads: Int) {
+        refreshFrames()   // the pads say how much is left
         guard UIAccessibility.isVoiceOverRunning else { return }
         let text = PlayText.t("a11y.ate", ["c": PlayText.colorName(color).capitalized, "n": "\(count)", "f": "\(freePads)"])
         UIAccessibility.post(notification: .announcement, argument: text)
@@ -457,8 +489,7 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     }
 
     private func refreshFrames() {
-        laneFrames = scene.laneFrames()
-        padFrames = scene.padFrames()
+        labels.read(scene)
     }
 
     func sceneDidWin(_ stats: PlayStats) {
@@ -580,18 +611,7 @@ struct FrogBoard: View {
             }
             VStack(spacing: 4) {
                 HStack(spacing: 7) {
-                    Text(model.title)
-                        .font(font(19))
-                        .foregroundStyle(Color.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    if let wave = model.waveText {
-                        Text(wave)
-                            .font(font(17))
-                            .foregroundStyle(PlayUI.hex("#FFD84A"))
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
+                    PlayTitle(meter: model.meter, fontName: FrogBoard.fontName)
                     if let tag = model.hardTag {
                         Text(tag.text)
                             .font(font(13))
@@ -604,16 +624,9 @@ struct FrogBoard: View {
                             .overlay(Capsule().strokeBorder(Color.white, lineWidth: 2))
                     }
                 }
-                GeometryReader { bar in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.black.opacity(0.35))
-                        Capsule()
-                            .fill(LinearGradient(colors: [PlayUI.hex("#ffd84a"), PlayUI.hex("#f7a50c")], startPoint: .top, endPoint: .bottom))
-                            .frame(width: model.progress <= 0 ? 0 : max(10, bar.size.width * CGFloat(min(1, model.progress))))
-                    }
-                }
-                .frame(height: 9)
-                .accessibilityHidden(true)
+                PlayProgress(meter: model.meter)
+                    .frame(height: 9)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -653,31 +666,7 @@ struct FrogBoard: View {
                         .onAppear { model.fieldFrame = frame }
                         .onChange(of: frame) { _, frame in model.fieldFrame = frame }
                 })
-            // One element per line and per pad for VoiceOver and the UI tests. Touches go through to the scene,
-            // which acts on touch down.
-            ForEach(Array(model.laneFrames.enumerated()), id: \.offset) { index, frame in
-                Rectangle()
-                    .fill(Color.white.opacity(0.001))
-                    .frame(width: frame.width, height: frame.height)
-                    .position(x: frame.midX, y: frame.midY)
-                    .allowsHitTesting(false)
-                    .accessibilityElement()
-                    .accessibilityLabel(model.scene.laneDescription(index))
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityIdentifier("lane.\(index)")
-                    .accessibilityAction { _ = model.scene.tapLine(index) }
-            }
-            ForEach(Array(model.padFrames.enumerated()), id: \.offset) { index, frame in
-                Rectangle()
-                    .fill(Color.white.opacity(0.001))
-                    .frame(width: frame.width, height: frame.height)
-                    .position(x: frame.midX, y: frame.midY)
-                    .allowsHitTesting(false)
-                    .accessibilityElement()
-                    .accessibilityLabel(model.scene.padDescription(index))
-                    .accessibilityIdentifier("pad.\(index)")
-                    .accessibilityAction { if model.isSelecting { model.scene.chooseBigLick(pad: index) } }
-            }
+            PlayTargets(labels: model.labels, model: model)
             if model.isLoading {
                 Text(PlayText.t("splash.loading"))
                     .font(font(19))
@@ -792,6 +781,71 @@ struct FrogBoard: View {
         case .newBooster: return "screen.unlock"
         case .offer: return "screen.booster"
         }
+    }
+}
+
+private struct PlayTitle: View {
+    @ObservedObject var meter: PlayMeter
+    let fontName: String
+
+    var body: some View {
+        Text(meter.title)
+            .font(.custom(fontName, fixedSize: 19))
+            .foregroundStyle(Color.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+        if let wave = meter.waveText {
+            Text(wave)
+                .font(.custom(fontName, fixedSize: 17))
+                .foregroundStyle(PlayUI.hex("#FFD84A"))
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+}
+
+private struct PlayProgress: View {
+    @ObservedObject var meter: PlayMeter
+
+    var body: some View {
+        GeometryReader { bar in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.black.opacity(0.35))
+                Capsule()
+                    .fill(LinearGradient(colors: [PlayUI.hex("#ffd84a"), PlayUI.hex("#f7a50c")], startPoint: .top, endPoint: .bottom))
+                    .frame(width: meter.progress <= 0 ? 0 : max(10, bar.size.width * CGFloat(min(1, meter.progress))))
+            }
+        }
+    }
+}
+
+/// One element per line and per pad for VoiceOver and the UI tests. Touches go through to the scene, which acts on touch down.
+private struct PlayTargets: View {
+    @ObservedObject var labels: PlayLabels
+    let model: FrogBoardModel
+
+    var body: some View {
+        ForEach(Array(labels.lanes.enumerated()), id: \.offset) { index, item in
+            target(item)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("lane.\(index)")
+                .accessibilityAction { _ = model.scene.tapLine(index) }
+        }
+        ForEach(Array(labels.pads.enumerated()), id: \.offset) { index, item in
+            target(item)
+                .accessibilityIdentifier("pad.\(index)")
+                .accessibilityAction { if model.isSelecting { model.scene.chooseBigLick(pad: index) } }
+        }
+    }
+
+    private func target(_ item: PlayLabels.Item) -> some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.001))
+            .frame(width: item.frame.width, height: item.frame.height)
+            .position(x: item.frame.midX, y: item.frame.midY)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(item.text)
     }
 }
 

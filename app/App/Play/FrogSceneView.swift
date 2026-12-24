@@ -34,7 +34,8 @@ final class FrogSKView: SKView {
         isOpaque = true
         allowsTransparency = false
         ignoresSiblingOrder = true
-        preferredFramesPerSecond = 120
+        // 60 steady frames. iPhones give a game more only with a special key in Info.plist, which this app does not have.
+        preferredFramesPerSecond = 60
         isMultipleTouchEnabled = true
         isAccessibilityElement = false
     }

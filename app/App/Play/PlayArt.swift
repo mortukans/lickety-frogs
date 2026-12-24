@@ -52,6 +52,7 @@ final class PlayArt {
     let burp: SKTexture
     let shadow: SKTexture
     let tip: SKTexture
+    let tongue: SKTexture
     let heart: SKTexture
     let arrow: SKTexture
     let pill: SKTexture
@@ -109,6 +110,15 @@ final class PlayArt {
         shadow = PlayArt.make(CGSize(width: 72, height: 18)) { g in
             g.setFillColor(UIColor(red: 3 / 255, green: 22 / 255, blue: 40 / 255, alpha: 0.28).cgColor)
             g.fillEllipse(in: CGRect(x: 0, y: 0, width: 72, height: 18))
+        }
+        // A straight tongue, mouth at the bottom. A quarter of the width on each side is the dark edge.
+        tongue = PlayArt.make(CGSize(width: 48, height: 16)) { g in
+            g.setFillColor(PlayColor.tongueEdge.cgColor)
+            g.fill(CGRect(x: 1, y: 0, width: 46, height: 16))
+            g.setFillColor(PlayColor.tongue.cgColor)
+            g.fill(CGRect(x: 12, y: 0, width: 24, height: 16))
+            g.setFillColor(PlayColor.tongueStripe.cgColor)
+            g.fill(CGRect(x: 27.5, y: 0, width: 8, height: 16))
         }
         tip = PlayArt.make(64) { g in
             let colors = [PlayColor.hex("#ffc2d6").cgColor, PlayColor.hex("#ff6f9e").cgColor, PlayColor.hex("#e02463").cgColor]
@@ -319,6 +329,18 @@ final class PlayArt {
         return texture
     }
 
+    // MARK: Ready before they are seen
+
+    /// Sends the pictures of a level to the graphics chip ahead of time. Without this each frog, face and hat was read
+    /// and unpacked in the very frame in which it first showed up.
+    func preload(colors: Set<Int>, sprites: [String]) {
+        var textures = colors.flatMap { color in Face.allCases.map { frog(color, $0) } }
+        textures += sprites.map { sprite($0) }
+        textures += [iceWhole, iceCracked, ring, shard, star, drop, dot, burp, shadow, tip, tongue, heart, badgeYellow, spark]
+        textures += colors.map { candy(Candy(code: $0)) }
+        SKTexture.preload(textures) {}
+    }
+
     // MARK: Drawing helpers
 
     static func make(_ side: CGFloat, _ draw: (CGContext) -> Void) -> SKTexture {
@@ -441,6 +463,19 @@ final class PlayArt {
     /// Bamboo frame with a dark glass back, the empty cells and the lanes, drawn once per layout (frame() and lane() in play.js).
     /// All coordinates are from the top left of the scene.
     static func fieldImage(_ l: PlayLayout, columns: Int, rows: Int) -> SKTexture {
+        // Asked for up to four times while a level opens, nearly always with the same numbers. It takes many frames to draw.
+        let key = [l.width, l.height, l.cell, l.pictureLeft, l.topY, l.baseY, l.laneTop, l.laneWidth, CGFloat(columns), CGFloat(rows)] + l.laneX
+        if key == fieldKey, let field = fieldTexture { return field }
+        let field = drawField(l, columns: columns, rows: rows)
+        fieldKey = key
+        fieldTexture = field
+        return field
+    }
+
+    private static var fieldKey: [CGFloat] = []
+    private static var fieldTexture: SKTexture?
+
+    private static func drawField(_ l: PlayLayout, columns: Int, rows: Int) -> SKTexture {
         return make(CGSize(width: max(1, l.width), height: max(1, l.height))) { b in
             let x0 = l.pictureLeft - 6, x1 = l.width - x0, y0 = l.topY - 7, y1 = l.baseY + 5, bw: CGFloat = 11
             let back = UIBezierPath(roundedRect: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0), cornerRadius: 10).cgPath

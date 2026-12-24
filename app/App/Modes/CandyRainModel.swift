@@ -52,6 +52,8 @@ final class CandyRainModel: ObservableObject {
     let startState: BoardState
     let firstTitle: String
 
+    /// The next wave, made ahead of time by `prepareNext`.
+    private var ready: (number: Int, wave: PictureGenerator.Wave)?
     private let pictures: [Picture]
     private let rules: FrogRules
 
@@ -85,6 +87,21 @@ final class CandyRainModel: ObservableObject {
         return LevelDefinition(grid: grid, queues: queues, pads: 5)
     }
 
+    /// Makes the next wave away from the main thread, so that the game does not stop when it is needed.
+    /// The same seed and number always give the same wave, so it does not matter which way it was made.
+    func prepareNext() {
+        let number = wave + 1
+        guard ready?.number != number else { return }
+        let pictures = self.pictures, seed = self.seed
+        Task { @MainActor [weak self] in
+            let made = await Task.detached(priority: .utility) {
+                PictureGenerator.wave(pictures, seed: seed, number: number)
+            }.value
+            guard let self = self, self.wave + 1 == number else { return }
+            self.ready = (number, made)
+        }
+    }
+
     /// Fewer than 5 rows left: time for the next picture.
     func needsWave(_ state: BoardState) -> Bool {
         return state.eaten >= definition.total - definition.width * 5
@@ -95,7 +112,8 @@ final class CandyRainModel: ObservableObject {
     func addWave(_ state: BoardState, to current: LevelDefinition? = nil) -> (LevelDefinition, BoardState) {
         if let current = current { definition = current }
         wave += 1
-        let next = PictureGenerator.wave(pictures, seed: seed, number: wave)
+        let next = ready?.number == wave ? ready!.wave : PictureGenerator.wave(pictures, seed: seed, number: wave)
+        ready = nil
         let result = PictureGenerator.append(next, to: definition, state)
         definition = result.0
         return result

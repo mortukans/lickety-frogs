@@ -44,6 +44,7 @@ final class LFBoot: ObservableObject {
         let app = LFApp(services: services, money: money, levels: levels, pictures: pictures, launch: launch) { session, isPaused, onPause in
             AnyView(FrogBoard(session: session, isPaused: isPaused, levels: levels, pictures: pictures, onPause: onPause))
         }
+        _ = PlayArt.shared   // the play field's pictures: made behind the splash, not when the first level opens
         let isRouted = app.routeForLaunch()
         self.app = app
         if launch.screen == "splash" { return }   // stays, for screenshots
