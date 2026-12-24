@@ -57,6 +57,7 @@ struct LFPaywallLayer: View {
         ZStack {
             if money.paywallRequest != nil {
                 LFPaywallView(plan: app.paywallPlan ?? "year")
+                    .geometryGroup()   // the close button moves with the screen (R02-09)
                     .transition(.move(edge: .bottom))
             }
         }

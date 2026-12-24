@@ -49,6 +49,12 @@ struct LFPlayView: View {
     @State private var result: ResultScreenInput?
     @State private var rescueOffer: RescueOffer?
     @State private var started = false
+    /// The level is over: an ad that opens now gets a plain curtain behind it (R02-03).
+    @State private var isEnding = false
+    @State private var showsCurtain = false
+    @State private var isLeaving = false
+    /// Where the player goes when the pass screen after the third ad is closed (R02-02).
+    @State private var afterPaywall: (() -> Void)?
 
     init(run: LFRun) {
         self.run = run
@@ -94,6 +100,12 @@ struct LFPlayView: View {
                     overlayView
                         .zIndex(5)
                 }
+                if showsCurtain {
+                    LF.pondBlue
+                        .ignoresSafeArea()
+                        .transition(.identity)
+                        .zIndex(6)
+                }
             }
             .onAppear {
                 if geometry.size.width > 0, bannerHeight == nil { bannerHeight = reserved }
@@ -107,6 +119,14 @@ struct LFPlayView: View {
         .onChange(of: session.report) { _, report in
             guard let report = report else { return }
             Task { await handle(report) }
+        }
+        .onChange(of: director.isShowingAd) { _, isShowing in
+            if isShowing, isEnding { showsCurtain = true }
+        }
+        .onChange(of: money.paywallRequest) { _, request in
+            guard request == nil, let go = afterPaywall else { return }
+            afterPaywall = nil
+            go()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background, overlay == .none, session.report == nil {
@@ -281,11 +301,11 @@ struct LFPlayView: View {
                 Image("gus_worry").resizable().scaledToFit().frame(width: 150).padding(.top, -14).accessibilityHidden(true)
                 Text(L("fail.lost.body", ["n": Int((eatenShare * 100).rounded())]))
                     .font(LF.body(18, 600)).padding(.vertical, 6)
-                Button(L("common.retry")) { app.tapFeedback(); app.replay(run); openWaitingPaywall() }
+                Button(L("common.retry")) { app.tapFeedback(); leaveResult { app.replay(run) } }
                     .lfButton(.green, .big, wide: true)
                     .padding(.top, 8)
                     .accessibilityIdentifier("button.retry")
-                Button(L("common.home")) { app.tapFeedback(); app.goHome(); openWaitingPaywall() }
+                Button(L("common.home")) { app.tapFeedback(); leaveResult { app.goHome() } }
                     .lfButton(.blue, .normal, wide: true)
                     .padding(.top, 6)
                     .accessibilityIdentifier("button.home")
@@ -311,11 +331,11 @@ struct LFPlayView: View {
                 }
                 LFGain(image: "coin", text: "+\(end.coins)")
                     .padding(.top, 8)
-                Button(L("common.retry")) { app.tapFeedback(); app.playRain(); openWaitingPaywall() }
+                Button(L("common.retry")) { app.tapFeedback(); leaveResult { app.playRain() } }
                     .lfButton(.green, .big, wide: true)
                     .padding(.top, 12)
                     .accessibilityIdentifier("button.retry")
-                Button(L("common.home")) { app.tapFeedback(); app.goHome(); openWaitingPaywall() }
+                Button(L("common.home")) { app.tapFeedback(); leaveResult { app.goHome() } }
                     .lfButton(.blue, .normal, wide: true)
                     .padding(.top, 6)
                     .accessibilityIdentifier("button.home")
@@ -481,6 +501,7 @@ struct LFPlayView: View {
         // Coins, gifts and progress are saved at once. Then 0.85 s confetti (play), the ad if allowed, consent, the result.
         let end: LevelEnd = mode == .daily ? .dailyWon(stars: stars, goldCandies: gold)
             : .journeyWon(level: session.level, stars: stars, goldCandies: gold)
+        isEnding = true
         let paid = money.payEnd(end, playedDay: mode == .daily ? Int(session.seed) : nil)
         try? await Task.sleep(nanoseconds: 850_000_000)
         let input = await money.showEnd(paid)
@@ -492,6 +513,7 @@ struct LFPlayView: View {
         } else {
             overlay = .win(shown)
         }
+        endingShown()
         askForReviewIfRight(stars: stars, sawAd: input.sawAd)
     }
 
@@ -512,6 +534,7 @@ struct LFPlayView: View {
         case .daily: end = .dailyLost
         case .endless: end = .rainOver(score: score, waves: PlayOutcome.last?.waves ?? 1)
         }
+        isEnding = true
         let input = await money.levelEnded(end)
         result = input
         if mode == .endless {
@@ -520,6 +543,13 @@ struct LFPlayView: View {
         } else {
             overlay = .lost
         }
+        endingShown()
+    }
+
+    /// The result is on screen: from here on an ad (Double coins) needs no curtain.
+    private func endingShown() {
+        isEnding = false
+        showsCurtain = false
     }
 
     private func rescueWithAd() async {
@@ -568,7 +598,7 @@ struct LFPlayView: View {
     }
 
     private func doubleCoins() async {
-        guard !isBusy, !didDouble else { return }
+        guard !isBusy, !didDouble, !isLeaving else { return }
         guard let input = result else {
             // -preview result card without a real level end.
             app.say(L("pay.demo"))
@@ -586,16 +616,29 @@ struct LFPlayView: View {
         }
     }
 
-    /// The No-Ads Pass comes by itself once after the third full screen ad, but only when the result is closed.
-    private func openWaitingPaywall() {
-        guard result?.opensPaywall == true else { return }
-        result?.opensPaywall = false
-        app.openPaywall(from: .afterAds)
+    /// Every way out of a result card. First the consent questions, if they are due (R02-01), then the No-Ads Pass, once
+    /// after the third full screen ad, over the result (R02-02). Only when it is closed the game goes on.
+    private func leaveResult(_ go: @escaping () -> Void) {
+        guard !isLeaving, !isBusy else { return }
+        isLeaving = true
+        Task {
+            await services.askConsentIfDue(currentLevel: session.journeyLevel)
+            guard result?.opensPaywall == true else {
+                go()
+                return
+            }
+            result?.opensPaywall = false
+            afterPaywall = go
+            app.openPaywall(from: .afterAds)
+        }
     }
 
     private func next() {
         app.tapFeedback()
-        defer { openWaitingPaywall() }
+        leaveResult { goNext() }
+    }
+
+    private func goNext() {
         app.clearTryHat()   // "Try once" is for one level (R01 B-010)
         if let gift = result?.gift {
             // Every 50th level is also a gift level: show the gift over the map of the new world.

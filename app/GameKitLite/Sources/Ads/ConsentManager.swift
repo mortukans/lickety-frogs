@@ -17,6 +17,7 @@ final class ConsentManager: ObservableObject {
     private var isRunning = false
     private var isFinished = false
     private var didUpdateInfo = false
+    private var lastInfoFailure: Date?
     private let finishedKey = "consent_flow_finished"
 
     /// - Parameter isEnabled: false in previews and UI tests, where no window may appear.
@@ -47,10 +48,12 @@ final class ConsentManager: ObservableObject {
         isRunning = true
         defer { isRunning = false }
 
-        if !didUpdateInfo {
+        // Offline: do not let the player wait again at every level. Two minutes later it is tried again (R02-05).
+        let failedJustNow = lastInfoFailure.map { Date().timeIntervalSince($0) < 120 } ?? false
+        if !didUpdateInfo, !failedJustNow {
             await updateInfo()
         }
-        if let presenter = TopViewController.find() {
+        if didUpdateInfo, let presenter = TopViewController.find() {
             do {
                 try await ConsentForm.loadAndPresentIfRequired(from: presenter)
             } catch {
@@ -95,11 +98,19 @@ final class ConsentManager: ObservableObject {
         // parameters.debugSettings = debug
         #endif
         // R01 B-047: only a real answer counts. Offline at launch: ask again when the flow runs.
+        // Never more than 5 seconds: the player may be waiting on "Next".
         didUpdateInfo = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            let answer = OneAnswer(continuation)
             ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { error in
-                continuation.resume(returning: error == nil)
+                let isGood = error == nil
+                Task { @MainActor in answer.give(isGood) }
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                answer.give(false)
             }
         }
+        lastInfoFailure = didUpdateInfo ? nil : Date()
         refreshPrivacyRow()
     }
 
@@ -133,5 +144,20 @@ final class ConsentManager: ObservableObject {
         case .notDetermined: return "not_determined"
         @unknown default: return "unknown"
         }
+    }
+}
+
+/// Hands a continuation its answer once; a second answer is dropped.
+@MainActor
+private final class OneAnswer {
+    private var continuation: CheckedContinuation<Bool, Never>?
+
+    init(_ continuation: CheckedContinuation<Bool, Never>) {
+        self.continuation = continuation
+    }
+
+    func give(_ value: Bool) {
+        continuation?.resume(returning: value)
+        continuation = nil
     }
 }

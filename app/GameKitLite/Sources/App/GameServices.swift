@@ -137,7 +137,10 @@ final class GameServices: ObservableObject {
 
     /// The consent questions come once the player has finished `consentAfterLevel`, before the first ad is possible.
     func askConsentIfDue(currentLevel: Int?) async {
-        guard director.progressLevel(currentLevel: currentLevel) >= config.values.consentAfterLevel else { return }
+        // Daily Pictures and Candy Rain runs count too, or those players are never asked and see no ads (R02-05).
+        let played = max(director.progressLevel(currentLevel: currentLevel),
+                         save.data.dailyDoneKeys.count, save.data.endlessRunsFinished)
+        guard played >= config.values.consentAfterLevel else { return }
         await consent.runFlowIfNeeded()
     }
 

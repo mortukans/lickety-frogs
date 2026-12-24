@@ -79,7 +79,20 @@ final class LFApp: ObservableObject {
     @Published var showsAdPlaceholder = false
     @Published var toast: String?
     /// A card of the play field is open: the shell hides the banner.
-    @Published var isBoardCardOpen = false
+    @Published private(set) var isBoardCardOpen = false
+    private var cardOwner: ObjectIdentifier?
+
+    /// The old board may disappear after the new one has opened its card: it must not clear that (R02-08).
+    func setBoardCard(open: Bool, of session: PlaySession) {
+        let id = ObjectIdentifier(session)
+        if open {
+            cardOwner = id
+        } else {
+            guard cardOwner == nil || cardOwner == id else { return }
+            cardOwner = nil
+        }
+        if isBoardCardOpen != open { isBoardCardOpen = open }
+    }
 
     let services: GameServices
     let money: MoneyFlow

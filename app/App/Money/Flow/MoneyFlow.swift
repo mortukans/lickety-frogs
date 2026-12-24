@@ -224,8 +224,7 @@ final class MoneyFlow: ObservableObject {
             // R01-08: not between the ad and the result. The play screen opens it after "Next".
             input.opensPaywall = noteFullScreenAd()
         }
-        // Consent form (EU/UK/CH) and Apple's tracking question, once, after level 3 and before the first ad.
-        await services.askConsentIfDue(currentLevel: end.adLevel)
+        // The consent questions come when the player leaves the result (LFPlayView.leaveResult), R02-01.
         return input
     }
 

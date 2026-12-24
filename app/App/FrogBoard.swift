@@ -39,6 +39,8 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     @Published var laneFrames: [CGRect] = []
     @Published var padFrames: [CGRect] = []
     @Published private(set) var title = ""
+    /// Candy Rain: "Wave 3", in yellow next to the score (R02-07).
+    @Published private(set) var waveText: String?
     /// Hard or Super hard: the coloured tag next to the title.
     @Published private(set) var hardTag: (text: String, isSuper: Bool)?
     @Published private(set) var world = 1 { didSet { placeBackdrop() } }
@@ -159,7 +161,8 @@ final class FrogBoardModel: ObservableObject, FrogSceneHost {
     /// "1 240 · Wave 3" in the HUD.
     private func updateRainTitle() {
         let wave = PlayText.t("play.wave", n: (rain?.wave ?? 0) + 1)
-        title = LFText.number(scene.stats.score) + " · " + wave
+        title = LFText.number(scene.stats.score)
+        waveText = wave
     }
 
     func sceneNeedsWave() {
@@ -556,8 +559,8 @@ struct FrogBoard: View {
                         daily: session.mode == .daily && daily.day == Int(session.seed) ? daily.level : nil)
         }
         .onChange(of: session.revives) { _, _ in model.rescue() }
-        .onChange(of: model.card != nil, initial: true) { _, isOpen in app.isBoardCardOpen = isOpen }
-        .onDisappear { app.isBoardCardOpen = false }
+        .onChange(of: model.card != nil, initial: true) { _, isOpen in app.setBoardCard(open: isOpen, of: session) }
+        .onDisappear { app.setBoardCard(open: false, of: session) }
         .onChange(of: isPaused) { _, paused in if !paused { model.applyPrefs() } }
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.reduceMotionStatusDidChangeNotification)) { _ in
             model.applyPrefs()
@@ -582,6 +585,13 @@ struct FrogBoard: View {
                         .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                    if let wave = model.waveText {
+                        Text(wave)
+                            .font(font(17))
+                            .foregroundStyle(PlayUI.hex("#FFD84A"))
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                     if let tag = model.hardTag {
                         Text(tag.text)
                             .font(font(13))
