@@ -66,7 +66,8 @@ final class AdDirector: ObservableObject {
     /// For an endless game over, save the run first (Economy.recordEndlessRun).
     /// Returns true if an ad was really shown.
     @discardableResult
-    func levelEnded(_ trigger: AdTrigger, level: Int?) async -> Bool {
+    /// `willShow` runs right before an ad opens, for example to cover the finished board.
+    func levelEnded(_ trigger: AdTrigger, level: Int?, willShow: (() async -> Void)? = nil) async -> Bool {
         let context = makeContext(currentLevel: level)
         history.clampFutureTimes(now: context.now)
         let decision = AdPacer.interstitial(
@@ -76,6 +77,7 @@ final class AdDirector: ObservableObject {
             analytics.log(.adSkipped(kind: FullScreenAdKind.interstitial.rawValue, reason: reason.rawValue))
             return false
         case .show:
+            if ads.isReady(.interstitial) { await willShow?() }
             let shown = await ads.showInterstitial()
             if shown {
                 history.recordInterstitial(at: Date().timeIntervalSince1970)

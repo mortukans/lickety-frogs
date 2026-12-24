@@ -157,8 +157,8 @@ final class MoneyFlow: ObservableObject {
 
     /// The end of a level: pays coins and gifts, shows an interstitial if allowed (AdPacer), asks consent and
     /// tracking once after level 3, and decides the paywall. Show the result buttons only after this returns.
-    func levelEnded(_ end: LevelEnd, playedDay: Int? = nil) async -> ResultScreenInput {
-        return await showEnd(payEnd(end, playedDay: playedDay))
+    func levelEnded(_ end: LevelEnd, playedDay: Int? = nil, willShowAd: (() async -> Void)? = nil) async -> ResultScreenInput {
+        return await showEnd(payEnd(end, playedDay: playedDay), willShowAd: willShowAd)
     }
 
     /// Part 1: pays coins and gifts, raises the progress and writes the save. Call it the moment the level is over,
@@ -215,10 +215,10 @@ final class MoneyFlow: ObservableObject {
     }
 
     /// Part 2, after the confetti: the ad if AdPacer allows one, then consent.
-    func showEnd(_ paid: ResultScreenInput) async -> ResultScreenInput {
+    func showEnd(_ paid: ResultScreenInput, willShowAd: (() async -> Void)? = nil) async -> ResultScreenInput {
         var input = paid
         let end = paid.end
-        let sawAd = await services.director.levelEnded(end.adTrigger, level: end.adLevel)
+        let sawAd = await services.director.levelEnded(end.adTrigger, level: end.adLevel, willShow: willShowAd)
         input.sawAd = sawAd
         if sawAd {
             // R01-08: not between the ad and the result. The play screen opens it after "Next".

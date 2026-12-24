@@ -49,8 +49,7 @@ struct LFPlayView: View {
     @State private var result: ResultScreenInput?
     @State private var rescueOffer: RescueOffer?
     @State private var started = false
-    /// The level is over: an ad that opens now gets a plain curtain behind it (R02-03).
-    @State private var isEnding = false
+    /// A plain curtain between the finished board and an ad (R02-03).
     @State private var showsCurtain = false
     @State private var isLeaving = false
     /// Where the player goes when the pass screen after the third ad is closed (R02-02).
@@ -96,15 +95,16 @@ struct LFPlayView: View {
                         .opacity(isBannerHidden ? 0 : 1)
                         .allowsHitTesting(!isBannerHidden)
                 }
-                if overlay != .none {
-                    overlayView
-                        .zIndex(5)
-                }
+                // Over the board, under the cards: the result fades in on the curtain, then the curtain goes (R02-03).
                 if showsCurtain {
                     LF.pondBlue
                         .ignoresSafeArea()
-                        .transition(.identity)
-                        .zIndex(6)
+                        .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                        .zIndex(4)
+                }
+                if overlay != .none {
+                    overlayView
+                        .zIndex(5)
                 }
             }
             .onAppear {
@@ -119,9 +119,6 @@ struct LFPlayView: View {
         .onChange(of: session.report) { _, report in
             guard let report = report else { return }
             Task { await handle(report) }
-        }
-        .onChange(of: director.isShowingAd) { _, isShowing in
-            if isShowing, isEnding { showsCurtain = true }
         }
         .onChange(of: money.paywallRequest) { _, request in
             guard request == nil, let go = afterPaywall else { return }
@@ -501,10 +498,9 @@ struct LFPlayView: View {
         // Coins, gifts and progress are saved at once. Then 0.85 s confetti (play), the ad if allowed, consent, the result.
         let end: LevelEnd = mode == .daily ? .dailyWon(stars: stars, goldCandies: gold)
             : .journeyWon(level: session.level, stars: stars, goldCandies: gold)
-        isEnding = true
         let paid = money.payEnd(end, playedDay: mode == .daily ? Int(session.seed) : nil)
         try? await Task.sleep(nanoseconds: 850_000_000)
-        let input = await money.showEnd(paid)
+        let input = await money.showEnd(paid, willShowAd: drawCurtain)
         result = input
         shownCoins = input.coins
         let shown = LFEnd(didWin: true, stars: stars, coins: input.coins, score: 0, canDouble: input.canDoubleCoins)
@@ -534,8 +530,7 @@ struct LFPlayView: View {
         case .daily: end = .dailyLost
         case .endless: end = .rainOver(score: score, waves: PlayOutcome.last?.waves ?? 1)
         }
-        isEnding = true
-        let input = await money.levelEnded(end)
+        let input = await money.levelEnded(end, willShowAd: drawCurtain)
         result = input
         if mode == .endless {
             overlay = .rainOver(LFEnd(didWin: false, stars: 0, coins: input.coins, score: score,
@@ -546,10 +541,20 @@ struct LFPlayView: View {
         endingShown()
     }
 
-    /// The result is on screen: from here on an ad (Double coins) needs no curtain.
+    /// Right before an ad opens. The curtain must be on screen by then: while an ad covers the app nothing is drawn,
+    /// and a curtain put up during the ad would only fade in when the ad is already going away.
+    private func drawCurtain() async {
+        showsCurtain = true
+        try? await Task.sleep(nanoseconds: 70_000_000)
+    }
+
+    /// The result fades in (0.18 s) over the curtain. Then the curtain can go.
     private func endingShown() {
-        isEnding = false
-        showsCurtain = false
+        guard showsCurtain else { return }
+        Task {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            withAnimation(.easeOut(duration: 0.25)) { showsCurtain = false }
+        }
     }
 
     private func rescueWithAd() async {
