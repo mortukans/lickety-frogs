@@ -15,7 +15,7 @@ mkdir -p "$RESULTS_DIR/build"
 { xcodebuild -version; sw_vers; echo "runtime $RT"; echo "commit $(git rev-parse HEAD)"; echo "app code tree $(git rev-parse HEAD:app/App)"; echo "owner's Mac mini, shared with other jobs"; } | tee "$RESULTS_DIR/build/machine.txt"
 xcodegen generate || exit 1
 XC=(-project LicketyFrogs.xcodeproj -scheme LicketyFrogs -configuration Debug -derivedDataPath "$DERIVED_DATA"
-    -clonedSourcePackagesDirPath "$PACKAGES_DIR" CODE_SIGNING_ALLOWED=NO)
+    -clonedSourcePackagesDirPath "$PACKAGES_DIR" CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-O)
 xcodebuild build-for-testing "${XC[@]}" -destination "id=$SIMULATOR_ID" 2>&1 | tee "$RESULTS_DIR/build/build.txt" || exit 1
 
 FAILED=0

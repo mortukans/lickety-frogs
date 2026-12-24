@@ -824,6 +824,9 @@ final class FrogScene: SKScene {
         guard isLoaded, size.width > 1 else { return }
         if isHeld && drawnFrames >= 3 { return }
         drawnFrames += 1
+        #if DEBUG
+        FrameProbe.frame(eating: !licks.isEmpty || isInFlight || !leavers.isEmpty)
+        #endif
         step(dt)
         render()
     }
