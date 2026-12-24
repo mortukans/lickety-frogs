@@ -21,6 +21,9 @@ final class AdMobAdsManager: AdsManaging {
     // Kept alive while an ad is on screen: the SDK holds its delegate weakly.
     private var currentAd: AnyObject?
     private var currentRelay: FullScreenRelay?
+    #if DEBUG
+    static var testRewardLifetime: TimeInterval?
+    #endif
     private var pending: CheckedContinuation<Bool, Never>?
     private var didAppear = false
     // An ad that came up after the watchdog had given up. Kept alive until the player closes it (R02-04).
@@ -64,6 +67,10 @@ final class AdMobAdsManager: AdsManaging {
 
     private func makeSlots() {
         let hour: TimeInterval = 3_600
+        var rewardLifetime = hour
+        #if DEBUG
+        rewardLifetime = AdMobAdsManager.testRewardLifetime ?? hour
+        #endif
         if let id = config.interstitialUnitID {
             interstitials = AdSlot<InterstitialAd>(
                 lifetime: hour,
@@ -75,7 +82,7 @@ final class AdMobAdsManager: AdsManaging {
         }
         if let id = config.rewardedUnitID {
             rewardeds = AdSlot<RewardedAd>(
-                lifetime: hour,
+                lifetime: rewardLifetime,
                 loader: { try await RewardedAd.load(with: id, request: Request()) },
                 onError: { [weak self] message in self?.logFailure(.rewarded, message) },
                 onChange: { [weak self] in self?.onReadinessChange?() }

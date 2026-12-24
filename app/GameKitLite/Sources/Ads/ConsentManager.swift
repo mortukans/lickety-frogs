@@ -18,6 +18,10 @@ final class ConsentManager: ObservableObject {
     private var isFinished = false
     private var didUpdateInfo = false
     private var lastInfoFailure: Date?
+    #if DEBUG
+    /// Tests: until then Google "does not answer".
+    var noAnswerUntil: Date?
+    #endif
     private let finishedKey = "consent_flow_finished"
 
     /// - Parameter isEnabled: false in previews and UI tests, where no window may appear.
@@ -101,10 +105,14 @@ final class ConsentManager: ObservableObject {
         // Never more than 5 seconds: the player may be waiting on "Next".
         didUpdateInfo = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             let answer = OneAnswer(continuation)
-            ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { error in
+            var asks = true
+            #if DEBUG
+            if let until = noAnswerUntil, Date() < until { asks = false }
+            #endif
+            if asks { ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { error in
                 let isGood = error == nil
                 Task { @MainActor in answer.give(isGood) }
-            }
+            } }
             Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
                 answer.give(false)

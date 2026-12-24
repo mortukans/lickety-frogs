@@ -37,6 +37,9 @@ final class LFBoot: ObservableObject {
             services.store.isOffline = true
             (services.director.ads as? MockAdsManager)?.isAdAvailable = false
         }
+        #if DEBUG
+        TestHooks.apply(to: services)
+        #endif
         let money = MoneyFlow(services: services, levels: levels, pictures: pictures)
         let app = LFApp(services: services, money: money, levels: levels, pictures: pictures, launch: launch) { session, isPaused, onPause in
             AnyView(FrogBoard(session: session, isPaused: isPaused, levels: levels, pictures: pictures, onPause: onPause))

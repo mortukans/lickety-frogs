@@ -112,6 +112,12 @@ final class RemoteConfig: ObservableObject {
         }
     }
 
+    #if DEBUG
+    func overrideForTests(_ extra: [String: Any]) {
+        if let merged = RemoteConfig.decode(RemoteConfig.merge(bundled, with: extra)) { values = merged }
+    }
+    #endif
+
     // MARK: JSON helpers
 
     nonisolated static func dictionary(from data: Data) -> [String: Any]? {
