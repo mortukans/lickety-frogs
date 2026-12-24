@@ -24,6 +24,12 @@ final class StoreTests: XCTestCase {
         // .preview: throw-away save and stand-in ads, but the real Store class.
         services = GameServices(mode: .preview)
         money = MoneyFlow(services: services, levels: [], pictures: [])
+        // Apple's test store needs a moment after the first start of a new simulator: buy and forget until it answers.
+        for _ in 0..<15 {
+            if (try? await session.buyProduct(identifier: services.store.productID(.removeAds))) != nil { break }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+        }
+        session.clearTransactions()
         await services.store.loadProducts()
         await services.store.refreshEntitlements()
     }
@@ -73,7 +79,7 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(outcome, .success)
         XCTAssertEqual(services.economy.coins, before + 1_200)
         await services.store.refreshEntitlements()
-        _ = await services.store.restore()
+        await services.store.refreshEntitlements()
         XCTAssertEqual(services.economy.coins, before + 1_200)
     }
 

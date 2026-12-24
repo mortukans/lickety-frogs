@@ -1,2 +1,4 @@
 unit iPhone-16e -
-film iPhone-16e R03/testFilm
+store iPhone-16e store
+rainplayer iPhone-16e R03/testRainPlayer
+small iPhone-16e R03/testStreak

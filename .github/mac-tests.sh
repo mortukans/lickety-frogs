@@ -43,9 +43,10 @@ while read -r NAME DEVICE TESTS <&3; do
   fi
   # "-" = the unit tests, otherwise a list of UI tests.
   ONLY=(); for T in $TESTS; do case "$T" in -) ONLY+=("-only-testing:LicketyFrogsTests");; store) ONLY+=("-only-testing:LicketyFrogsStoreTests");; *) ONLY+=("-only-testing:LicketyFrogsUITests/$T");; esac; done
+  LIMIT=1800; [ "$NAME" = store ] && LIMIT=180
   echo "== part $NAME $(date)"
   TEST_RUNNER_SCREENSHOT_DIR="$O/shots" xcodebuild test-without-building "${XC[@]}" -destination "id=$U" -parallel-testing-enabled NO \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 1800 -maximum-test-execution-time-allowance 1800 "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
+    -test-timeouts-enabled YES -default-test-execution-time-allowance $LIMIT -maximum-test-execution-time-allowance $LIMIT "${ONLY[@]}" 2>&1 | tee "$O/logs/ui-test.txt" || FAILED=1
   touch "$O/shots/quit"; wait "$R"; kill "$L1" "$L2" 2>/dev/null; PIDS=()
   xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""
   for f in "$O"/video/*.mp4; do

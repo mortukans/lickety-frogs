@@ -49,6 +49,8 @@ struct LFPlayView: View {
     @State private var result: ResultScreenInput?
     @State private var rescueOffer: RescueOffer?
     @State private var started = false
+    /// True for a moment after a card came up by itself.
+    @State private var ignoresTaps = false
     /// A plain curtain between the finished board and an ad (R02-03).
     @State private var showsCurtain = false
     @State private var isLeaving = false
@@ -106,6 +108,14 @@ struct LFPlayView: View {
                     overlayView
                         .zIndex(5)
                 }
+                // A tap meant for a frog must not press "Free" on a card that has just come up.
+                if ignoresTaps {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .ignoresSafeArea()
+                        .accessibilityHidden(true)
+                        .zIndex(7)
+                }
             }
             .onAppear {
                 if geometry.size.width > 0, bannerHeight == nil { bannerHeight = reserved }
@@ -119,6 +129,17 @@ struct LFPlayView: View {
         .onChange(of: session.report) { _, report in
             guard let report = report else { return }
             Task { await handle(report) }
+        }
+        .onChange(of: overlay) { _, card in
+            switch card {
+            case .rescue, .lost, .win, .rainOver: break
+            default: return
+            }
+            ignoresTaps = true
+            Task {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                ignoresTaps = false
+            }
         }
         .onChange(of: money.paywallRequest) { _, request in
             guard request == nil, let go = afterPaywall else { return }
