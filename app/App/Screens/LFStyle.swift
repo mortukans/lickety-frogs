@@ -218,6 +218,18 @@ struct LFPressStyle: ButtonStyle {
 
 // MARK: - Outlined text
 
+private struct LFOutlineCopyKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True inside the dark copies that make an outline. Pictures leave themselves out there (R02-10).
+    fileprivate(set) var lfIsOutlineCopy: Bool {
+        get { return self[LFOutlineCopyKey.self] }
+        set { self[LFOutlineCopyKey.self] = newValue }
+    }
+}
+
 private struct LFStrokeModifier: ViewModifier {
     let color: Color
     let width: CGFloat
@@ -237,6 +249,7 @@ private struct LFStrokeModifier: ViewModifier {
                     if y >= 0 { content.colorMultiply(color).offset(x: x, y: y + min(2, width)) }
                 }
             }
+            .environment(\.lfIsOutlineCopy, true)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
         }
@@ -476,6 +489,7 @@ struct LFGain: View {
 /// Label with a picture in front, for buttons: play triangle on rewarded buttons, coin on coin buttons.
 struct LFLabel: View {
     enum Lead { case none, play, image(String) }
+    @Environment(\.lfIsOutlineCopy) private var isOutlineCopy
     let text: String
     var lead: Lead = .none
 
@@ -487,7 +501,8 @@ struct LFLabel: View {
             case .play:
                 LFGlyph(kind: .play, size: 20)
             case .image(let name):
-                Image(name).resizable().scaledToFit().frame(height: 26)
+                // Only the text gets the dark edge, the coin does not.
+                Image(name).resizable().scaledToFit().frame(height: 26).opacity(isOutlineCopy ? 0 : 1)
             }
             Text(text)
         }
