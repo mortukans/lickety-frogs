@@ -41,6 +41,22 @@ while read -r NAME DEVICE TESTS <&3; do
     xcrun simctl io "$U" screenshot "$O/shots/release-with-switches.png"
     xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""; rm -f "$O/shots/quit"; continue
   fi
+  if [ "$TESTS" = "hang" ]; then
+    # The start while iOS's notification service does not answer (stopped on purpose, only in the simulator made here).
+    kill "${PIDS[@]}" 2>/dev/null; touch "$O/shots/quit"; PIDS=()
+    xcrun simctl install "$U" "$DERIVED_DATA/Build/Products/Debug-iphonesimulator/LicketyFrogs.app" || FAILED=1
+    pids() { xcrun simctl spawn "$U" launchctl list | awk 'tolower($3) ~ /usernotif/ && $1 ~ /^[0-9]+$/ {print $1}'; }
+    for K in normal frozen1 frozen2; do
+      xcrun simctl terminate "$U" lv.licketyfrogs.app 2>/dev/null
+      [ "$K" = frozen1 ] && for D in $(pids); do ps -o pid=,command= -p "$D" | tee -a "$O/logs/stopped.txt"; kill -STOP "$D"; done
+      P=$(xcrun simctl launch "$U" lv.licketyfrogs.app | awk '{print $2}'); sleep 9
+      sample "$P" 1 -file "$O/logs/hang-$K.txt" > /dev/null 2>&1
+      xcrun simctl io "$U" screenshot "$O/shots/hang-$K.png" > /dev/null 2>&1
+      echo "$K main thread in the notification service: $(sed -n '/com.apple.main-thread/,/^    [0-9]* Thread/p' "$O/logs/hang-$K.txt" | grep -c -iE 'UNUserNotification|removePending')" | tee -a "$O/shots/facts.txt"
+    done
+    for D in $(pids); do kill -CONT "$D"; done
+    xcrun simctl shutdown "$U" > /dev/null 2>&1; xcrun simctl delete "$U" > /dev/null 2>&1; U=""; rm -f "$O/shots/quit"; continue
+  fi
   # "-" = the unit tests, otherwise a list of UI tests.
   ONLY=(); for T in $TESTS; do case "$T" in -) ONLY+=("-only-testing:LicketyFrogsTests");; store) ONLY+=("-only-testing:LicketyFrogsStoreTests");; *) ONLY+=("-only-testing:LicketyFrogsUITests/$T");; esac; done
   LIMIT=1800; [ "$NAME" = store ] && LIMIT=180
