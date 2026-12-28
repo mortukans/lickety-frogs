@@ -189,6 +189,60 @@ final class Economy: ObservableObject {
         return alive ? save.data.dailyStreak : 0
     }
 
+    /// Someone set the clock far ahead, took the gifts and set it back: without this nothing would be paid until that
+    /// day. Days later than tomorrow become today (tomorrow is allowed: flying west) and are put aside, because the
+    /// date may also be wrong only now (far back): each one returns as soon as its day is here, so no day pays twice
+    /// and no solved picture is lost. Call at the start and when the app comes back.
+    func repairFutureDays(now: Date = Date()) {
+        let today = DayClock.key(for: now)
+        let limit = DayClock.key(for: DayClock.calendar.date(byAdding: .day, value: 1, to: now) ?? now)
+        let before = save.value(DaysAside.self, key: DaysAside.key) ?? DaysAside()
+        var aside = before
+        let known = save.data.dailyDoneKeys
+        let returning = aside.solved.filter { $0 <= today && !known.contains($0) }
+        let future = known.filter { $0 > limit }
+        func repair(_ kind: String, _ key: inout String, _ used: inout Int) {
+            if key > limit {
+                aside.paid.append(PaidDay(kind: kind, key: key, used: used))
+                key = today
+            }
+            let here = aside.paid.filter { $0.kind == kind && $0.key <= today }
+            guard let last = here.max(by: { ($0.key, $0.used) < ($1.key, $1.used) }) else { return }
+            aside.paid.removeAll { $0.kind == kind && $0.key <= today }
+            guard last.key >= key else { return }
+            used = last.key > key ? last.used : max(used, last.used)
+            key = last.key
+        }
+        save.update { data in
+            var once = 0
+            repair("gift", &data.lastGiftKey, &once)
+            repair("pass", &data.lastPassGiftKey, &once)
+            repair("hints", &data.freeHintsKey, &data.freeHintsUsed)
+            if !returning.isEmpty || !future.isEmpty {
+                data.dailyDoneKeys = known.filter { $0 <= limit } + returning
+                data.dailyStreak = Economy.streak(endingWith: data.dailyDoneKeys)
+            }
+        }
+        aside.solved = aside.solved.filter { $0 > today } + future
+        if aside != before { save.setValue(aside, key: DaysAside.key) }
+    }
+
+    /// Days in a row up to the latest solved one.
+    private static func streak(endingWith keys: [String]) -> Int {
+        let done = Set(keys)
+        guard let latest = keys.max() else { return 0 }
+        let parts = latest.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3, var day = DayClock.calendar.date(
+            from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) else { return 1 }
+        var count = 0
+        while done.contains(DayClock.key(for: day)) {
+            count += 1
+            guard let previous = DayClock.calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = previous
+        }
+        return count
+    }
+
     @discardableResult
     func recordDailyWin(now: Date = Date()) -> Int {
         guard !isDailyDone(now: now) else { return save.data.dailyStreak }
@@ -216,4 +270,18 @@ final class Economy: ObservableObject {
         analytics.log(.coinsEarned(amount: amount, source: "purchase"))
         return save.flush()
     }
+}
+
+/// "gift", "pass" or "hints" of one day, and how many of them were used.
+struct PaidDay: Codable, Equatable {
+    var kind: String
+    var key: String
+    var used: Int
+}
+
+/// Days later than the phone's date (see Economy.repairFutureDays).
+struct DaysAside: Codable, Equatable {
+    static let key = "kit.daysAside"
+    var solved: [String] = []
+    var paid: [PaidDay] = []
 }

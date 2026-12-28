@@ -23,10 +23,57 @@ final class MoneyTests: XCTestCase {
         return try XCTUnwrap(RemoteConfig.decode(object), "remote_config.json must decode, game block included")
     }
 
+    /// Plays level after level, two minutes each, every ad loads: the decide-and-record steps of AdDirector.levelEnded.
+    private func levelsWithAds(_ levels: ClosedRange<Int>, start: AdHistory = AdHistory(), rules: AdRules) -> [Int] {
+        var past = start
+        var now: TimeInterval = 1_000_000
+        var shown: [Int] = []
+        for level in levels {
+            past.recordPlay()
+            now += 120
+            let context = AdContext(progressLevel: level, now: now)
+            if AdPacer.interstitial(trigger: .levelWon, context: context, history: past, rules: rules) == .show {
+                past.recordInterstitial(at: now)
+                shown.append(level)
+            } else {
+                past.recordGameWithoutInterstitial()
+            }
+        }
+        return shown
+    }
+
+    func testAdAfterEveryFifthLevelAndEveryThirdFromLevel50() throws {
+        let rules = try bundledConfig().sanitised().ads
+        XCTAssertEqual(levelsWithAds(1...64, rules: rules), [4, 9, 14, 19, 24, 29, 34, 39, 44, 49, 52, 55, 58, 61, 64])
+    }
+
+    /// Closing the app must not bring the next ad earlier: the count is in the save.
+    func testAdCountSurvivesARestart() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let first = SaveStore(folder: folder)
+        first.update { data in
+            data.adHistory.recordInterstitial(at: 1_000)
+            data.adHistory.recordPlay()
+            data.adHistory.recordGameWithoutInterstitial()
+        }
+        XCTAssertTrue(first.flush())
+        let again = SaveStore(folder: folder).data.adHistory
+        XCTAssertEqual(again.gamesSinceLastInterstitial, 1)
+        let rules = try bundledConfig().sanitised().ads
+        XCTAssertEqual(AdPacer.interstitial(trigger: .levelWon, context: AdContext(progressLevel: 20, now: 900_000),
+                                            history: again, rules: rules), .skip(.tooFewGames))
+        XCTAssertEqual(AdPacer.appOpen(awaySeconds: rules.appOpenAwaySeconds, dayNumber: 3,
+                                       context: AdContext(progressLevel: 20, now: 900_000), history: again, rules: rules), .show)
+    }
+
     func testRemoteConfigFileMatchesMonetization() throws {
         let values = try bundledConfig()
         XCTAssertEqual(values.game, FrogRules(), "game block equals the FrogRules defaults")
-        XCTAssertEqual(values.ads, AdRules(), "ads block equals the kit defaults (MONETIZATION §2)")
+        var ads = AdRules()   // MONETIZATION §2, plus the owner's rule of 28 December: every 5 games, every 3 from level 50
+        ads.gamesBetweenInterstitials = 5
+        ads.denseGamesFromLevel = 50
+        ads.denseGamesBetweenInterstitials = 3
+        XCTAssertEqual(values.ads, ads)
         XCTAssertEqual(values.economy.startCoins, 300)
         XCTAssertEqual(values.economy.winCoins, 20)
         XCTAssertEqual(values.economy.coinsPerStar, 5)

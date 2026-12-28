@@ -48,10 +48,10 @@ targets:
         OTHER_LDFLAGS: "$(inherited) -ObjC"
         CODE_SIGN_STYLE: Automatic
       configs:
-        # D-001: the real AdMob ids are in, but ForceTestAds is still true for TestFlight. With YES check-config.sh
-        # only warns. Before the App Store build: ForceTestAds false in Config.plist and this set to NO.
+        # D-001: App Store setting: real ads. For a TestFlight build with test ads: ForceTestAds true and YES here, then check-config.sh
+        # only warns.
         Release:
-          ALLOW_TEST_ADS: "YES"
+          ALLOW_TEST_ADS: "NO"
     # For iCloud saves: remove the # signs, set UseCloudSave to true in Config.plist.
     # entitlements:
     #   path: Generated/Game.entitlements

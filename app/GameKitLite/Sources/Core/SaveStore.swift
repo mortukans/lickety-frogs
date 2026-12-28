@@ -46,6 +46,8 @@ struct SaveData: Codable, Equatable {
 
     /// Coin purchases already paid out, so a purchase is never paid twice or lost.
     var grantedTransactions: [String] = []
+    /// When ads were last seen, so closing the app does not bring the next one earlier.
+    var adHistory: AdHistory = AdHistory()
     /// JSON of the game's own save structs, by key.
     var blobs: [String: Data] = [:]
 
@@ -57,7 +59,7 @@ struct SaveData: Codable, Equatable {
         case dailyDoneKeys, dailyStreak, lastGiftKey, giftIndex, lastPassGiftKey, freeHintsKey, freeHintsUsed
         case ownedSkins, selectedSkin, skinTryOutUsed
         case settings, tutorialDone, reminderAsked, lastReviewAskAt, lastReviewVersion
-        case grantedTransactions, blobs
+        case grantedTransactions, adHistory, blobs
     }
 
     /// Missing keys get their default, so old saves keep working when fields are added.
@@ -90,6 +92,7 @@ struct SaveData: Codable, Equatable {
         lastReviewAskAt = try box.decodeIfPresent(Date.self, forKey: .lastReviewAskAt)
         lastReviewVersion = try box.decodeIfPresent(String.self, forKey: .lastReviewVersion) ?? ""
         grantedTransactions = try box.decodeIfPresent([String].self, forKey: .grantedTransactions) ?? []
+        adHistory = (try? box.decodeIfPresent(AdHistory.self, forKey: .adHistory)) ?? AdHistory()
         blobs = try box.decodeIfPresent([String: Data].self, forKey: .blobs) ?? [:]
     }
 

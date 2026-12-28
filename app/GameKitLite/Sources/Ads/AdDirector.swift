@@ -14,7 +14,11 @@ final class AdDirector: ObservableObject {
     private let save: SaveStore
     private let analytics: AnalyticsLogging
 
-    private var history = AdHistory()
+    /// Saved, and written only when something changed: notePlay is called on every move.
+    private var history: AdHistory {
+        get { return save.data.adHistory }
+        set { if newValue != save.data.adHistory { save.update { $0.adHistory = newValue } } }
+    }
     private var backgroundedAt: Date?
 
     init(ads: AdsManaging, store: Store, config: RemoteConfig, save: SaveStore, analytics: AnalyticsLogging) {
@@ -72,9 +76,12 @@ final class AdDirector: ObservableObject {
         history.clampFutureTimes(now: context.now)
         let decision = AdPacer.interstitial(
             trigger: trigger, context: context, history: history, rules: config.values.ads)
+        // Every finished game counts toward gamesBetweenInterstitials; a revive does not end the game.
+        let endsGame = trigger == .levelWon || trigger == .levelFailed || trigger == .endlessGameOver
         switch decision {
         case .skip(let reason):
             analytics.log(.adSkipped(kind: FullScreenAdKind.interstitial.rawValue, reason: reason.rawValue))
+            if endsGame { history.recordGameWithoutInterstitial() }
             return false
         case .show:
             if ads.isReady(.interstitial) { await willShow?() }
@@ -84,6 +91,7 @@ final class AdDirector: ObservableObject {
                 analytics.log(.adShown(kind: FullScreenAdKind.interstitial.rawValue, placement: trigger.rawValue))
             } else {
                 analytics.log(.adNotReady(kind: FullScreenAdKind.interstitial.rawValue))
+                if endsGame { history.recordGameWithoutInterstitial() }
             }
             return shown
         }

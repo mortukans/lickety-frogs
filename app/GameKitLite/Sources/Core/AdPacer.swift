@@ -23,6 +23,8 @@ enum AdSkipReason: String, Codable, CaseIterable {
     case twoInARow
     case afterRewarded
     case tooSoon
+    /// Fewer finished games than gamesBetweenInterstitials since the last interstitial.
+    case tooFewGames
     case belowBannerLevel
     case tooEarlyInLife
     case notAwayLongEnough
@@ -55,6 +57,9 @@ struct AdHistory: Codable, Equatable {
     var lastRewardedAt: TimeInterval?
     /// False from the end of any full-screen ad until the player plays again.
     var playedSinceLastFullScreenAd: Bool = true
+    /// Finished games since the last interstitial, not counting the one ending now. nil = no interstitial
+    /// counted yet (new install or an older save): the next allowed one may show. Optional so older data decodes.
+    var gamesSinceLastInterstitial: Int?
 
     var lastFullScreenAt: TimeInterval? {
         let times: [TimeInterval] = [lastInterstitialAt, lastAppOpenAt, lastRewardedAt].compactMap { $0 }
@@ -64,6 +69,12 @@ struct AdHistory: Codable, Equatable {
     mutating func recordInterstitial(at time: TimeInterval) {
         lastInterstitialAt = time
         playedSinceLastFullScreenAd = false
+        gamesSinceLastInterstitial = 0
+    }
+
+    /// Call once for every finished game that did not end with an interstitial.
+    mutating func recordGameWithoutInterstitial() {
+        if let games = gamesSinceLastInterstitial { gamesSinceLastInterstitial = games + 1 }
     }
 
     mutating func recordAppOpen(at time: TimeInterval) {
@@ -115,6 +126,12 @@ enum AdPacer {
         }
         if let reason = spacingBlock(context: context, history: history, rules: rules) {
             return .skip(reason)
+        }
+        // Interstitials only (app-open ads keep their own rules). The game ending now counts too: with 5, four
+        // games pass without an ad and the fifth may show one.
+        if let games = history.gamesSinceLastInterstitial,
+           games + 1 < requiredGames(progressLevel: context.progressLevel, rules: rules) {
+            return .skip(.tooFewGames)
         }
         return .show
     }
@@ -180,6 +197,10 @@ enum AdPacer {
     }
 
     // MARK: Shared checks
+
+    static func requiredGames(progressLevel: Int, rules: AdRules) -> Int {
+        return progressLevel >= rules.denseGamesFromLevel ? rules.denseGamesBetweenInterstitials : rules.gamesBetweenInterstitials
+    }
 
     static func requiredGap(progressLevel: Int, rules: AdRules) -> TimeInterval {
         return progressLevel >= rules.denseFromLevel ? rules.denseMinGapSeconds : rules.minGapSeconds

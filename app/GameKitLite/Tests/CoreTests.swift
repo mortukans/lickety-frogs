@@ -58,6 +58,46 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(economy.coins, before + 1_000)
     }
 
+    /// The clock was once far ahead: gifts, free hints and the Daily Picture work again, and no day pays twice.
+    func testClockOnceFarAheadIsRepaired() {
+        let economy = makeEconomy(SaveStore(folder: makeFolder()))
+        let today = Date()
+        func day(_ ahead: Int) -> Date { return DayClock.calendar.date(byAdding: .day, value: ahead, to: today) ?? today }
+        XCTAssertGreaterThan(economy.claimDailyGift(now: day(90)), 0)
+        XCTAssertGreaterThan(economy.claimPassGift(isPass: true, now: day(90)), 0)
+        economy.recordDailyWin(now: day(90))
+        economy.repairFutureDays(now: today)
+        XCTAssertEqual(economy.claimDailyGift(now: today), 0)
+        XCTAssertGreaterThan(economy.claimDailyGift(now: day(1)), 0)
+        XCTAssertGreaterThan(economy.claimPassGift(isPass: true, now: day(1)), 0)
+        XCTAssertEqual(economy.recordDailyWin(now: today), 1)
+        economy.repairFutureDays(now: day(90))
+        XCTAssertEqual(economy.claimDailyGift(now: day(90)), 0, "that day has paid already")
+    }
+
+    /// The date set far back at one start and then right again: streak kept, nothing paid a second time.
+    func testClockFarBackLosesAndPaysNothing() {
+        let economy = makeEconomy(SaveStore(folder: makeFolder()))
+        let today = Date()
+        func day(_ back: Int) -> Date { return DayClock.calendar.date(byAdding: .day, value: -back, to: today) ?? today }
+        for back in [4, 3, 2, 1, 0] { economy.recordDailyWin(now: day(back)) }
+        XCTAssertGreaterThan(economy.claimDailyGift(now: today), 0)
+        XCTAssertGreaterThan(economy.claimPassGift(isPass: true, now: today), 0)
+        XCTAssertEqual(economy.useHint(level: 1, isPass: true, now: today), .passFree)
+        let hints = economy.freeHintsLeft(isPass: true, now: today)
+        for back in [3, 9, 400] {
+            economy.repairFutureDays(now: day(back))
+            XCTAssertEqual(economy.claimDailyGift(now: day(back)), 0)
+            economy.repairFutureDays(now: today)
+            XCTAssertEqual(economy.claimDailyGift(now: today), 0)
+            XCTAssertEqual(economy.claimPassGift(isPass: true, now: today), 0)
+            XCTAssertEqual(economy.freeHintsLeft(isPass: true, now: today), hints)
+            XCTAssertEqual(economy.currentStreak(now: today), 5)
+        }
+        XCTAssertGreaterThan(economy.claimDailyGift(now: day(-1)), 0)
+        XCTAssertEqual(economy.recordDailyWin(now: day(-1)), 6)
+    }
+
     func testReplayPaysOnlyNewStars() {
         let save = SaveStore(folder: makeFolder())
         let economy = makeEconomy(save)

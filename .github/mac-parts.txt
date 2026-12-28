@@ -1,3 +1,5 @@
-hang iPhone-SE-3rd-generation hang
 unit iPhone-17-Pro-Max -
-sound iPhone-17-Pro-Max R04/testSound
+shotsA iPhone-17-Pro-Max ReviewShots/testTourA
+shotsB iPhone-17-Pro-Max ReviewShots/testTourB
+store iPhone-17-Pro-Max store
+release iPhone-17-Pro-Max release

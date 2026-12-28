@@ -18,6 +18,12 @@ struct AdRules: Codable, Equatable {
     var denseMinGapSeconds: Double = 40
     /// No interstitial for this long after a rewarded ad, at any level.
     var afterRewardedGapSeconds: Double = 60
+    /// Finished games (picture won or lost, Candy Rain over) from one interstitial to the next, counting the
+    /// game that ends with the ad. 1 = every game (only the time gaps apply).
+    var gamesBetweenInterstitials: Int = 1
+    /// From this level the count below is used instead.
+    var denseGamesFromLevel: Int = 15
+    var denseGamesBetweenInterstitials: Int = 1
 
     var bannerFromLevel: Int = 6
 
@@ -39,6 +45,9 @@ struct AdRules: Codable, Equatable {
         copy.denseFromLevel = max(copy.firstAdLevel, copy.denseFromLevel)
         copy.denseMinGapSeconds = max(30, copy.denseMinGapSeconds)
         copy.afterRewardedGapSeconds = max(30, copy.afterRewardedGapSeconds)
+        copy.gamesBetweenInterstitials = max(1, copy.gamesBetweenInterstitials)
+        copy.denseGamesFromLevel = max(copy.firstAdLevel, copy.denseGamesFromLevel)
+        copy.denseGamesBetweenInterstitials = max(1, copy.denseGamesBetweenInterstitials)
         copy.bannerFromLevel = max(2, copy.bannerFromLevel)
         copy.appOpenAwaySeconds = max(1_800, copy.appOpenAwaySeconds)
         copy.appOpenFromDay = max(2, copy.appOpenFromDay)

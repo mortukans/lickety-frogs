@@ -105,6 +105,7 @@ final class GameServices: ObservableObject {
         guard !isStarted else { return }
         isStarted = true
         analytics.log(.appOpened(day: DayClock.dayNumber(of: Date(), installedAt: save.data.installedAt)))
+        economy.repairFutureDays()
         audio.prepare(sounds: gameSounds)
         notifications.reschedule()
         store.start()
@@ -115,6 +116,7 @@ final class GameServices: ObservableObject {
     func scenePhaseChanged(to phase: ScenePhase) {
         switch phase {
         case .active:
+            economy.repairFutureDays()
             if !director.isShowingAd {
                 audio.resume()
             }

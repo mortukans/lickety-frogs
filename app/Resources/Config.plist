@@ -15,7 +15,7 @@
 	<string>ca-app-pub-8093231342012061/5189345827</string>
 	<!-- true: test ads in a Release build too, for TestFlight. Must be false for the App Store. -->
 	<key>ForceTestAds</key>
-	<true/>
+	<false/>
 	<!-- G for a 4+ app, PG for a 9+ app. -->
 	<key>MaxAdContentRating</key>
 	<string>PG</string>
